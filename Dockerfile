@@ -3,8 +3,8 @@
 # The runtime is the published midad binary, pinned and checksum-verified.
 FROM debian:bookworm-slim
 
-ARG MIDAD_VERSION=0.4.0
-ARG MIDAD_SHA256=f24a3c5a3ec0ef14fe1e2f777ff2578b74f518de6eb1c8b29179960a733dd5df
+ARG MIDAD_VERSION=0.5.0
+ARG MIDAD_SHA256=b0dd87e7017c06206af235d6a99292c3621e8be62cd1f1d97ab26e185a40c46f
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl socat libsqlite3-0 \
