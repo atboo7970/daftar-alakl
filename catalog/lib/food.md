@@ -742,6 +742,14 @@ function find(toks: list): list {
           }
           if (ok) {
             let total = score * 10 + len(pw) * 12;
+            // اسم الأكلة نفسه بيكسب على مجرد إنه مرادف لحد تاني:
+            // «laban» لازم تبقى لبن مش لبنة.
+            if (len(pw) == 1 and norm(p) == norm(str(at(toks, i)))) {
+              total = total + 8;
+            }
+            if (str(get(f, "conf")) == "عالي") {
+              total = total + 1;
+            }
             if (len(pw) > bestlen) {
               best = f;
               bestlen = len(pw);
