@@ -51,9 +51,9 @@
   --font-num: "SF Arabic", "Segoe UI", system-ui, sans-serif;
 
   /* سلّم المقاسات: عربي محتاج سطر أطول، فالأرقام دي مقصودة */
-  --fs-11: 11px;  --lh-11: 1.55;
-  --fs-12: 12px;  --lh-12: 1.6;
-  --fs-13: 13px;  --lh-13: 1.65;
+  --fs-11: 12px;  --lh-11: 1.55;
+  --fs-12: 14px;  --lh-12: 1.6;
+  --fs-13: 14px;  --lh-13: 1.6;
   --fs-15: 15px;  --lh-15: 1.7;
   --fs-17: 17px;  --lh-17: 1.65;
   --fs-20: 20px;  --lh-20: 1.55;
@@ -289,6 +289,7 @@ a { color: var(--accent); text-decoration: none; }
   margin-block-end: var(--sp-1);
 }
 .hint { font-size: var(--fs-12); color: var(--text-faint); margin-block-start: var(--sp-1); }
+.hint a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 2px; }
 
 /* ---------- الشيبس ---------- */
 .chip {
@@ -459,21 +460,27 @@ a { color: var(--accent); text-decoration: none; }
   background: var(--card-bg);
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  padding: 4px 10px;
+  padding: 8px 12px;
+  min-height: 44px;
+  box-sizing: border-box;
 }
 .navbtns { display: flex; gap: 5px; margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; }
 .navlink {
-  font-size: var(--fs-13);
   font-family: inherit;
   text-decoration: none;
   color: var(--accent);
   border: 1px solid var(--line-strong);
   background: var(--card-bg);
   border-radius: var(--r-pill);
-  padding: 4px 9px;
-  font-size: var(--fs-12);
+  padding: 6px 12px;
+  font-size: var(--fs-13);
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
 }
 
 /* ---------- الشات ---------- */
@@ -587,7 +594,7 @@ body.chatpage { display: flex; flex-direction: column; height: 100vh; max-width:
 .mtitle { font-weight: var(--w-bold); font-size: var(--fs-17); }
 .mstat { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); margin-block-end: var(--sp-3); }
 .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-.dow { font-size: var(--fs-11); color: var(--text-muted); text-align: center; padding-block-end: 2px; }
+.dow { font-size: var(--fs-13); color: var(--text-muted); text-align: center; padding-block-end: 2px; }
 .day {
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -601,8 +608,8 @@ body.chatpage { display: flex; flex-direction: column; height: 100vh; max-width:
   font-size: var(--fs-11);
 }
 .day.empty { background: transparent; border-color: transparent; }
-.day .n { color: var(--text-muted); font-size: var(--fs-11); }
-.day .k { font-weight: var(--w-bold); font-size: 11.5px; }
+.day .n { color: var(--text-muted); font-size: var(--fs-13); }
+.day .k { font-weight: var(--w-bold); font-size: 14px; letter-spacing: -.4px; }
 .day.under { background: var(--brand-50); border-color: var(--brand-200); }
 .day.over { background: var(--warn-50); border-color: #eccfae; }
 .day.today { outline: 2px solid var(--accent); outline-offset: -1px; }

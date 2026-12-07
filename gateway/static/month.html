@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>الشهر — دفتر الأكل</title>
-<link rel="stylesheet" href="/app.css?v=10">
+<link rel="stylesheet" href="/app.css?v=12">
   <link rel="manifest" href="/manifest.webmanifest?v=10">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#1f6f4a">
@@ -31,7 +31,7 @@ const goalEl = document.getElementById('goal');
 let mk = '';
 
 function num(n) { return Number(n || 0).toLocaleString('ar-EG'); }
-const DOW = ['أحد', 'اثنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
+const DOW = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
 
 async function load(month) {
   const q = month ? ('?month=' + encodeURIComponent(month)) : '';

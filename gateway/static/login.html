@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دخول — دفتر الأكل</title>
-<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/app.css?v=12">
   <link rel="manifest" href="/manifest.webmanifest?v=10">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#1f6f4a">
@@ -24,7 +24,8 @@
     </label>
     <button class="btn btn-primary btn-block" type="submit">دخول</button>
   </form>
-  <div id="msg" class="hint"></div>
+  <div id="msg" class="hint" role="status" aria-live="polite"></div>
+  <p class="hint"><a href="/register.html">أول مرة؟ اعمل حساب جديد</a></p>
 </div>
 <script>
 const f = document.getElementById('form');

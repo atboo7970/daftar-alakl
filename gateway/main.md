@@ -112,6 +112,28 @@ put(out, "diary", not is_none(dia));
 return respond(200, out);
 ```
 
+```route:POST /api/register
+let payload = {};
+put(payload, "username", bget(req, "username"));
+put(payload, "password", bget(req, "password"));
+put(payload, "goal", bget(req, "goal"));
+put(payload, "mode", bget(req, "mode"));
+let raw = http_post("http://127.0.0.1:8813/register", json.stringify(payload), "application/json");
+if (is_none(raw)) {
+  return respond(503, down("الحساب"));
+}
+let j = as_json(raw);
+let token = str(unwrap_or(get(j, "token"), ""));
+if (len(token) == 0) {
+  return respond(200, {"ok": false, "error": str(unwrap_or(get(j, "error"), "مش قادر أعمل الحساب."))});
+}
+let out = {};
+put(out, "ok", true);
+put(out, "username", str(unwrap_or(get(j, "username"), "")));
+put(out, "goal", int_or(str(unwrap_or(get(j, "goal"), 2200)), 2200));
+return respond(200, out, {"set-cookie": auth.set_cookie("sid", token, 2592000)});
+```
+
 ```route:POST /api/login
 let username = bget(req, "username");
 let password = bget(req, "password");

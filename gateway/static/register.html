@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حساب جديد — دفتر الأكل</title>
+<link rel="stylesheet" href="/app.css?v=12">
+  <link rel="manifest" href="/manifest.webmanifest?v=10">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#1f6f4a">
+</head>
+<body>
+<div class="login">
+  <h1>حساب جديد</h1>
+  <p>اختار اسم وكلمة سر، وابدأ تكتب أكلك.</p>
+  <form id="form" novalidate>
+    <label class="field">
+      <span class="label">الاسم</span>
+      <input class="input" id="username" name="username" autocomplete="username" required minlength="3" maxlength="40" placeholder="مثال: ahmed">
+      <span class="hint">٣ حروف على الأقل، من غير مسافات.</span>
+    </label>
+    <label class="field">
+      <span class="label">كلمة السر</span>
+      <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+      <span class="hint">٨ حروف على الأقل.</span>
+    </label>
+    <label class="field">
+      <span class="label">هدف السعرات في اليوم</span>
+      <input class="input num" id="goal" name="goal" type="number" inputmode="numeric" value="2200" min="1200" max="5000">
+    </label>
+    <button class="btn btn-primary btn-block" type="submit">اعمل الحساب</button>
+  </form>
+  <div id="msg" class="hint" role="status" aria-live="polite"></div>
+  <p class="hint"><a href="/login.html">عندك حساب؟ سجّل دخول</a></p>
+</div>
+<script>
+const f = document.getElementById('form');
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('msg');
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const goal = document.getElementById('goal').value || '2200';
+  if (username.length < 3) { msg.textContent = 'الاسم لازم ٣ حروف على الأقل.'; return; }
+  if (/\s/.test(username)) { msg.textContent = 'الاسم من غير مسافات.'; return; }
+  if (password.length < 8) { msg.textContent = 'كلمة السر لازم ٨ حروف على الأقل.'; return; }
+  msg.textContent = '…';
+  try {
+    const r = await fetch('/api/register', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({username: username, password: password, goal: goal, mode: 'keep'})});
+    const j = await r.json();
+    if (j.ok) { location.href = '/'; return; }
+    msg.textContent = j.error || 'مش قادر أعمل الحساب.';
+  } catch (err) {
+    msg.textContent = 'مش قادر أوصل للسيرفر.';
+  }
+});
+</script>
+</body>
+</html>

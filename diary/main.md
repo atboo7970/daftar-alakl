@@ -129,6 +129,44 @@ db.close(c);
 return respond(200, {"ok": true, "token": sid, "username": username, "goal": goal, "mode": mode});
 ```
 
+```route:POST /register
+let c = store.open();
+store.setup(c);
+let username = trim(bget(req, "username"));
+let password = bget(req, "password");
+let bad = auth.good_username(username);
+if (len(bad) > 0) {
+  db.close(c);
+  return respond(200, {"ok": false, "error": bad});
+}
+let badp = auth.good_password(password);
+if (len(badp) > 0) {
+  db.close(c);
+  return respond(200, {"ok": false, "error": badp});
+}
+let existing = store.find_user(c, username);
+if (len(keys(existing)) > 0) {
+  db.close(c);
+  return respond(200, {"ok": false, "error": "الاسم «" + username + "» متاخد. جرّب اسم تاني."});
+}
+let goal = int_of(bget(req, "goal"), 2200);
+if (goal < 1200) {
+  goal = 1200;
+}
+if (goal > 5000) {
+  goal = 5000;
+}
+let mode = bget(req, "mode");
+if (mode != "lose" and mode != "gain" and mode != "keep") {
+  mode = "keep";
+}
+let uid = store.create_user(c, username, auth.hash_password(password), goal, mode);
+let sid = auth.new_sid();
+store.new_session(c, uid, sid);
+db.close(c);
+return respond(200, {"ok": true, "token": sid, "username": username, "goal": goal, "mode": mode});
+```
+
 ```route:POST /login
 let c = store.open();
 store.setup(c);
