@@ -405,6 +405,11 @@ function portions(item_unit: string, item_grams: number, q: map): map {
   }
   let p = qty;
   let how = "حصة";
+  // «ربع بطة»: ربع هنا وحدة الصنف نفسه، مش كسر من الحصة.
+  if (len(unit) == 0 and group(iu) == "ربع" and qty == 0.25) {
+    p = 1.0;
+    how = "وحدة";
+  }
   if (unit == "شويه") {
     p = 75.0 / float(g);
     how = "شويه";
@@ -422,7 +427,9 @@ function portions(item_unit: string, item_grams: number, q: map): map {
       base = int_or(str(get(ug, unit)), 150);
     }
     let pieceish = unit == "حته" or unit == "قطعه" or unit == "حبه" or unit == "شريحه" or unit == "قرص" or unit == "سيخ" or unit == "بيضه" or unit == "بيضتين" or unit == "piece" or unit == "pieces";
-    if (group(unit) == group(iu) and (base == g or not pieceish or unit == iu)) {
+    // الصنف نفسه بيتعدّ بالقطعة/الحبة: «2 pieces» و«ساندوتشين» يعني عدّ من حصصه هو
+    let ownpiece = group(iu) == "قطعه" or group(iu) == "حبه" or group(iu) == "قرص" or group(iu) == "سيخ" or group(iu) == "شريحه";
+    if (group(unit) == group(iu) and (base == g or not pieceish or unit == iu or ownpiece)) {
       p = qty;
       how = "وحدة";
     } else {
@@ -777,6 +784,16 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     }
     if (len(str(get(q, "unit"))) == 0 and len(str(get(q2, "unit"))) > 0) {
       put(q, "unit", str(get(q2, "unit")));
+    }
+    // «ساندوتشين فول»: كلمة العدّ بقت جوّه اسم الصنف، فبنقراها من جواه
+    if (float_or(str(get(q, "qty")), -1) < 0.0) {
+      let q3 = quantity(toks, start, start + ln - 1);
+      if (float_or(str(get(q3, "qty")), -1) > 1.0) {
+        put(q, "qty", float_or(str(get(q3, "qty")), 1.0));
+        if (len(str(get(q, "unit"))) == 0) {
+          put(q, "unit", str(get(q3, "unit")));
+        }
+      }
     }
     let mo = mods_between(toks, start + ln, next_start);
     let modadd = int_or(str(get(mo, "add")), 0);

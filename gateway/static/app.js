@@ -155,6 +155,15 @@ function metaLine(d) {
   return bits.join(' • ');
 }
 
+function scaleItem(d, it, f, card) {
+  it.portions = Math.round(Number(it.portions) * f * 100) / 100;
+  it.grams = Math.round(Number(it.grams) * f);
+  it.kcal = Math.round(Number(it.kcal) * f);
+  it.assumed = false;
+  card.remove();
+  renderAdd(d);
+}
+
 function renderAdd(d) {
   const card = botCard();
   const items = d.items || [];
@@ -185,6 +194,18 @@ function renderAdd(d) {
     row.appendChild(q);
     row.appendChild(el('div', 'kc', num(it.kcal)));
     card.appendChild(row);
+    // كمية مفترضة: بنقول افترضنا إيه جنب الرقم، وبنخليه يعدّلها بضغطة
+    if (it.assumed) {
+      const ar = el('div', 'guessrow');
+      ar.appendChild(el('span', 'guesslbl', 'افترضنا ' + num(it.portions) + ' × ' + it.unit + ' ≈ ' + num(it.grams) + ' جم'));
+      const half = el('button', 'chip guess', 'نص');
+      half.addEventListener('click', () => scaleItem(d, it, 0.5, card));
+      const dbl = el('button', 'chip guess', 'ضعف');
+      dbl.addEventListener('click', () => scaleItem(d, it, 2, card));
+      ar.appendChild(half);
+      ar.appendChild(dbl);
+      card.appendChild(ar);
+    }
     // مطابقة مش متأكد منها: بنوريها كتخمين وبنخلي التصحيح على طول
     if (it.conf !== undefined && Number(it.conf) < 75) {
       const gr = el('div', 'guessrow');
