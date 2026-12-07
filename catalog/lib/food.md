@@ -677,7 +677,7 @@ function sim(a: string, b: string): number {
   if (is_latin_word(a)) {
     let sa = skeleton(lat_arabizi(a));
     let sb = skeleton(bb);
-    if (len(sa) >= 3 and sa == sb) {
+    if (len(sa) >= 2 and len(sb) >= 2 and sa == sb) {
       return 2;
     }
     if (len(sa) >= 4 and len(sb) >= 4 and lev(sa, sb) <= 1) {
