@@ -420,7 +420,7 @@ function portions(item_unit: string, item_grams: number, q: map): map {
       base = int_or(str(get(ug, unit)), 150);
     }
     let pieceish = unit == "حته" or unit == "قطعه" or unit == "حبه" or unit == "شريحه" or unit == "قرص" or unit == "سيخ" or unit == "بيضه" or unit == "بيضتين" or unit == "piece" or unit == "pieces";
-    if (group(unit) == group(iu) and (base == g or not pieceish)) {
+    if (group(unit) == group(iu) and (base == g or not pieceish or unit == iu)) {
       p = qty;
       how = "وحدة";
     } else {
