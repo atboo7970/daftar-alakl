@@ -1,0 +1,10 @@
+# Render Blueprint. Create the service from this file, or set the same values by hand.
+# Auto-deploy is off on purpose: a push to the repo must not ship a release.
+services:
+  - type: web
+    name: daftar-alakl
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: false

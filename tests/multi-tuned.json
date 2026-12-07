@@ -1,0 +1,202 @@
+[
+ {
+  "text": "أكلت أرزاً بالشعرية ودجاجاً مسلوقاً",
+  "items": [
+   {
+    "name": "رز بالشعرية",
+    "grams": 200
+   },
+   {
+    "name": "فراخ مسلوقة",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "تناولت بيضتين مسلوقتين وخبزاً بلدياً",
+  "items": [
+   {
+    "name": "بيض مسلوق",
+    "grams": 110
+   },
+   {
+    "name": "عيش بلدي",
+    "grams": 90
+   }
+  ]
+ },
+ {
+  "text": "اكلت شوية رز",
+  "items": [
+   {
+    "name": "رز أبيض",
+    "grams": 75
+   }
+  ]
+ },
+ {
+  "text": "اكلت مغرفة عسل",
+  "items": [
+   {
+    "name": "عسل",
+    "grams": 30
+   }
+  ]
+ },
+ {
+  "text": "اكلت كوباية لبن",
+  "items": [
+   {
+    "name": "لبن",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "اكلت وراك فراخ",
+  "items": [
+   {
+    "name": "وراك فراخ",
+    "grams": 180
+   }
+  ]
+ },
+ {
+  "text": "اكلت نص كيلو فراخ مشوية",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 500
+   }
+  ]
+ },
+ {
+  "text": "اكلت طبقين كشري",
+  "items": [
+   {
+    "name": "كشري",
+    "grams": 700
+   }
+  ]
+ },
+ {
+  "text": "I ate half a kilo of grilled chicken",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 500
+   }
+  ]
+ },
+ {
+  "text": "I drank a cup of milk",
+  "items": [
+   {
+    "name": "لبن",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "I had a plate of koshari",
+  "items": [
+   {
+    "name": "كشري",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "I ate three dates",
+  "items": [
+   {
+    "name": "بلح",
+    "grams": 60
+   }
+  ]
+ },
+ {
+  "text": "akalt 3aysh w 7aleeb",
+  "items": [
+   {
+    "name": "عيش بلدي",
+    "grams": 90
+   },
+   {
+    "name": "لبن",
+    "grams": 240
+   }
+  ]
+ },
+ {
+  "text": "akalt 3asal",
+  "items": [
+   {
+    "name": "عسل",
+    "grams": 30
+   }
+  ]
+ },
+ {
+  "text": "shorba 3ads",
+  "items": [
+   {
+    "name": "شوربة عدس",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "اكلت grilled chicken مع رز",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 200
+   },
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "اكلت rice و chicken",
+  "items": [
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   },
+   {
+    "name": "فراخ مشوية",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "اكلت كفته مشويه",
+  "items": [
+   {
+    "name": "كفتة",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "اكلت بطاطس مقليه",
+  "items": [
+   {
+    "name": "بطاطس مقلية",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "اكلت زبادى",
+  "items": [
+   {
+    "name": "زبادي",
+    "grams": 250
+   }
+  ]
+ }
+]

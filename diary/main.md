@@ -97,7 +97,7 @@ let c = store.open();
 store.setup(c);
 if (not nobody(c)) {
   db.close(c);
-  return respond(409, {"error": "في حساب على الجهاز ده بالفعل. سجّل دخول."});
+  return respond(200, {"ok": false, "error": "في حساب على الجهاز ده بالفعل. سجّل دخول بالاسم وكلمة السر بتوعك."});
 }
 let username = bget(req, "username");
 let password = bget(req, "password");
@@ -137,11 +137,11 @@ let password = bget(req, "password");
 let u = store.find_user(c, username);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "الاسم أو كلمة السر غلط."});
+  return respond(200, {"ok": false, "reason": "no_user", "error": "مفيش حساب بالاسم «" + username + "». لو أول مرة، اعمل حساب جديد."});
 }
 if (not auth.verify_password(password, str(get(u, "hash")))) {
   db.close(c);
-  return respond(401, {"error": "الاسم أو كلمة السر غلط."});
+  return respond(200, {"ok": false, "reason": "bad_password", "error": "كلمة السر مش صح للاسم «" + username + "»."});
 }
 let sid = auth.new_sid();
 store.new_session(c, int_of(str(get(u, "id")), 0), sid);

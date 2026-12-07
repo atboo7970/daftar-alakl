@@ -71,6 +71,34 @@ function down(service: string): map {
 }
 ```
 
+```route:GET /manifest.webmanifest
+let man = {};
+put(man, "name", "دفتر الأكل");
+put(man, "short_name", "دفتر الأكل");
+put(man, "description", "دفتر أكل بالمصري: اكتب اللي أكلته وهو يحسب السعرات بمصدرها.");
+put(man, "lang", "ar-EG");
+put(man, "dir", "rtl");
+put(man, "start_url", "/");
+put(man, "scope", "/");
+put(man, "display", "standalone");
+put(man, "background_color", "#faf7f2");
+put(man, "theme_color", "#1f6f4a");
+let icons = [];
+let ic = {};
+put(ic, "src", "/icon.svg");
+put(ic, "sizes", "any");
+put(ic, "type", "image/svg+xml");
+put(ic, "purpose", "any maskable");
+push(icons, ic);
+put(man, "icons", icons);
+return respond(200, man, {"content-type": "application/manifest+json"});
+```
+
+```route:GET /sw.js
+let js = "self.addEventListener('install',function(e){self.skipWaiting();});self.addEventListener('activate',function(e){self.clients.claim();});self.addEventListener('fetch',function(e){});";
+return respond(200, js, {"content-type": "application/javascript"});
+```
+
 ```route:GET /health
 let cat = http_get("http://127.0.0.1:8811/health");
 let par = http_get("http://127.0.0.1:8812/health");

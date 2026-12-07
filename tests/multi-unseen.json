@@ -1,0 +1,797 @@
+[
+ {
+  "text": "اكلت نص كيلو فراخ مشوية وطبقين رز",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 500
+   },
+   {
+    "name": "رز أبيض",
+    "grams": 600
+   }
+  ]
+ },
+ {
+  "text": "فطرت بيضتين مسلوقين وعيش بلدي",
+  "items": [
+   {
+    "name": "بيض مسلوق",
+    "grams": 110
+   },
+   {
+    "name": "عيش بلدي",
+    "grams": 90
+   }
+  ]
+ },
+ {
+  "text": "اتغديت كشري كبير",
+  "items": [
+   {
+    "name": "كشري",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "اكلت ساندوتش فول وساندوتش طعمية",
+  "items": [
+   {
+    "name": "ساندوتش فول",
+    "grams": 180
+   },
+   {
+    "name": "ساندوتش طعمية",
+    "grams": 180
+   }
+  ]
+ },
+ {
+  "text": "شربت كوباية شاي بلبن",
+  "items": [
+   {
+    "name": "شاي بلبن",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "اكلت ٢٠٠ جرام رز مع فراخ مشوية",
+  "items": [
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   },
+   {
+    "name": "فراخ مشوية",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "اكلت طبق ملوخية ورغيفين عيش",
+  "items": [
+   {
+    "name": "ملوخية",
+    "grams": 300
+   },
+   {
+    "name": "عيش بلدي",
+    "grams": 180
+   }
+  ]
+ },
+ {
+  "text": "اكلت حتة كيك وشوية مكسرات",
+  "items": [
+   {
+    "name": "كيك",
+    "grams": 100
+   },
+   {
+    "name": "مكسرات",
+    "grams": 75
+   }
+  ]
+ },
+ {
+  "text": "اكلت ربع كيلو لحمة مشوية",
+  "items": [
+   {
+    "name": "لحمة مشوية",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "اكلت ٣ قرص طعمية",
+  "items": [
+   {
+    "name": "طعمية",
+    "grams": 90
+   }
+  ]
+ },
+ {
+  "text": "اكلت صحن مكرونة بالبشاميل",
+  "items": [
+   {
+    "name": "مكرونة بالبشاميل",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "اكلت علبة زبادي بعسل",
+  "items": [
+   {
+    "name": "زبادي بالعسل",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "شربت عصير مانجا كبير",
+  "items": [
+   {
+    "name": "عصير مانجا",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "اكلت بطاطس مقلية من بره",
+  "items": [
+   {
+    "name": "بطاطس مقلية",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "اكلت كبدة اسكندراني بس",
+  "items": [
+   {
+    "name": "كبدة إسكندراني",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "أكلت نصف كيلو دجاج مشوي وطبقين أرز",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 500
+   },
+   {
+    "name": "رز أبيض",
+    "grams": 600
+   }
+  ]
+ },
+ {
+  "text": "تناولت بيضتين مسلوقتين وخبزاً بلدياً",
+  "items": [
+   {
+    "name": "بيض مسلوق",
+    "grams": 110
+   },
+   {
+    "name": "عيش بلدي",
+    "grams": 90
+   }
+  ]
+ },
+ {
+  "text": "أكلت طبق كشري",
+  "items": [
+   {
+    "name": "كشري",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "شربت كوب حليب",
+  "items": [
+   {
+    "name": "لبن",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "أكلت سمكاً مشوياً مع أرز",
+  "items": [
+   {
+    "name": "سمك مشوي",
+    "grams": 200
+   },
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "أكلت ثلاث حبات تمر",
+  "items": [
+   {
+    "name": "بلح",
+    "grams": 60
+   }
+  ]
+ },
+ {
+  "text": "تناولت قطعة حلوى",
+  "items": [
+   {
+    "name": "بسبوسة",
+    "grams": 100
+   }
+  ]
+ },
+ {
+  "text": "أكلت شوربة عدس وصحن سلطة",
+  "items": [
+   {
+    "name": "شوربة عدس",
+    "grams": 300
+   },
+   {
+    "name": "سلطة بلدي",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "أكلت تفاحة وموزة",
+  "items": [
+   {
+    "name": "تفاحة",
+    "grams": 150
+   },
+   {
+    "name": "موزة",
+    "grams": 120
+   }
+  ]
+ },
+ {
+  "text": "شربت قهوة تركية",
+  "items": [
+   {
+    "name": "قهوة تركية",
+    "grams": 60
+   }
+  ]
+ },
+ {
+  "text": "أكلت لحم مشوي مع بطاطس مسلوقة",
+  "items": [
+   {
+    "name": "لحمة مشوية",
+    "grams": 200
+   },
+   {
+    "name": "بطاطس مسلوقة",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "تناولت جبنة بيضاء مع خبز",
+  "items": [
+   {
+    "name": "جبنة بيضاء",
+    "grams": 100
+   },
+   {
+    "name": "عيش بلدي",
+    "grams": 90
+   }
+  ]
+ },
+ {
+  "text": "أكلت أرزاً بالشعرية ودجاجاً مسلوقاً",
+  "items": [
+   {
+    "name": "رز بالشعرية",
+    "grams": 200
+   },
+   {
+    "name": "فراخ مسلوقة",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "شربت عصير برتقال",
+  "items": [
+   {
+    "name": "عصير برتقال",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "أكلت معكرونة بالصلصة",
+  "items": [
+   {
+    "name": "مكرونة بالصلصة",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "I ate half a kilo of grilled chicken and two plates of rice",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 500
+   },
+   {
+    "name": "رز أبيض",
+    "grams": 600
+   }
+  ]
+ },
+ {
+  "text": "breakfast was two boiled eggs and baladi bread",
+  "items": [
+   {
+    "name": "بيض مسلوق",
+    "grams": 110
+   },
+   {
+    "name": "عيش بلدي",
+    "grams": 90
+   }
+  ]
+ },
+ {
+  "text": "I had a plate of koshari",
+  "items": [
+   {
+    "name": "كشري",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "I drank a cup of milk",
+  "items": [
+   {
+    "name": "لبن",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "lunch: grilled fish with rice",
+  "items": [
+   {
+    "name": "سمك مشوي",
+    "grams": 200
+   },
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "I ate three dates",
+  "items": [
+   {
+    "name": "بلح",
+    "grams": 60
+   }
+  ]
+ },
+ {
+  "text": "I had lentil soup and a salad",
+  "items": [
+   {
+    "name": "شوربة عدس",
+    "grams": 300
+   },
+   {
+    "name": "سلطة بلدي",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "an apple and a banana",
+  "items": [
+   {
+    "name": "تفاحة",
+    "grams": 150
+   },
+   {
+    "name": "موزة",
+    "grams": 120
+   }
+  ]
+ },
+ {
+  "text": "I drank turkish coffee",
+  "items": [
+   {
+    "name": "قهوة تركية",
+    "grams": 60
+   }
+  ]
+ },
+ {
+  "text": "grilled meat with boiled potato",
+  "items": [
+   {
+    "name": "لحمة مشوية",
+    "grams": 200
+   },
+   {
+    "name": "بطاطس مسلوقة",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "white cheese with bread",
+  "items": [
+   {
+    "name": "جبنة بيضاء",
+    "grams": 100
+   },
+   {
+    "name": "عيش بلدي",
+    "grams": 90
+   }
+  ]
+ },
+ {
+  "text": "I ate pasta with tomato sauce",
+  "items": [
+   {
+    "name": "مكرونة بالصلصة",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "orange juice",
+  "items": [
+   {
+    "name": "عصير برتقال",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "I had 200 grams of rice and grilled chicken",
+  "items": [
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   },
+   {
+    "name": "فراخ مشوية",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "dinner was chicken soup and a salad",
+  "items": [
+   {
+    "name": "شوربة فراخ",
+    "grams": 300
+   },
+   {
+    "name": "سلطة بلدي",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "اكلت grilled chicken مع رز",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 200
+   },
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "breakfast فول وبيض",
+  "items": [
+   {
+    "name": "فول مدمس",
+    "grams": 250
+   },
+   {
+    "name": "بيض مسلوق",
+    "grams": 110
+   }
+  ]
+ },
+ {
+  "text": "I had كشري باللحمة",
+  "items": [
+   {
+    "name": "كشري باللحمة",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "اكلت rice و chicken و salad",
+  "items": [
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   },
+   {
+    "name": "فراخ مشوية",
+    "grams": 200
+   },
+   {
+    "name": "سلطة بلدي",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "snack: تمر و لبن",
+  "items": [
+   {
+    "name": "بلح",
+    "grams": 60
+   },
+   {
+    "name": "لبن",
+    "grams": 240
+   }
+  ]
+ },
+ {
+  "text": "اكلت tuna sandwich",
+  "items": [
+   {
+    "name": "ساندوتش تونة",
+    "grams": 180
+   }
+  ]
+ },
+ {
+  "text": "I ate بطاطس مقلية",
+  "items": [
+   {
+    "name": "بطاطس مقلية",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "شربت orange juice",
+  "items": [
+   {
+    "name": "عصير برتقال",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "اكلت yogurt بالعسل",
+  "items": [
+   {
+    "name": "زبادي بالعسل",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "dinner مكرونة بالبشاميل",
+  "items": [
+   {
+    "name": "مكرونة بالبشاميل",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "اكلت فراخ مشويه ورز",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 200
+   },
+   {
+    "name": "رز أبيض",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "اكلت كفته مشويه",
+  "items": [
+   {
+    "name": "كفتة",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "اكلت بطاطس مقليه",
+  "items": [
+   {
+    "name": "بطاطس مقلية",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "اكلت ملوخيه",
+  "items": [
+   {
+    "name": "ملوخية",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "اكلت شوكولاته",
+  "items": [
+   {
+    "name": "شوكولاتة",
+    "grams": 50
+   }
+  ]
+ },
+ {
+  "text": "اكلت سبانخ",
+  "items": [
+   {
+    "name": "سبانخ",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "اكلت زبادى",
+  "items": [
+   {
+    "name": "زبادي",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "اكلت عصير جوافه",
+  "items": [
+   {
+    "name": "عصير جوافة",
+    "grams": 250
+   }
+  ]
+ },
+ {
+  "text": "اكلت كنافه",
+  "items": [
+   {
+    "name": "كنافة",
+    "grams": 100
+   }
+  ]
+ },
+ {
+  "text": "اكلت بسبوسه",
+  "items": [
+   {
+    "name": "بسبوسة",
+    "grams": 100
+   }
+  ]
+ },
+ {
+  "text": "akalt 3aysh w gebna",
+  "items": [
+   {
+    "name": "عيش بلدي",
+    "grams": 90
+   },
+   {
+    "name": "جبنة بيضاء",
+    "grams": 100
+   }
+  ]
+ },
+ {
+  "text": "akalt 7aleeb",
+  "items": [
+   {
+    "name": "لبن",
+    "grams": 240
+   }
+  ]
+ },
+ {
+  "text": "akalt 3asal",
+  "items": [
+   {
+    "name": "عسل",
+    "grams": 30
+   }
+  ]
+ },
+ {
+  "text": "akalt firakh mashweya",
+  "items": [
+   {
+    "name": "فراخ مشوية",
+    "grams": 200
+   }
+  ]
+ },
+ {
+  "text": "shorba 3ads",
+  "items": [
+   {
+    "name": "شوربة عدس",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "akalt 7alawet te7iniya",
+  "items": [
+   {
+    "name": "حلاوة طحينية",
+    "grams": 50
+   }
+  ]
+ },
+ {
+  "text": "akalt kebda",
+  "items": [
+   {
+    "name": "كبدة إسكندراني",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "akalt 3enab",
+  "items": [
+   {
+    "name": "عنب",
+    "grams": 150
+   }
+  ]
+ },
+ {
+  "text": "akalt 5odar",
+  "items": [
+   {
+    "name": "خضار سوتيه",
+    "grams": 300
+   }
+  ]
+ },
+ {
+  "text": "shayt 3aseer 2asab",
+  "items": [
+   {
+    "name": "عصير قصب",
+    "grams": 250
+   }
+  ]
+ }
+]

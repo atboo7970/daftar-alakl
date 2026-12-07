@@ -36,6 +36,30 @@ python3 tests/run.py tests/holdout.json   # ٢٧ جملة اتكتبت بعد ا
 python3 tests/run.py tests/blind.json     # ٢٠ جملة عميا
 ```
 
+## النشر (Deployment)
+
+الأربع خدمات في حاوية واحدة: `docker-entrypoint.sh` بيشغّلهم، يستنى `/health`، وبعدها بيحوّل بورت الهوست للجيت واي.
+
+```bash
+docker build -t daftar-alakl .
+docker run -p 8080:8080 daftar-alakl
+```
+
+### Render
+
+1. **New → Web Service**، اربط المستودع، **Language: Docker**، **Instance Type: Free**.
+2. **Auto-Deploy: Off** — الريبو ياخد كوميتات براحته، والريليز يطلع لما تقرر إنت.
+3. **Health Check Path: `/health`**.
+
+الريليز بطريقتين: زرار **Manual Deploy** من صفحة الخدمة، أو **Deploy Hook** (Settings → Deploy Hook) وبتضربه بـ `curl`. رابط الـ hook سر، مكانه الفولت مش الريبو.
+
+حدود الخطة المجانية من توثيق Render (https://render.com/docs/free): نوم بعد ١٥ دقيقة من غير ترافيك وصحوة في حوالي دقيقة، قرص مؤقت فـ `diary/data/diary.db` بيضيع مع أي نشر أو restart أو نوم، مفيش ديسك دائم على المجاني، و٧٥٠ ساعة instance في الشهر. والـ auto-deploy خاصية Git provider؛ الخدمة المتوصلة برابط مستودع عام بتتنشر يدوي دايمًا (https://render.com/docs/deploys).
+
+## المانيفست (PWA)
+
+`/manifest.webmanifest` و`/sw.js` بيتقدّموا من راوت بـ `content-type` صح (`application/manifest+json` و`application/javascript`)، مش من خدمة الملفات الساكنة. ده التفاف على [midadlang/midad#48](https://github.com/midadlang/midad/issues/48) اللي بيخلي `.webmanifest` يتقدّم `application/octet-stream`، ومعاه التطبيق بيتثبت كـPWA على أي هوست.
+
+
 ## إيه اللي المثال ده بيوضحه
 
 - أربع خدمات midad بتتكلم HTTP بمنح معلنة، كل واحدة برنامج مستقل وبورت مستقل.
@@ -162,3 +186,9 @@ How we lived with #45: every inter-service call is a POST with a JSON body, incl
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+### Deployment notes (English)
+
+One container runs all four services; `docker-entrypoint.sh` starts them, waits for `/health`, then forwards the host's `$PORT` to the gateway. On Render: Docker language, Free instance, **Auto-Deploy: Off**, health check `/health`; release with Manual Deploy or the service's Deploy Hook URL (a secret, not in the repo). Free-plan limits come from Render's docs (https://render.com/docs/free): 15-minute spin-down, ~1 minute to wake, ephemeral filesystem so `diary/data/diary.db` is lost on redeploy/restart/spin-down, no persistent disk on Free, 750 instance hours per workspace per month. Auto-deploy needs a connected Git provider, and a service connected by public repository URL is always deployed manually (https://render.com/docs/deploys).
+
+`/manifest.webmanifest` and `/sw.js` are served by routes with the right `content-type` instead of the static file server, which is the workaround for [midadlang/midad#48](https://github.com/midadlang/midad/issues/48) and makes the PWA installable on any host.
