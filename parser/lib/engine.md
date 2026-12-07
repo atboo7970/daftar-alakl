@@ -428,7 +428,7 @@ function portions(item_unit: string, item_grams: number, q: map): map {
     }
     let pieceish = unit == "حته" or unit == "قطعه" or unit == "حبه" or unit == "شريحه" or unit == "قرص" or unit == "سيخ" or unit == "بيضه" or unit == "بيضتين" or unit == "piece" or unit == "pieces";
     // الصنف نفسه بيتعدّ بالقطعة/الحبة: «2 pieces» و«ساندوتشين» يعني عدّ من حصصه هو
-    let ownpiece = group(iu) == "قطعه" or group(iu) == "حبه" or group(iu) == "قرص" or group(iu) == "سيخ" or group(iu) == "شريحه";
+    let ownpiece = (unit != "حته" and unit != "حته") and (group(iu) == "قطعه" or group(iu) == "حبه" or group(iu) == "قرص" or group(iu) == "سيخ" or group(iu) == "شريحه");
     if (group(unit) == group(iu) and (base == g or not pieceish or unit == iu or ownpiece)) {
       p = qty;
       how = "وحدة";
