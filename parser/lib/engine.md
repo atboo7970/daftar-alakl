@@ -582,6 +582,53 @@ function mods_between(toks: list, from: number, to: number): map {
 ```
 
 ```fn
+function method_stems(): list {
+  return ["مسلوق", "مشوي", "مقلي", "بانيه", "بالبقسماط", "بالفرن", "طاجن", "صينيه", "مطبوخ", "محمر", "فحم"];
+}
+```
+
+```fn
+function method_in(name: string): string {
+  for st in method_stems() {
+    if (contains(name, st)) {
+      return st;
+    }
+  }
+  return "";
+}
+```
+
+```fn
+function method_given(toks: list): boolean {
+  for t in toks {
+    let w = str(t);
+    for st in method_stems() {
+      if (contains(w, st)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function base_of(name: string): string {
+  let parts = split(name, " ");
+  let out = [];
+  let i = 0;
+  while (i < len(parts)) {
+    let p = str(at(parts, i));
+    if (len(method_in(p)) == 0) {
+      push(out, p);
+    }
+    i = i + 1;
+  }
+  return join(out, " ");
+}
+```
+
+```fn
 function parse(text: string, toks: list, matches: list, corrections: map, today: string, hour: number): map {
   let out = {};
   let items = [];
@@ -658,6 +705,12 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     put(it, "src", str(unwrap_or(get(m, "src"), "")));
     put(it, "sid", str(unwrap_or(get(m, "sid"), "")));
     put(it, "kcal", kcal);
+    let inm = str(get(m, "name"));
+    let mst = method_in(inm);
+    if (len(mst) > 0 and not method_given(toks)) {
+      put(it, "method_assumed", mst);
+      put(it, "base", base_of(inm));
+    }
     if (modadd != 0) {
       put(it, "add_kcal", modadd);
       put(it, "add_label", str(get(mo, "label")));

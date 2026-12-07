@@ -1,6 +1,6 @@
 # دفتر الأكل — تطبيق كامل على midad
 
-مثال حقيقي مبني على **midad 0.4.0**: أربع خدمات كل واحدة برنامج لوحده، واجهة شات بالعربي المصري، نظام تصميم، كتالوج ٢٦٣ أكلة، واختبارات. مش ديمو — ده تطبيق بنيته عشان أستخدمه.
+مثال حقيقي مبني على **midad 0.4.0**: أربع خدمات كل واحدة برنامج لوحده، واجهة شات بالعربي المصري، نظام تصميم، كتالوج ٢٧٣ أكلة، واختبارات. مش ديمو — ده تطبيق بنيته عشان أستخدمه.
 
 بتكتب «اكلت نص كيلو فراخ مشوية وطبقين رز وشاي بلبن»، الخدمة تفهم الجملة، تطلع الأكلات والكميات، تحسب السعرات، وتوري مصدر كل رقم: إما USDA FoodData Central برقم `fdcId`، أو تقدير بيت بوزن الجزء مكتوب.
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | `gateway` | 8810 | صفحة الشات، الجلسة، وتوزيع الطلبات | المتصفح |
 | `parser` | 8812 | فهم الجملة المصرية: أكلات، كميات، وجبة، وقت | gateway |
-| `catalog` | 8811 | ٢٦٣ أكلة بأسمائها وألقابها، مطابقة وبحث | parser + gateway |
+| `catalog` | 8811 | ٢٧٣ أكلة بأسمائها وألقابها، مطابقة وبحث | parser + gateway |
 | `diary` | 8813 | الحسابات، السطور، التصحيحات، الشهر | gateway |
 
 كل خدمة ليها `midad.toml` و`main.md`، ومنحها معلنة في `permissions:` (listen/net) و`imports:` بين الملفات.
@@ -66,8 +66,8 @@ python3 tests/run.py tests/blind.json     # ٢٠ جملة عميا
 
 ## السعرات ومصدرها
 
-- ٧٣ صنف من ٢٦٣ مسندين على USDA FoodData Central (SR Legacy, CSV) برقم `fdcId` متسجل في `catalog/lib/food.md`.
-- ١٩٠ صنف تقدير بيت، وكل واحد مكتوب جنبه وزن الجزء. الأطباق المصرية المركبة (ملوخية، كشري، محشي) ملهاش مقابل في SR Legacy، فالتقدير أصدق من مطابقة غلط.
+- ٧٣ صنف من ٢٧٣ مسندين على USDA FoodData Central (SR Legacy, CSV) برقم `fdcId` متسجل في `catalog/lib/food.md`.
+- ١٩٥ صنف تقدير بيت، وكل واحد مكتوب جنبه وزن الجزء. الأطباق المصرية المركبة (ملوخية، كشري، محشي) ملهاش مقابل في SR Legacy، فالتقدير أصدق من مطابقة غلط.
 - المعدّلات (بالجبنة، بالسمنة، من غير سكر) بتتضاف بقيمة مكتوبة على الكارت كـ«مفترض»، مش بتتبلع بصمت.
 
 ## إصدارات وأوامر اتجربت
@@ -86,7 +86,7 @@ MIT — شوف [LICENSE](LICENSE).
 
 # daftar el-akl — a full app on midad
 
-A real app built on **midad 0.4.0**: four services, an Egyptian-Arabic chat UI, a design system, a 263-row food catalog, and tests. Not a demo — I built it to use it.
+A real app built on **midad 0.4.0**: four services, an Egyptian-Arabic chat UI, a design system, a 273-row food catalog, and tests. Not a demo — I built it to use it.
 
 Type "I ate half a kilo of grilled chicken, two plates of rice and a glass of tea with milk"; the services parse the sentence, extract dishes and quantities, cost the calories, and show the source of every number: either USDA FoodData Central with a real `fdcId`, or a house estimate with the portion weight stated.
 
@@ -96,7 +96,7 @@ Type "I ate half a kilo of grilled chicken, two plates of rice and a glass of te
 | --- | --- | --- | --- |
 | `gateway` | 8810 | chat page, session, request fan-out | browser |
 | `parser` | 8812 | Egyptian-Arabic sentence parsing | gateway |
-| `catalog` | 8811 | 263 dishes with aliases, match and search | parser + gateway |
+| `catalog` | 8811 | 273 dishes with aliases, match and search | parser + gateway |
 | `diary` | 8813 | accounts, entries, corrections, month view | gateway |
 
 Each service has its own `midad.toml` and `main.md`, with declared `permissions:` (listen/net) and `imports:`.
@@ -147,7 +147,7 @@ How we lived with #45: every inter-service call is a POST with a JSON body, incl
 
 ## Calories and their sources
 
-- 73 of 263 rows are sourced from USDA FoodData Central (SR Legacy CSV), with the `fdcId` recorded in `catalog/lib/food.md`.
+- 78 of 273 rows are sourced from USDA FoodData Central (SR Legacy CSV), with the `fdcId` recorded in `catalog/lib/food.md`.
 - 190 rows are house estimates, each with its portion weight stated. Egyptian composites have no SR Legacy equivalent, and an honest estimate beats a wrong match.
 - Modifiers («بالجبنة», «بالسمنة», «من غير سكر») add a stated amount shown on the card as (مفترض), never swallowed silently.
 

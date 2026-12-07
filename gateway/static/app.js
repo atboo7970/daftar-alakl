@@ -117,11 +117,12 @@ function renderAdd(d) {
   const asks = d.asks || [];
   if (asks.length) {
     const a = asks[0];
-    card.appendChild(el('div', 'ask', 'مش متأكد من «' + a.word + '». تقصد إيه؟'));
+    card.appendChild(el('div', 'ask', a.q ? a.q : ('مش متأكد من «' + a.word + '». تقصد إيه؟')));
     const chips = el('div', 'chips');
     (a.options || []).forEach((o) => {
       const nm = o.name || o.n || '';
-      const b = el('button', 'chip', nm);
+      const lbl = nm + (o.kcal ? ' · ' + num(o.kcal) + ' سعرة' : '');
+      const b = el('button', 'chip', lbl);
       b.addEventListener('click', () => correctWith(a.word, nm, card));
       chips.appendChild(b);
     });

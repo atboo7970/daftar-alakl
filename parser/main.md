@@ -76,6 +76,215 @@ function catalog_search(word: string): option {
 ```
 
 ```fn
+function catalog_search_lim(word: string, n: int): option {
+  let payload = {};
+  put(payload, "q", word);
+  put(payload, "limit", n);
+  return http_post("http://127.0.0.1:8811/variants", json.stringify(payload), "application/json");
+}
+```
+
+```fn
+function opt_of(name: string, unit: string, kcal: number, grams: number): map {
+  let o = {};
+  put(o, "name", name);
+  put(o, "unit", unit);
+  put(o, "kcal", kcal);
+  put(o, "grams", grams);
+  return o;
+}
+```
+
+```fn
+function catalog_items(word: string, n: int): list {
+  let out = [];
+  let raw = catalog_search_lim(word, n);
+  if (not is_none(raw)) {
+    let pj = json.parse(unwrap_or(raw, ""));
+    if (type_of(pj) == "map") {
+      let its = get(pj, "items");
+      if (type_of(its) == "list") {
+        for it in its {
+          let nm = str(get(it, "n"));
+          if (contains(nm, word)) {
+            push(out, opt_of(nm, str(get(it, "u")), int_or(str(get(it, "k")), 0), int_or(str(get(it, "g")), 150)));
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+```
+
+```fn
+function catalog_kcal(name: string): number {
+  let payload = {};
+  put(payload, "name", name);
+  let raw = http_post("http://127.0.0.1:8811/item", json.stringify(payload), "application/json");
+  if (is_none(raw)) {
+    return 0;
+  }
+  let j = json.parse(unwrap_or(raw, ""));
+  if (type_of(j) != "map") {
+    return 0;
+  }
+  let k = get(j, "kcal");
+  if (is_none(k)) {
+    k = get(j, "k");
+  }
+  return int_or(str(unwrap_or(k, 0)), 0);
+}
+```
+
+```fn
+function oil_rows(): list {
+  return ["رز أبيض", "مكرونة مسلوقة", "بطاطس مسلوقة", "كوسة"];
+}
+```
+
+```fn
+function has_fat_word(toks: list): boolean {
+  for t in toks {
+    let w = str(t);
+    if (contains(w, "زيت") or contains(w, "سمنه") or contains(w, "سمنة")) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function norm_key(w: string): string {
+  let out = [];
+  for ch in chars(w) {
+    let c = str(ch);
+    if (c == "أ" or c == "إ" or c == "آ") {
+      c = "ا";
+    }
+    if (c == "ة") {
+      c = "ه";
+    }
+    if (c == "ى") {
+      c = "ي";
+    }
+    push(out, c);
+  }
+  return join(out, "");
+}
+```
+
+```fn
+function ask_of(word: string, q: string, opts: list): map {
+  let a = {};
+  put(a, "word", word);
+  put(a, "q", q);
+  put(a, "options", opts);
+  return a;
+}
+```
+
+```fn
+function need_asks(result: map, toks: list): list {
+  let out = [];
+  let items = get(result, "items");
+  if (type_of(items) != "list") {
+    return out;
+  }
+  let done = false;
+  for it in items {
+    if (not done) {
+      let mst = str(get(it, "method_assumed"));
+      if (len(mst) > 0) {
+        let base = str(get(it, "base"));
+        let all = catalog_items(base, 20);
+        let opts = [];
+        for o in all {
+          if (engine.base_of(str(get(o, "name"))) == base) {
+            push(opts, o);
+          }
+        }
+        let mn = 999999;
+        let mx = 0;
+        for o in opts {
+          let k2 = int_or(str(get(o, "kcal")), 0);
+          if (k2 < mn) {
+            mn = k2;
+          }
+          if (k2 > mx) {
+            mx = k2;
+          }
+        }
+        if (len(opts) > 1 and (mx - mn) * 10 >= mn) {
+          push(out, ask_of(norm_key(base), "«" + base + "» بأي طريقة؟ الطريقة بتغيّر الرقم.", opts));
+          done = true;
+        }
+      }
+    }
+  }
+  if (not done) {
+    for t in toks {
+      if (not done) {
+        let w = str(t);
+        if (w == "سمك") {
+          let all2 = catalog_items(w, 20);
+          let opts3 = [];
+          for o in all2 {
+            if (starts_with(str(get(o, "name")), w)) {
+              push(opts3, o);
+            }
+          }
+          let mn3 = 999999;
+          let mx3 = 0;
+          for o in opts3 {
+            let k3 = int_or(str(get(o, "kcal")), 0);
+            if (k3 < mn3) {
+              mn3 = k3;
+            }
+            if (k3 > mx3) {
+              mx3 = k3;
+            }
+          }
+          if (len(opts3) > 1 and (mx3 - mn3) * 10 >= mn3) {
+            push(out, ask_of(norm_key(w), "«سمك» إيه؟ النوع والطريقة بيغيّروا الرقم.", opts3));
+            done = true;
+          }
+        }
+      }
+    }
+  }
+  if (not done) {
+    if (not has_fat_word(toks)) {
+      for it2 in items {
+        if (not done) {
+          let nm = str(get(it2, "name"));
+          let k = int_or(str(get(it2, "kcal")), 0);
+          let listed = false;
+          for o in oil_rows() {
+            if (nm == o) {
+              listed = true;
+            }
+          }
+          if (listed) {
+            let fatk = catalog_kcal(nm + " بالزيت");
+            if (fatk > k and (fatk - k) * 4 >= k) {
+              let opts2 = [];
+              push(opts2, opt_of(nm, str(get(it2, "unit")), k, int_or(str(get(it2, "grams")), 150)));
+              push(opts2, opt_of(nm + " بالزيت", str(get(it2, "unit")), fatk, int_or(str(get(it2, "grams")), 150)));
+              push(out, ask_of(norm_key(nm), "«" + nm + "» بالزيت ولا من غير؟", opts2));
+              done = true;
+            }
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+```
+
+```fn
 function corrections_of(req: map): map {
   let b = get(req, "body");
   if (type_of(b) != "map") {
@@ -147,8 +356,17 @@ let corrections = corrections_of(req);
 let result = engine.parse_with_corrections(text, toks, matches, corrections, today, hour);
 let unknown = get(result, "unknown");
 let asks = [];
+let asked = 0;
+let needs = need_asks(result, toks);
+if (type_of(needs) == "list") {
+  for nk in needs {
+    if (asked < 1) {
+      push(asks, nk);
+      asked = asked + 1;
+    }
+  }
+}
 if (type_of(unknown) == "list") {
-  let asked = 0;
   for w in unknown {
     if (asked < 2) {
       let opts = [];

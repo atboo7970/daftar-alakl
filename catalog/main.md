@@ -69,6 +69,18 @@ if (limit2 > 30) {
 return respond(200, {"q": term2, "items": food.search(term2, limit2)});
 ```
 
+```route:POST /variants
+let term3 = body_text(req, "q");
+let lim3 = int_or(body_text(req, "limit"), 8);
+if (lim3 < 1) {
+  lim3 = 8;
+}
+if (lim3 > 20) {
+  lim3 = 20;
+}
+return respond(200, {"q": term3, "items": food.variants(term3, lim3)});
+```
+
 ```route:GET /item
 let name = q(req, "name");
 let found = food.item(name);
