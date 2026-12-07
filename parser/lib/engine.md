@@ -410,9 +410,6 @@ function portions(item_unit: string, item_grams: number, q: map): map {
     if (group(unit) == group(iu)) {
       p = qty;
       how = "وحدة";
-    } else if (is_count_unit(unit) and is_count_unit(iu)) {
-      p = qty;
-      how = "وحدة";
     } else {
       p = qty * float(base) / float(g);
       how = "تحويل";
