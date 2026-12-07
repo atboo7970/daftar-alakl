@@ -360,7 +360,99 @@ function norm(s: string): string {
   t = replace(t, "  ", " ");
   t = replace(t, "  ", " ");
   t = replace(t, "  ", " ");
-  return trim(t);
+  return collapse(t);
+}
+```
+
+```fn
+// «كشرىىى» و«ملوخيهه»: الحرف المكرر جنب نفسه بيتحول لحرف واحد.
+function collapse(s: string): string {
+  let ar = "ابتثجحخدذرزسشصضطظعغفقكلمنهويء";
+  let out = "";
+  let prev = "";
+  let i = 0;
+  while (i < len(s)) {
+    let c = substr(s, i, 1);
+    let same = c == prev and contains(ar, c);
+    if (not same) {
+      out = out + c;
+    }
+    prev = c;
+    i = i + 1;
+  }
+  return out;
+}
+```
+
+```fn
+// الطريقة اللي الناس بتكتب بيها فعلًا، كلمة بكلمة. الكلمة اللي هنا بتتحول
+// للعربي الصح قبل المطابقة، بدل ما تتحول حرف حرف (وده اللي كان بيخلي
+// «byd» تبقى «بيد» و«2asab» تبقى «ءسب»). العربي مالوش دخل بالجدول ده.
+function arabizi_words(): map {
+  let m = {};
+  put(m, "byd", "بيض");
+  put(m, "beid", "بيض");
+  put(m, "mslo2", "مسلوق");
+  put(m, "maslo2", "مسلوق");
+  put(m, "2etneen", "اتنين");
+  put(m, "etneen", "اتنين");
+  put(m, "2etnin", "اتنين");
+  put(m, "tlat", "تلاتة");
+  put(m, "kofta", "كفتة");
+  put(m, "kebda", "كبدة");
+  put(m, "sando2sh", "ساندوتش");
+  put(m, "sandawish", "ساندوتش");
+  put(m, "3aseer", "عصير");
+  put(m, "3asir", "عصير");
+  put(m, "2asab", "قصب");
+  put(m, "3asab", "قصب");
+  put(m, "mes2a3a", "مسقعة");
+  put(m, "ms2a3a", "مسقعة");
+  put(m, "mesa2a3a", "مسقعة");
+  put(m, "7amam", "حمام");
+  put(m, "7amam", "حمام");
+  put(m, "ma7shi", "محشي");
+  put(m, "m7shi", "محشي");
+  put(m, "7alib", "حليب");
+  put(m, "7aleeb", "حليب");
+  put(m, "laban", "لبن");
+  put(m, "2ahwa", "قهوة");
+  put(m, "ahwa", "قهوة");
+  put(m, "shay", "شاي");
+  put(m, "shai", "شاي");
+  put(m, "3esh", "عيش");
+  put(m, "3eish", "عيش");
+  put(m, "3aysh", "عيش");
+  put(m, "baladi", "بلدي");
+  put(m, "kobayet", "كوباية");
+  put(m, "kobaya", "كوباية");
+  put(m, "borto2an", "برتقال");
+  put(m, "borto2al", "برتقال");
+  put(m, "manga", "مانجا");
+  put(m, "koshary", "كشري");
+  put(m, "koshari", "كشري");
+  put(m, "roz", "رز");
+  put(m, "firakh", "فراخ");
+  put(m, "fra5", "فراخ");
+  put(m, "batates", "بطاطس");
+  put(m, "ma2leya", "مقلية");
+  put(m, "m2leya", "مقلية");
+  put(m, "ta3meya", "طعمية");
+  put(m, "t3meya", "طعمية");
+  put(m, "fool", "فول");
+  put(m, "gebna", "جبنة");
+  put(m, "beyda", "بيضا");
+  put(m, "samak", "سمك");
+  put(m, "mashwi", "مشوي");
+  put(m, "basbosa", "بسبوسة");
+  put(m, "7alawet", "حلاوة");
+  put(m, "te7iniya", "طحينية");
+  put(m, "5odar", "خضار");
+  put(m, "3asal", "عسل");
+  put(m, "shatta", "شطة");
+  put(m, "5obz", "خبز");
+  put(m, "2ahwa torki", "قهوة تركي");
+  return m;
 }
 ```
 
@@ -560,6 +652,28 @@ function is_latin_word(w: string): boolean {
 ```
 
 ```fn
+function canon(w: string): string {
+  let m = arabizi_words();
+  if (has(m, w)) {
+    return norm(str(get(m, w)));
+  }
+  return arabizi(w);
+}
+```
+
+```fn
+// «اكلتكشرى»: الفعل ملزوق في اسم الأكلة. بنفصلهم قبل المطابقة.
+function unfuse(w: string): string {
+  for v in ["اكلت", "شربت", "فطرت", "اتغديت", "اتعشيت", "اخدت"] {
+    if (starts_with(w, v) and len(w) > len(v) + 2) {
+      return substr(w, len(v), len(w) - len(v));
+    }
+  }
+  return w;
+}
+```
+
+```fn
 function tokens(s: string): list {
   let n = norm(s);
   if (len(n) == 0) {
@@ -568,7 +682,7 @@ function tokens(s: string): list {
   let out = [];
   for w in split(n, " ") {
     if (len(w) > 0) {
-      push(out, arabizi(w));
+      push(out, canon(unfuse(w)));
     }
   }
   return out;
