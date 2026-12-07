@@ -1,0 +1,33 @@
+{
+  "note": "٢٧ جملة تانية مكتوبة بعد التصليحات ولسه ما اتظبطش عليها حاجة. دي المقياس الأمين للتعميم.",
+  "today": "2026-12-07",
+  "cases": [
+    {"id": 101, "text": "اكلت النهارده الصبح جبنة قريش وعيش سن", "hour": 9, "intent": "add", "meal": "فطار", "items": [{"name": "جبنة قريش", "portions": 1}, {"name": "عيش سن", "portions": 1}]},
+    {"id": 102, "text": "اكلت معايا في الفطار بيض عيون وتوست", "hour": 8, "intent": "add", "meal": "فطار", "items": [{"name": "بيض عيون", "portions": 1}, {"name": "عيش توست", "portions": 1}]},
+    {"id": 103, "text": "اكلت كبدة مشوية وبعدها شاي", "hour": 20, "intent": "add", "meal": "عشا", "items": [{"name": "كبدة مشوية", "portions": 1}, {"name": "شاي", "portions": 1}]},
+    {"id": 104, "text": "اكلت ٤ قطع كفتة", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "كفتة", "portions": 4}]},
+    {"id": 105, "text": "اكلت كوبايتين نسكافيه", "hour": 9, "intent": "add", "meal": "فطار", "items": [{"name": "نسكافيه", "portions": 2}]},
+    {"id": 106, "text": "اكلت ٣٠٠ جرام بطاطس مسلوقة", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "بطاطس مسلوقة", "portions": 2}]},
+    {"id": 107, "text": "اكلت سلطة بلدي وسمك بوري", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "سلطة بلدي", "portions": 1}, {"name": "سمك بوري", "portions": 1}]},
+    {"id": 108, "text": "اكلت طبق رز معمر وفراخ مقلية", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "رز معمر", "portions": 1}, {"name": "فراخ مقلية", "portions": 1}]},
+    {"id": 109, "text": "اكلت ٢ بيتزا مارجريتا", "hour": 20, "intent": "add", "meal": "عشا", "items": [{"name": "بيتزا مارجريتا", "portions": 2}]},
+    {"id": 110, "text": "اكلت شوربة عدس", "hour": 20, "intent": "add", "meal": "عشا", "items": [{"name": "شوربة عدس", "portions": 1}]},
+    {"id": 111, "text": "اكلت نص طبق كشري", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "كشري", "portions": 0.5}]},
+    {"id": 112, "text": "اكلت ٣ ملاعق حلاوة طحينية", "hour": 9, "intent": "add", "meal": "فطار", "items": [{"name": "حلاوة طحينية", "portions": 3}]},
+    {"id": 113, "text": "اكلت كانز كولا", "hour": 17, "intent": "add", "meal": "عشا", "items": [{"name": "كولا", "portions": 1}]},
+    {"id": 114, "text": "اكلت حتتين بانيه", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "بانيه", "portions": 2}]},
+    {"id": 115, "text": "اكلت فطير بالعسل", "hour": 9, "intent": "add", "meal": "فطار", "items": [{"name": "فطير بالعسل", "portions": 1}]},
+    {"id": 116, "text": "اكلت بامية باللحمة ورز أبيض", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "بامية باللحمة", "portions": 1}, {"name": "رز أبيض", "portions": 1}]},
+    {"id": 117, "text": "اكلت اومليت بالجبنة", "hour": 8, "intent": "add", "meal": "فطار", "items": [{"name": "اومليت بالجبنة", "portions": 1}]},
+    {"id": 118, "text": "اكلت ٥ حبات لوز", "hour": 17, "intent": "add", "meal": "عشا", "items": [{"name": "لوز", "portions": 5}]},
+    {"id": 119, "text": "اكلت كوباية سحلب", "hour": 21, "intent": "add", "meal": "عشا", "items": [{"name": "سحلب", "portions": 1}]},
+    {"id": 120, "text": "اكلت سمك رنجة", "hour": 9, "intent": "add", "meal": "فطار", "items": [{"name": "رنجة", "portions": 1}]},
+    {"id": 121, "text": "اكلت مكرونة بالصلصة", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "مكرونة بالصلصة", "portions": 1}]},
+    {"id": 122, "text": "اكلت ٢٠٠ جرام لحمة مشوية", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "لحمة مشوية", "portions": 1}]},
+    {"id": 123, "text": "اكلت حبة بطاطا حلوة", "hour": 17, "intent": "add", "meal": "عشا", "items": [{"name": "بطاطا حلوة", "portions": 1}]},
+    {"id": 124, "text": "اكلت شيبسي", "hour": 17, "intent": "add", "meal": "عشا", "items": [{"name": "شيبسي", "portions": 1}]},
+    {"id": 125, "text": "اكلت ٣ قطع كنافة", "hour": 21, "intent": "add", "meal": "عشا", "items": [{"name": "كنافة", "portions": 3}]},
+    {"id": 126, "text": "مش عايز أسجل حاجة", "hour": 14, "intent": "negate", "meal": "غدا", "items": []},
+    {"id": 127, "text": "اكلت فطار خفيف زبادي وعسل", "hour": 8, "intent": "add", "meal": "فطار", "items": [{"name": "زبادي", "portions": 1}, {"name": "عسل", "portions": 1}]}
+  ]
+}

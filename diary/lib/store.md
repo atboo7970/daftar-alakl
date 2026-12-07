@@ -1,0 +1,185 @@
+---
+midad: "0.1"
+module: store
+---
+
+# مخزن الدفتر
+
+قاعدة SQLite واحدة في `data/diary.db`. أربع جداول: الحسابات، الجلسات، السطور،
+وتصحيحات المستخدم. كل صف أكل معلّم بصاحبه (`user_id`) وكل قراءة وكتابة في
+البرنامج بتفلتر عليه، فمفيش طلب من غير جلسة بيوصل لصف.
+
+الحذف ناعم: الصف بياخد `deleted_ms` بدل ما يتمسح، والتراجع بيرجّعه.
+
+```fn
+function open(): number {
+  return db.open("data/diary.db");
+}
+```
+
+```fn
+function setup(c: number): boolean {
+  db.exec(c, "create table if not exists users (id integer primary key, username text not null unique, hash text not null, goal integer not null default 2200, mode text not null default 'keep', made_ms integer not null default 0)", []);
+  db.exec(c, "create table if not exists sessions (sid text primary key, user_id integer not null, made_ms integer not null)", []);
+  db.exec(c, "create table if not exists entries (id integer primary key, user_id integer not null, day text not null, meal text not null, name text not null, unit text not null default '', portions real not null default 1, kcal integer not null default 0, made_ms integer not null default 0, deleted_ms integer not null default 0)", []);
+  db.exec(c, "create table if not exists corrections (user_id integer not null, phrase text not null, name text not null, unit text not null default '', kcal integer not null default 0, grams integer not null default 150, made_ms integer not null default 0, primary key (user_id, phrase))", []);
+  db.exec(c, "create index if not exists entries_user_day on entries (user_id, day)", []);
+  db.exec(c, "create index if not exists sessions_user on sessions (user_id)", []);
+  return true;
+}
+```
+
+```fn
+function user_count(c: number): number {
+  let rows = db.query(c, "select count(*) as n from users", []);
+  if (len(rows) == 0) {
+    return 0;
+  }
+  return int_or(str(unwrap_or(get(at(rows, 0), "n"), 0)), 0);
+}
+```
+
+```fn
+function create_user(c: number, username: string, hash: string, goal: number, mode: string): number {
+  db.exec(c, "insert into users (username, hash, goal, mode, made_ms) values (?, ?, ?, ?, ?)", [username, hash, goal, mode, time.now()]);
+  let rows = db.query(c, "select id from users where username = ?", [username]);
+  if (len(rows) == 0) {
+    return 0;
+  }
+  return int_or(str(unwrap_or(get(at(rows, 0), "id"), 0)), 0);
+}
+```
+
+```fn
+function find_user(c: number, username: string): map {
+  let rows = db.query(c, "select id, username, hash, goal, mode from users where username = ?", [username]);
+  if (len(rows) == 0) {
+    return {};
+  }
+  return at(rows, 0);
+}
+```
+
+```fn
+function user_by_id(c: number, uid: number): map {
+  let rows = db.query(c, "select id, username, goal, mode from users where id = ?", [uid]);
+  if (len(rows) == 0) {
+    return {};
+  }
+  return at(rows, 0);
+}
+```
+
+```fn
+function new_session(c: number, uid: number, sid: string): boolean {
+  db.exec(c, "insert into sessions (sid, user_id, made_ms) values (?, ?, ?)", [sid, uid, time.now()]);
+  return true;
+}
+```
+
+```fn
+function session_user(c: number, sid: string): map {
+  if (len(sid) < 8) {
+    return {};
+  }
+  let rows = db.query(c, "select user_id from sessions where sid = ?", [sid]);
+  if (len(rows) == 0) {
+    return {};
+  }
+  return user_by_id(c, int_or(str(unwrap_or(get(at(rows, 0), "user_id"), 0)), 0));
+}
+```
+
+```fn
+function end_session(c: number, sid: string): boolean {
+  db.exec(c, "delete from sessions where sid = ?", [sid]);
+  return true;
+}
+```
+
+```fn
+function add_entry(c: number, uid: number, day: string, meal: string, name: string, unit: string, portions: float, kcal: number): number {
+  db.exec(c, "insert into entries (user_id, day, meal, name, unit, portions, kcal, made_ms, deleted_ms) values (?, ?, ?, ?, ?, ?, ?, ?, 0)", [uid, day, meal, name, unit, portions, kcal, time.now()]);
+  let rows = db.query(c, "select id from entries where user_id = ? order by id desc limit 1", [uid]);
+  if (len(rows) == 0) {
+    return 0;
+  }
+  return int_or(str(unwrap_or(get(at(rows, 0), "id"), 0)), 0);
+}
+```
+
+```fn
+function day_entries(c: number, uid: number, day: string): list {
+  return db.query(c, "select id, meal, name, unit, portions, kcal, made_ms from entries where user_id = ? and day = ? and deleted_ms = 0 order by id", [uid, day]);
+}
+```
+
+```fn
+function entry(c: number, uid: number, id: number): map {
+  let rows = db.query(c, "select id, day, meal, name, unit, portions, kcal, deleted_ms from entries where user_id = ? and id = ?", [uid, id]);
+  if (len(rows) == 0) {
+    return {};
+  }
+  return at(rows, 0);
+}
+```
+
+```fn
+function update_entry(c: number, uid: number, id: number, portions: float, kcal: number): boolean {
+  db.exec(c, "update entries set portions = ?, kcal = ? where user_id = ? and id = ?", [portions, kcal, uid, id]);
+  return true;
+}
+```
+
+```fn
+function soft_delete(c: number, uid: number, id: number): boolean {
+  db.exec(c, "update entries set deleted_ms = ? where user_id = ? and id = ?", [time.now(), uid, id]);
+  return true;
+}
+```
+
+```fn
+function restore(c: number, uid: number, id: number): boolean {
+  db.exec(c, "update entries set deleted_ms = 0 where user_id = ? and id = ?", [uid, id]);
+  return true;
+}
+```
+
+```fn
+function last_deleted(c: number, uid: number): map {
+  let rows = db.query(c, "select id, day, meal, name, portions, kcal from entries where user_id = ? and deleted_ms > 0 order by deleted_ms desc limit 1", [uid]);
+  if (len(rows) == 0) {
+    return {};
+  }
+  return at(rows, 0);
+}
+```
+
+```fn
+function month_rows(c: number, uid: number, from_day: string, to_day: string): list {
+  return db.query(c, "select day, meal, sum(kcal) as kcal, count(*) as n from entries where user_id = ? and day >= ? and day <= ? and deleted_ms = 0 group by day, meal order by day", [uid, from_day, to_day]);
+}
+```
+
+```fn
+function save_correction(c: number, uid: number, phrase: string, name: string, unit: string, kcal: number, grams: number): boolean {
+  db.exec(c, "insert or replace into corrections (user_id, phrase, name, unit, kcal, grams, made_ms) values (?, ?, ?, ?, ?, ?, ?)", [uid, phrase, name, unit, kcal, grams, time.now()]);
+  return true;
+}
+```
+
+```fn
+function corrections(c: number, uid: number): map {
+  let rows = db.query(c, "select phrase, name, unit, kcal, grams from corrections where user_id = ?", [uid]);
+  let out = {};
+  for r in rows {
+    let c2 = {};
+    put(c2, "name", str(get(r, "name")));
+    put(c2, "unit", str(get(r, "unit")));
+    put(c2, "kcal", int_or(str(get(r, "kcal")), 0));
+    put(c2, "grams", int_or(str(get(r, "grams")), 150));
+    put(out, str(get(r, "phrase")), c2);
+  }
+  return out;
+}
+```

@@ -1,0 +1,752 @@
+---
+midad: "0.1"
+module: engine
+imports:
+  - ./format.md
+---
+
+# محرّك الفهم
+
+الجزء ده هو «العقل»: بياخد جملة مصرية واللي الجدول لقاه فيها، ويرجّع قرار:
+
+- **نية الجملة**: تسجيل، ولا مسح، ولا سؤال، ولا نفي («مش أكلت»).
+- **الوجبة واليوم**: من «الصبح» و«الضهر» و«بالليل» و«امبارح».
+- **كل أكلة**: الكمية، والوحدة، والجرامات، والسعرات، وهل الكمية دي متأكدة ولا
+  افتراضية.
+- **اللي مش فاهمه**: كلمة مش في الجدول — بدل ما يخترع رقم، بيقول إنه مش عارفها.
+
+كل الدوال هنا خالصة (من غير شبكة ومن غير داتا)، فبتتختبر لوحدها.
+
+```fn
+function num_words(): map {
+  let m = {};
+  put(m, "نص", 0.5);
+  put(m, "نصف", 0.5);
+  put(m, "ربع", 0.25);
+  put(m, "واحد", 1);
+  put(m, "واحده", 1);
+  put(m, "اتنين", 2);
+  put(m, "تنين", 2);
+  put(m, "تلات", 3);
+  put(m, "تلاته", 3);
+  put(m, "ثلاثه", 3);
+  put(m, "اربع", 4);
+  put(m, "اربعه", 4);
+  put(m, "خمس", 5);
+  put(m, "خمسه", 5);
+  put(m, "ست", 6);
+  put(m, "سته", 6);
+  put(m, "سبع", 7);
+  put(m, "سبعه", 7);
+  put(m, "تمان", 8);
+  put(m, "تمانيه", 8);
+  put(m, "تسع", 9);
+  put(m, "تسعه", 9);
+  put(m, "عشر", 10);
+  put(m, "عشره", 10);
+  return m;
+}
+```
+
+```fn
+function duals(): map {
+  let m = {};
+  put(m, "طبقين", "طبق");
+  put(m, "كوبين", "كوب");
+  put(m, "كوبايتين", "كوب");
+  put(m, "معلقتين", "معلقه");
+  put(m, "حتتين", "قطعه");
+  put(m, "شريحتين", "شريحه");
+  put(m, "رغيفين", "رغيف");
+  put(m, "ساندوتشين", "ساندوتش");
+  put(m, "سندوتشين", "ساندوتش");
+  put(m, "كيسين", "كيس");
+  put(m, "علبتين", "علبه");
+  put(m, "قرصين", "قرص");
+  put(m, "حبتين", "حبه");
+  put(m, "سيخين", "سيخ");
+  put(m, "فنجانين", "فنجان");
+  put(m, "صحنين", "طبق");
+  return m;
+}
+```
+
+```fn
+function unit_grams(): map {
+  let m = {};
+  put(m, "طبق", 300);
+  put(m, "صحن", 300);
+  put(m, "كوب", 200);
+  put(m, "كوبايه", 200);
+  put(m, "معلقه", 15);
+  put(m, "ملعقه", 15);
+  put(m, "رغيف", 90);
+  put(m, "قطعه", 100);
+  put(m, "حته", 100);
+  put(m, "حبه", 100);
+  put(m, "شريحه", 120);
+  put(m, "ساندوتش", 180);
+  put(m, "سندوتش", 180);
+  put(m, "كيس", 50);
+  put(m, "علبه", 250);
+  put(m, "قرص", 30);
+  put(m, "سيخ", 80);
+  put(m, "فنجان", 60);
+  put(m, "حبات", 100);
+  put(m, "قطع", 100);
+  put(m, "ارغفه", 90);
+  put(m, "ارغفة", 90);
+  put(m, "بيضه", 55);
+  put(m, "بيضتين", 55);
+  put(m, "اكواب", 200);
+  put(m, "اطباق", 300);
+  put(m, "ملاعق", 15);
+  put(m, "معالق", 15);
+  put(m, "صدر", 200);
+  put(m, "حصة", 150);
+  put(m, "حصه", 150);
+  return m;
+}
+```
+
+```fn
+function group(u: string): string {
+  let n = replace(replace(u, "ة", "ه"), "ى", "ي");
+  if (n == "حبات" or n == "بيضه" or n == "بيضتين") {
+    return "حبه";
+  }
+  if (n == "قطع") {
+    return "قطعه";
+  }
+  if (n == "اكواب") {
+    return "كوب";
+  }
+  if (n == "اطباق") {
+    return "طبق";
+  }
+  if (n == "ملاعق" or n == "معالق") {
+    return "معلقه";
+  }
+  if (n == "ارغفه" or n == "ارغفة" or n == "رغفان") {
+    return "رغيف";
+  }
+  if (n == "سندوتشات" or n == "ساندوتشات") {
+    return "ساندوتش";
+  }
+  if (n == "شريحات" or n == "شرايح" or n == "شريح") {
+    return "شريحه";
+  }
+  if (n == "اقراص") {
+    return "قرص";
+  }
+  if (n == "اسياخ") {
+    return "سيخ";
+  }
+  if (n == "فناجين") {
+    return "فنجان";
+  }
+  if (n == "اكياس") {
+    return "كيس";
+  }
+  if (n == "علب") {
+    return "علبه";
+  }
+  if (n == "حتت") {
+    return "قطعه";
+  }
+  if (len(n) > 4 and substr(n, len(n) - 2, 2) == "ات") {
+    let stem = substr(n, 0, len(n) - 2);
+    if (len(stem) >= 3) {
+      return stem;
+    }
+  }
+  if (n == "كوبايه" or n == "كوبين") {
+    return "كوب";
+  }
+  if (n == "صحن") {
+    return "طبق";
+  }
+  if (n == "حته" or n == "حتتين") {
+    return "قطعه";
+  }
+  if (n == "حبه" or n == "واحده") {
+    return "حبه";
+  }
+  if (n == "سندوتش") {
+    return "ساندوتش";
+  }
+  if (n == "ملعقه") {
+    return "معلقه";
+  }
+  if (n == "حصه") {
+    return "حصه";
+  }
+  return n;
+}
+```
+
+```fn
+function fillers(): list {
+  return ["اكلت", "كلت", "شربت", "فطرت", "اتغديت", "اتعشيت", "اخدت", "اخد", "و", "مع", "معايا", "بعدها", "وبعدها", "كمان", "تاني", "النهارده", "النهاردة", "امبارح", "امبارحه", "اول", "الصبح", "الضهر", "الظهر", "بالليل", "بليل", "بعد", "قبل", "شويه", "شوية", "حوالي", "تقريبا", "تقريباً", "علي", "على", "من", "في", "انا", "هو", "هي", "كان", "بقى", "بقي", "بس", "خلاص", "ياريت", "لو", "سمحت", "عايز", "عاوز", "اسجل", "سجل", "ليا", "لي", "كده", "كدا", "عشان", "الفطار", "فطار", "الغدا", "غدا", "الغداء", "العشا", "عشا", "العشاء", "سناك", "سناكس", "وجبه", "وجبة", "الوجبه", "الوجبة", "طبق", "طبقين", "صحن", "كوب", "كوبايه", "كوباية", "معلقه", "معلقة", "معلقتين", "رغيف", "رغيفين", "قطعه", "قطعة", "حته", "حتة", "حتتين", "حبه", "حبة", "حبتين", "شريحه", "شريحة", "شريحتين", "ساندوتش", "ساندوتشين", "سندوتش", "كيس", "كيسين", "علبه", "علبة", "علبتين", "قرص", "قرصين", "سيخ", "سيخين", "فنجان", "فنجانين", "جرام", "جرامات", "جم", "كيلو", "نص", "نصف", "ربع", "واحد", "اتنين", "تنين", "تلات", "تلاته", "ثلاثه", "اربع", "اربعه", "خمس", "خمسه", "ست", "سته", "سبع", "سبعه", "تمان", "تمانيه", "تسع", "تسعه", "عشر", "عشره", "حاجه", "حاجة", "اسمها", "اسمه", "دلوقتي", "دلوقت", "بعدين", "وبرضه", "برضه", "وكمان", "وبعد", "وعلي", "والحمد", "كمان_", "وبعدين", "تاني_", "ولا", "او", "أو", "بس_", "يعني", "زي", "كده_", "بس_", "خلاص_", "امس", "الحمد", "لله", "ربنا", "يا", "جميل", "تمام"];
+}
+```
+
+```fn
+function is_filler(w: string): boolean {
+  for f in fillers() {
+    if (f == w) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function bare(t: string): string {
+  if (starts_with(t, "و") and len(t) > 2) {
+    return substr(t, 1, len(t) - 1);
+  }
+  return t;
+}
+```
+
+```fn
+function tok_has(toks: list, word: string): boolean {
+  for t in toks {
+    if (bare(str(t)) == bare(word)) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function has_any(toks: list, words: list): boolean {
+  for w in words {
+    if (tok_has(toks, w)) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function numeric(w: string): float {
+  let t = bare(w);
+  let nw = num_words();
+  if (has(nw, t)) {
+    return float_or(str(get(nw, t)), -1);
+  }
+  return float_or(t, -1);
+}
+```
+
+```fn
+function quantity(toks: list, from: number, to: number): map {
+  let out = {};
+  put(out, "qty", 0.0 - 1.0);
+  put(out, "unit", "");
+  let dual = duals();
+  let ug = unit_grams();
+  let i = from;
+  while (i <= to and i < len(toks)) {
+    let t = bare(str(at(toks, i)));
+    if (has(dual, t)) {
+      let u = str(get(dual, t));
+      put(out, "unit", u);
+      if (float_or(str(get(out, "qty")), -1) < 0.0) {
+        put(out, "qty", 2.0);
+      }
+    } else if (has(ug, t)) {
+      put(out, "unit", t);
+    } else if (t == "جرام" or t == "جرامات" or t == "جم" or t == "جرامات.") {
+      put(out, "unit", "جرام");
+    } else if (t == "كيلو" or t == "كيلوجرام" or t == "كيلوغرام") {
+      put(out, "unit", "كيلو");
+    } else {
+      let n = numeric(t);
+      if (n >= 0.0 and float_or(str(get(out, "qty")), -1) < 0.0) {
+        put(out, "qty", n);
+      }
+    }
+    i = i + 1;
+  }
+  return out;
+}
+```
+
+```fn
+function round2(x: float): float {
+  let scaled = x * 100.0;
+  let whole = float(int(scaled + 0.5));
+  return whole / 100.0;
+}
+```
+
+```fn
+function is_count_unit(u: string): boolean {
+  let g = group(u);
+  for c in ["حبه", "قطعه", "رغيف", "شريحه", "قرص", "سيخ", "فنجان", "ساندوتش", "كوب", "طبق", "كيس", "علبه", "معلقه", "حصه"] {
+    if (g == c) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function portions(item_unit: string, item_grams: number, q: map): map {
+  let out = {};
+  let iu = replace(replace(item_unit, "ة", "ه"), "ى", "ي");
+  let qty = float_or(str(get(q, "qty")), -1);
+  let unit = str(get(q, "unit"));
+  let g = item_grams;
+  if (g < 1) {
+    g = 150;
+  }
+  let assumed = false;
+  if (qty < 0.0) {
+    qty = 1.0;
+    assumed = true;
+  }
+  let p = qty;
+  let how = "حصة";
+  if (unit == "جرام") {
+    p = qty / float(g);
+    how = "جرام";
+  } else if (unit == "كيلو") {
+    p = qty * 1000.0 / float(g);
+    how = "كيلو";
+  } else if (len(unit) > 0) {
+    let ug = unit_grams();
+    let base = 150;
+    if (has(ug, unit)) {
+      base = int_or(str(get(ug, unit)), 150);
+    }
+    if (group(unit) == group(iu)) {
+      p = qty;
+      how = "وحدة";
+    } else if (is_count_unit(unit) and is_count_unit(iu)) {
+      p = qty;
+      how = "وحدة";
+    } else {
+      p = qty * float(base) / float(g);
+      how = "تحويل";
+    }
+  }
+  put(out, "portions", round2(p));
+  put(out, "assumed", assumed);
+  put(out, "how", how);
+  return out;
+}
+```
+
+```fn
+function meal_of(toks: list, hour: number): string {
+  if (has_any(toks, ["فطار", "الفطار", "فطرت", "الصبح", "صبح", "ريوق"])) {
+    return "فطار";
+  }
+  if (has_any(toks, ["غدا", "الغدا", "الغداء", "اتغديت", "الضهر", "الظهر", "ضهر"])) {
+    return "غدا";
+  }
+  if (has_any(toks, ["عشا", "العشا", "العشاء", "اتعشيت", "بالليل", "بليل", "الليل"])) {
+    return "عشا";
+  }
+  if (has_any(toks, ["سناك", "سناكس", "بين"])) {
+    return "سناك";
+  }
+  if (hour < 11) {
+    return "فطار";
+  }
+  if (hour < 16) {
+    return "غدا";
+  }
+  if (hour < 23) {
+    return "عشا";
+  }
+  return "سناك";
+}
+```
+
+```fn
+function day_of(toks: list, today: string): string {
+  if (has_any(toks, ["اول", "قبل"])) {
+    if (tok_has(toks, "امبارح")) {
+      return datear_day_minus(today, 2);
+    }
+  }
+  if (has_any(toks, ["امبارح", "امبارحه", "امس"])) {
+    return datear_day_minus(today, 1);
+  }
+  return today;
+}
+```
+
+```fn
+function datear_day_minus(iso: string, n: number): string {
+  let t = time.parse(iso + "T12:00:00Z");
+  let ms = float_or(str(unwrap_or(t, 0.0)), 0.0);
+  if (ms == 0.0) {
+    return iso;
+  }
+  return time.date(time.add_days(int(ms), 0 - n));
+}
+```
+
+```fn
+function intent_of(toks: list, match_count: number): string {
+  if (has_any(toks, ["مسحت", "امسح", "مسح", "شيل", "الغيه", "الغي", "احذف", "حذف", "كنسل", "الغاء"])) {
+    return "remove";
+  }
+  if (has_any(toks, ["ماكلتش", "مشربتش", "مسجلتش", "فطرتش", "اتغديتش", "اتعشيتش"])) {
+    return "negate";
+  }
+  if (tok_has(toks, "مش")) {
+    if (has_any(toks, ["اكلت", "كلت", "شربت", "هسجل", "هحسب", "عايز", "عاوز"])) {
+      return "negate";
+    }
+  }
+  if (match_count == 0) {
+    if (has_any(toks, ["فاضل", "فاضلي", "كام", "باقي", "عامله", "عامل", "ايه", "اخبار", "سجلت", "ملخص"])) {
+      return "query";
+    }
+    return "unknown";
+  }
+  return "add";
+}
+```
+
+```fn
+function is_unit_word(w: string): boolean {
+  let t = bare(w);
+  let dual = duals();
+  let ug = unit_grams();
+  if (has(dual, t) or has(ug, t)) {
+    return true;
+  }
+  if (t == "جرام" or t == "جرامات" or t == "جم" or t == "كيلو" or t == "كيلوجرام" or t == "كيلوغرام") {
+    return true;
+  }
+  if (numeric(t) >= 0.0) {
+    return true;
+  }
+  return false;
+}
+```
+
+```fn
+function by_start(xs: list): list {
+  let out = [];
+  let used = {};
+  while (len(out) < len(xs)) {
+    let bi = 0 - 1;
+    let bs = 999999;
+    let i = 0;
+    while (i < len(xs)) {
+      if (not has(used, str(i))) {
+        let st = int_or(str(get(at(xs, i), "start")), 0);
+        if (st < bs) {
+          bs = st;
+          bi = i;
+        }
+      }
+      i = i + 1;
+    }
+    if (bi < 0) {
+      return out;
+    }
+    put(used, str(bi), true);
+    push(out, at(xs, bi));
+  }
+  return out;
+}
+```
+
+```fn
+function mod_costs(): map {
+  let m = {};
+  put(m, "جبنه", 80);
+  put(m, "لحمه", 150);
+  put(m, "بشاميل", 120);
+  put(m, "شاميل", 120);
+  put(m, "سمنه", 90);
+  put(m, "زيت", 120);
+  put(m, "سكر", 50);
+  put(m, "عسل", 60);
+  put(m, "كريمه", 100);
+  return m;
+}
+```
+
+```fn
+function mod_name(b: string): string {
+  let n = {};
+  put(n, "جبنه", "جبنة");
+  put(n, "لحمه", "لحمة");
+  put(n, "بشاميل", "بشاميل");
+  put(n, "شاميل", "شاميل");
+  put(n, "سمنه", "سمنة");
+  put(n, "زيت", "زيت");
+  put(n, "سكر", "سكر");
+  put(n, "عسل", "عسل");
+  put(n, "كريمه", "كريمة");
+  return str(get(n, b));
+}
+```
+
+```fn
+function mod_base(w: string): string {
+  let t = bare(w);
+  let c = mod_costs();
+  if (has(c, t)) {
+    return t;
+  }
+  for pre in ["بال", "ب"] {
+    if (starts_with(t, pre) and len(t) > len(pre) + 1) {
+      let cut = substr(t, len(pre), len(t) - len(pre));
+      if (has(c, cut)) {
+        return cut;
+      }
+    }
+  }
+  return "";
+}
+```
+
+```fn
+function is_mod_cue(w: string): boolean {
+  if (w == "زياده") {
+    return true;
+  }
+  if (w == "زيادة") {
+    return true;
+  }
+  return false;
+}
+```
+
+```fn
+function mods_between(toks: list, from: number, to: number): map {
+  let out = {};
+  let idxs = [];
+  let add = 0;
+  let label = "";
+  let end = to;
+  if (end > len(toks)) {
+    end = len(toks);
+  }
+  let j = from;
+  while (j < end) {
+    if (j + 2 < len(toks) and str(at(toks, j)) == "من" and str(at(toks, j + 1)) == "غير") {
+      let bneg = mod_base(str(at(toks, j + 2)));
+      if (len(bneg) > 0) {
+        add = add - int_or(str(get(mod_costs(), bneg)), 0);
+        if (len(label) > 0) {
+          label = label + " + ";
+        }
+        label = label + "من غير " + mod_name(bneg);
+        push(idxs, j);
+        push(idxs, j + 1);
+        push(idxs, j + 2);
+        j = j + 3;
+      } else {
+        j = j + 1;
+      }
+    } else {
+      let b = mod_base(str(at(toks, j)));
+      if (len(b) > 0) {
+        add = add + int_or(str(get(mod_costs(), b)), 0);
+        if (len(label) > 0) {
+          label = label + " + ";
+        }
+        label = label + mod_name(b);
+        push(idxs, j);
+        j = j + 1;
+      } else {
+        if (is_mod_cue(str(at(toks, j)))) {
+          push(idxs, j);
+        }
+        j = j + 1;
+      }
+    }
+  }
+  put(out, "add", add);
+  put(out, "label", label);
+  put(out, "idx", idxs);
+  return out;
+}
+```
+
+```fn
+function parse(text: string, toks: list, matches: list, corrections: map, today: string, hour: number): map {
+  let out = {};
+  let items = [];
+  let covered = {};
+  let prev_end = 0;
+  let ordered = by_start(matches);
+  let idx = 0;
+  while (idx < len(ordered)) {
+    let m = at(ordered, idx);
+    let next_start = 999999;
+    if (idx + 1 < len(ordered)) {
+      next_start = int_or(str(get(at(ordered, idx + 1), "start")), 999999);
+    }
+    let start = int_or(str(get(m, "start")), 0);
+    let ln = int_or(str(get(m, "len")), 1);
+    let i = start;
+    while (i < start + ln) {
+      put(covered, str(i), true);
+      i = i + 1;
+    }
+    let from = start - 4;
+    if (from < prev_end) {
+      from = prev_end;
+    }
+    if (from < 0) {
+      from = 0;
+    }
+    prev_end = start + ln;
+    let to = start + ln + 2;
+    if (to > len(toks) - 1) {
+      to = len(toks) - 1;
+    }
+    if (to >= next_start) {
+      to = next_start - 1;
+    }
+    let p = start + ln;
+    while (p <= to) {
+      if (is_unit_word(str(at(toks, p))) and p + 1 == next_start) {
+        to = p - 1;
+        p = to + 1;
+      } else {
+        p = p + 1;
+      }
+    }
+    let q = quantity(toks, from, start - 1);
+    let q2 = quantity(toks, start + ln, to);
+    if (float_or(str(get(q, "qty")), -1) < 0.0 and float_or(str(get(q2, "qty")), -1) >= 0.0) {
+      put(q, "qty", float_or(str(get(q2, "qty")), -1));
+    }
+    if (len(str(get(q, "unit"))) == 0 and len(str(get(q2, "unit"))) > 0) {
+      put(q, "unit", str(get(q2, "unit")));
+    }
+    let mo = mods_between(toks, start + ln, next_start);
+    let modadd = int_or(str(get(mo, "add")), 0);
+    let mo_idx = get(mo, "idx");
+    if (type_of(mo_idx) == "list") {
+      for mx in mo_idx {
+        put(covered, str(mx), true);
+      }
+    }
+    let pr = portions(str(get(m, "unit")), int_or(str(get(m, "grams")), 150), q);
+    let kcal = int(float(int_or(str(get(m, "kcal")), 0)) * float_or(str(get(pr, "portions")), 1) + 0.5) + modadd;
+    if (kcal < 0) {
+      kcal = 0;
+    }
+    let it = {};
+    put(it, "name", str(get(m, "name")));
+    put(it, "unit", str(get(m, "unit")));
+    put(it, "unit_kcal", int_or(str(get(m, "kcal")), 0));
+    put(it, "grams", int_or(str(get(m, "grams")), 150));
+    put(it, "portions", float_or(str(get(pr, "portions")), 1));
+    put(it, "assumed", get(pr, "assumed"));
+    put(it, "how", str(get(pr, "how")));
+    put(it, "src", str(unwrap_or(get(m, "src"), "")));
+    put(it, "sid", str(unwrap_or(get(m, "sid"), "")));
+    put(it, "kcal", kcal);
+    if (modadd != 0) {
+      put(it, "add_kcal", modadd);
+      put(it, "add_label", str(get(mo, "label")));
+    }
+    push(items, it);
+    idx = idx + 1;
+  }
+  let unknown = [];
+  let i = 0;
+  while (i < len(toks)) {
+    let w = str(at(toks, i));
+    if (not has(covered, str(i))) {
+      if (len(w) >= 3 and not is_filler(w) and not is_filler(bare(w)) and not is_unit_word(w) and not is_unit_word(bare(w))) {
+        push(unknown, w);
+      }
+    }
+    i = i + 1;
+  }
+  put(out, "text", text);
+  put(out, "intent", intent_of(toks, len(matches)));
+  put(out, "day", day_of(toks, today));
+  put(out, "meal", meal_of(toks, hour));
+  put(out, "items", items);
+  put(out, "unknown", unknown);
+  put(out, "tokens", toks);
+  return out;
+}
+```
+
+```fn
+function apply_corrections(toks: list, matches: list, corrections: map): list {
+  let out = [];
+  let used = {};
+  for key in keys(corrections) {
+    let kw = split(key, " ");
+    let i = 0;
+    while (i + len(kw) <= len(toks)) {
+      let ok = true;
+      let j = 0;
+      while (j < len(kw)) {
+        if (str(at(toks, i + j)) != str(at(kw, j))) {
+          ok = false;
+        }
+        j = j + 1;
+      }
+      if (ok) {
+        let c = get(corrections, key);
+        let m = {};
+        put(m, "name", str(get(c, "name")));
+        put(m, "unit", str(get(c, "unit")));
+        put(m, "kcal", int_or(str(get(c, "kcal")), 0));
+        put(m, "grams", int_or(str(get(c, "grams")), 150));
+        put(m, "start", i);
+        put(m, "len", len(kw));
+        put(m, "score", 999);
+        push(out, m);
+        let k = i;
+        while (k < i + len(kw)) {
+          put(used, str(k), true);
+          k = k + 1;
+        }
+        i = i + len(kw);
+      } else {
+        i = i + 1;
+      }
+    }
+  }
+  for m in matches {
+    let st = int_or(str(get(m, "start")), 0);
+    let ln = int_or(str(get(m, "len")), 1);
+    let clash = false;
+    let k = st;
+    while (k < st + ln) {
+      if (has(used, str(k))) {
+        clash = true;
+      }
+      k = k + 1;
+    }
+    if (not clash) {
+      push(out, m);
+    }
+  }
+  return out;
+}
+```
+
+```fn
+function parse_with_corrections(text: string, toks: list, matches: list, corrections: map, today: string, hour: number): map {
+  let combined = apply_corrections(toks, matches, corrections);
+  return parse(text, toks, combined, corrections, today, hour);
+}
+```

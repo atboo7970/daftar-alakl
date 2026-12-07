@@ -1,0 +1,489 @@
+---
+midad: "0.1"
+module: main
+imports:
+  - ./lib/auth.md
+  - ./lib/datear.md
+  - ./lib/format.md
+  - ./lib/store.md
+permissions:
+  listen: ["127.0.0.1:8813"]
+  db: ["data/diary.db"]
+---
+
+# خدمة الدفتر (diary)
+
+الخدمة الوحيدة اللي بتكتب في الداتابيز: الحسابات، الجلسات، سطور الأكل،
+والتصحيحات اللي المستخدم بيعلمها. مفيش كلام عربي طبيعي هنا — دي شغلة المحلّل.
+
+- `/setup` و`/login` و`/logout` و`/me` — الحساب والجلسة (كلمة السر PBKDF2،
+  والجلسة صف في الداتابيز).
+- `/add` و`/addmany` — تسجيل أكل.
+- `/update` و`/delete` و`/undo` — تعديل، مسح ناعم، وتراجع.
+- `/day` و`/month` — اليوم والشهر.
+- `/correction` و`/corrections` — اللي المستخدم صحّحه، بيتخزن عشان المرة الجاية.
+
+كل مسار محتاج `token` (في البادي أو الكويري)، ومفيش صف بيتقري أو بيتكتب من غير
+`user_id` بتاع صاحب التوكن.
+
+```fn
+function bget(req: map, k: string): string {
+  let b = get(req, "body");
+  if (type_of(b) != "map") {
+    return "";
+  }
+  return trim(str(unwrap_or(get(b, k), "")));
+}
+```
+
+```fn
+function qget(req: map, k: string): string {
+  let q = get(req, "query");
+  if (type_of(q) != "map") {
+    return "";
+  }
+  return trim(str(unwrap_or(get(q, k), "")));
+}
+```
+
+```fn
+function token_of(req: map): string {
+  let t = bget(req, "token");
+  if (len(t) == 0) {
+    t = qget(req, "token");
+  }
+  return t;
+}
+```
+
+```fn
+function nobody(c: number): boolean {
+  return store.user_count(c) == 0;
+}
+```
+
+```fn
+function me_of(c: number, req: map): map {
+  let u = store.session_user(c, token_of(req));
+  if (len(keys(u)) == 0) {
+    return {};
+  }
+  return u;
+}
+```
+
+```fn
+function num_of(v: string, d: float): float {
+  return float_or(v, d);
+}
+```
+
+```fn
+function int_of(v: string, d: number): number {
+  return int_or(v, d);
+}
+```
+
+```route:GET /health
+let hc = store.open();
+store.setup(hc);
+let n = store.user_count(hc);
+db.close(hc);
+return respond(200, {"ok": true, "service": "diary", "users": n});
+```
+
+```route:POST /setup
+let c = store.open();
+store.setup(c);
+if (not nobody(c)) {
+  db.close(c);
+  return respond(409, {"error": "في حساب على الجهاز ده بالفعل. سجّل دخول."});
+}
+let username = bget(req, "username");
+let password = bget(req, "password");
+let bad = auth.good_username(username);
+if (len(bad) > 0) {
+  db.close(c);
+  return respond(400, {"error": bad});
+}
+let badp = auth.good_password(password);
+if (len(badp) > 0) {
+  db.close(c);
+  return respond(400, {"error": badp});
+}
+let goal = int_of(bget(req, "goal"), 2200);
+if (goal < 1200) {
+  goal = 1200;
+}
+if (goal > 5000) {
+  goal = 5000;
+}
+let mode = bget(req, "mode");
+if (mode != "lose" and mode != "gain" and mode != "keep") {
+  mode = "keep";
+}
+let uid = store.create_user(c, username, auth.hash_password(password), goal, mode);
+let sid = auth.new_sid();
+store.new_session(c, uid, sid);
+db.close(c);
+return respond(200, {"ok": true, "token": sid, "username": username, "goal": goal, "mode": mode});
+```
+
+```route:POST /login
+let c = store.open();
+store.setup(c);
+let username = bget(req, "username");
+let password = bget(req, "password");
+let u = store.find_user(c, username);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "الاسم أو كلمة السر غلط."});
+}
+if (not auth.verify_password(password, str(get(u, "hash")))) {
+  db.close(c);
+  return respond(401, {"error": "الاسم أو كلمة السر غلط."});
+}
+let sid = auth.new_sid();
+store.new_session(c, int_of(str(get(u, "id")), 0), sid);
+let out = {};
+put(out, "ok", true);
+put(out, "token", sid);
+put(out, "username", str(get(u, "username")));
+put(out, "goal", int_of(str(get(u, "goal")), 2200));
+put(out, "mode", str(get(u, "mode")));
+db.close(c);
+return respond(200, out);
+```
+
+```route:POST /logout
+let c = store.open();
+store.setup(c);
+store.end_session(c, token_of(req));
+db.close(c);
+return respond(200, {"ok": true});
+```
+
+```route:GET /me
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+let none = nobody(c);
+db.close(c);
+if (len(keys(u)) == 0) {
+  return respond(200, {"ok": false, "nobody": none});
+}
+let out = {};
+put(out, "ok", true);
+put(out, "username", str(get(u, "username")));
+put(out, "goal", int_of(str(get(u, "goal")), 2200));
+put(out, "mode", str(get(u, "mode")));
+return respond(200, out);
+```
+
+```route:POST /add
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let day = bget(req, "day");
+if (len(day) != 10) {
+  day = datear.today();
+}
+let meal = bget(req, "meal");
+if (len(meal) == 0) {
+  meal = "غدا";
+}
+let name = bget(req, "name");
+if (len(name) == 0) {
+  db.close(c);
+  return respond(400, {"error": "مفيش اسم أكل."});
+}
+let id = store.add_entry(c, uid, day, meal, name, bget(req, "unit"), num_of(bget(req, "portions"), 1.0), int_of(bget(req, "kcal"), 0));
+db.close(c);
+return respond(200, {"ok": true, "id": id});
+```
+
+```route:POST /addmany
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let body = get(req, "body");
+let day = str(unwrap_or(get(body, "day"), ""));
+if (len(day) != 10) {
+  day = datear.today();
+}
+let meal = str(unwrap_or(get(body, "meal"), "غدا"));
+if (len(meal) == 0) {
+  meal = "غدا";
+}
+let items = get(body, "items");
+if (type_of(items) != "list") {
+  db.close(c);
+  return respond(400, {"error": "مفيش أكلات في الطلب."});
+}
+let ids = [];
+let total = 0;
+for it in items {
+  let name = str(unwrap_or(get(it, "name"), ""));
+  if (len(name) > 0) {
+    let kcal = int_of(str(unwrap_or(get(it, "kcal"), 0)), 0);
+    let id = store.add_entry(c, uid, day, meal, name, str(unwrap_or(get(it, "unit"), "")), num_of(str(unwrap_or(get(it, "portions"), 1)), 1.0), kcal);
+    push(ids, id);
+    total = total + kcal;
+  }
+}
+db.close(c);
+return respond(200, {"ok": true, "ids": ids, "kcal": total, "day": day, "meal": meal});
+```
+
+```route:POST /update
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let id = int_of(bget(req, "id"), 0);
+let old = store.entry(c, uid, id);
+if (len(keys(old)) == 0) {
+  db.close(c);
+  return respond(404, {"error": "السطر مش موجود."});
+}
+let p = num_of(bget(req, "portions"), num_of(str(get(old, "portions")), 1.0));
+let k = int_of(bget(req, "kcal"), int_of(str(get(old, "kcal")), 0));
+store.update_entry(c, uid, id, p, k);
+db.close(c);
+return respond(200, {"ok": true, "id": id, "portions": p, "kcal": k});
+```
+
+```route:POST /delete
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let id = int_of(bget(req, "id"), 0);
+let old = store.entry(c, uid, id);
+if (len(keys(old)) == 0) {
+  db.close(c);
+  return respond(404, {"error": "السطر مش موجود."});
+}
+store.soft_delete(c, uid, id);
+db.close(c);
+let out = {};
+put(out, "ok", true);
+put(out, "id", id);
+put(out, "name", str(get(old, "name")));
+return respond(200, out);
+```
+
+```route:POST /undo
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let id = int_of(bget(req, "id"), 0);
+let target = id;
+if (target == 0) {
+  let last = store.last_deleted(c, uid);
+  target = int_of(str(unwrap_or(get(last, "id"), 0)), 0);
+}
+if (target == 0) {
+  db.close(c);
+  return respond(404, {"error": "مفيش حاجة ممسوحة ترجع."});
+}
+store.restore(c, uid, target);
+db.close(c);
+return respond(200, {"ok": true, "id": target});
+```
+
+```route:GET /day
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let day = qget(req, "date");
+if (len(day) != 10) {
+  day = datear.today();
+}
+let rows = store.day_entries(c, uid, day);
+let goal = int_of(str(get(u, "goal")), 2200);
+db.close(c);
+let total = 0;
+let by = {};
+for r in rows {
+  total = total + int_of(str(get(r, "kcal")), 0);
+  let m = str(get(r, "meal"));
+  let cur = int_of(str(unwrap_or(get(by, m), 0)), 0);
+  put(by, m, cur + int_of(str(get(r, "kcal")), 0));
+}
+let out = {};
+put(out, "ok", true);
+put(out, "day", day);
+put(out, "goal", goal);
+put(out, "total", total);
+put(out, "remaining", goal - total);
+put(out, "by_meal", by);
+put(out, "entries", rows);
+return respond(200, out);
+```
+
+```route:GET /month
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let mk = qget(req, "month");
+if (len(mk) != 7) {
+  mk = datear.month_key(datear.today());
+}
+let first = mk + "-01";
+let last = mk + "-" + str(datear.days_in_month(int_or(substr(mk, 0, 4), 2026), int_or(substr(mk, 5, 2), 1)));
+let rows = store.month_rows(c, uid, first, last);
+let goal = int_of(str(get(u, "goal")), 2200);
+db.close(c);
+let days = {};
+for r in rows {
+  let d = str(get(r, "day"));
+  let cur = int_of(str(unwrap_or(get(days, d), 0)), 0);
+  put(days, d, cur + int_of(str(get(r, "kcal")), 0));
+}
+let out = {};
+put(out, "ok", true);
+put(out, "month", mk);
+put(out, "label", datear.month_label(mk));
+put(out, "goal", goal);
+put(out, "days", days);
+return respond(200, out);
+```
+
+```route:POST /correction
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let phrase = bget(req, "phrase");
+let name = bget(req, "name");
+if (len(phrase) == 0 or len(name) == 0) {
+  db.close(c);
+  return respond(400, {"error": "محتاج الكلمة اللي كتبتها والأكلة الصح."});
+}
+store.save_correction(c, uid, phrase, name, bget(req, "unit"), int_of(bget(req, "kcal"), 0), int_of(bget(req, "grams"), 150));
+db.close(c);
+return respond(200, {"ok": true, "phrase": phrase, "name": name});
+```
+
+```route:GET /corrections
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let m = store.corrections(c, int_of(str(get(u, "id")), 0));
+db.close(c);
+return respond(200, {"ok": true, "corrections": m});
+```
+
+```route:POST /q
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let goal = int_of(str(get(u, "goal")), 2200);
+let what = bget(req, "what");
+if (what == "me") {
+  let out = {};
+  put(out, "ok", true);
+  put(out, "username", str(get(u, "username")));
+  put(out, "goal", goal);
+  put(out, "mode", str(get(u, "mode")));
+  db.close(c);
+  return respond(200, out);
+}
+if (what == "corrections") {
+  let m = store.corrections(c, uid);
+  db.close(c);
+  return respond(200, {"ok": true, "corrections": m});
+}
+if (what == "month") {
+  let mk = bget(req, "month");
+  if (len(mk) != 7) {
+    mk = datear.month_key(datear.today());
+  }
+  let first = mk + "-01";
+  let last = mk + "-" + str(datear.days_in_month(int_or(substr(mk, 0, 4), 2026), int_or(substr(mk, 5, 2), 1)));
+  let rows = store.month_rows(c, uid, first, last);
+  db.close(c);
+  let days = {};
+  for r in rows {
+    let d = str(get(r, "day"));
+    let cur = int_of(str(unwrap_or(get(days, d), 0)), 0);
+    put(days, d, cur + int_or(str(get(r, "kcal")), 0));
+  }
+  let out2 = {};
+  put(out2, "ok", true);
+  put(out2, "month", mk);
+  put(out2, "label", datear.month_label(mk));
+  put(out2, "goal", goal);
+  put(out2, "days", days);
+  return respond(200, out2);
+}
+let day = bget(req, "date");
+if (len(day) != 10) {
+  day = datear.today();
+}
+let rows = store.day_entries(c, uid, day);
+db.close(c);
+let total = 0;
+let by = {};
+for r in rows {
+  total = total + int_of(str(get(r, "kcal")), 0);
+  let m2 = str(get(r, "meal"));
+  put(by, m2, int_or(str(unwrap_or(get(by, m2), 0)), 0) + int_or(str(get(r, "kcal")), 0));
+}
+let out3 = {};
+put(out3, "ok", true);
+put(out3, "day", day);
+put(out3, "goal", goal);
+put(out3, "total", total);
+put(out3, "remaining", goal - total);
+put(out3, "by_meal", by);
+put(out3, "entries", rows);
+return respond(200, out3);
+```

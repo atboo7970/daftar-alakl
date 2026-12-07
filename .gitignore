@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.db
+*.bak
+tests/*-result.json
+.DS_Store

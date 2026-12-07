@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الشهر — دفتر الأكل</title>
+<link rel="stylesheet" href="/app.css?v=9">
+</head>
+<body>
+<header class="bar">
+  <a class="navlink" href="/">الشات</a>
+  <div class="brand">الشهر</div>
+  <div class="navbtns">
+    <button class="navlink" id="prev">‹</button>
+    <button class="navlink" id="next">›</button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="mhead"><div class="mtitle" id="title">—</div><div class="today" id="goal">—</div></div>
+  <div class="mstat" id="stat"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const grid = document.getElementById('grid');
+const titleEl = document.getElementById('title');
+const statEl = document.getElementById('stat');
+const goalEl = document.getElementById('goal');
+let mk = '';
+
+function num(n) { return Number(n || 0).toLocaleString('ar-EG'); }
+const DOW = ['أحد', 'اثنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
+
+async function load(month) {
+  const q = month ? ('?month=' + encodeURIComponent(month)) : '';
+  const r = await fetch('/api/month' + q);
+  const j = await r.json();
+  if (!j.ok) { location.href = '/login.html'; return; }
+  mk = j.month;
+  titleEl.textContent = j.label;
+  goalEl.textContent = 'الهدف ' + num(j.goal);
+  const days = j.days || {};
+  const keys = Object.keys(days).sort();
+  const total = keys.reduce((a, k) => a + Number(days[k] || 0), 0);
+  const over = keys.filter((k) => Number(days[k]) > j.goal).length;
+  const avg = keys.length ? Math.round(total / keys.length) : 0;
+  statEl.innerHTML = '';
+  [['أيام مسجّلة', num(keys.length)], ['المجموع', num(total)], ['المتوسط', num(avg)], ['عدّوا الهدف', num(over)]]
+    .forEach(([a, b]) => {
+      const p = document.createElement('div');
+      p.className = 'stat';
+      const k = document.createElement('span'); k.className = 'k'; k.textContent = a;
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = b;
+      p.appendChild(k); p.appendChild(v);
+      statEl.appendChild(p);
+    });
+
+  const y = Number(mk.slice(0, 4));
+  const m = Number(mk.slice(5, 7));
+  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  grid.innerHTML = '';
+  DOW.forEach((d, i) => {
+    const h = document.createElement('div');
+    h.className = 'dow';
+    h.style.gridColumn = String(i + 1);
+    h.style.gridRow = '1';
+    h.textContent = d;
+    grid.appendChild(h);
+  });
+  const todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  for (let d = 1; d <= dim; d++) {
+    const iso = mk + '-' + String(d).padStart(2, '0');
+    const k = Number(days[iso] || 0);
+    const idx = firstDow + d - 1;
+    const cell = document.createElement('div');
+    cell.className = 'day';
+    cell.style.gridColumn = String((idx % 7) + 1);
+    cell.style.gridRow = String(Math.floor(idx / 7) + 2);
+    if (k > 0 && k <= j.goal) cell.classList.add('under');
+    if (k > j.goal) cell.classList.add('over');
+    if (iso === todayIso) cell.classList.add('today');
+    const n = document.createElement('div');
+    n.className = 'n';
+    n.textContent = num(d);
+    const v = document.createElement('div');
+    v.className = 'k';
+    v.textContent = k ? num(k) : '·';
+    cell.appendChild(n);
+    cell.appendChild(v);
+    grid.appendChild(cell);
+  }
+}
+
+document.getElementById('prev').addEventListener('click', () => {
+  const y = Number(mk.slice(0, 4));
+  const m = Number(mk.slice(5, 7));
+  const pm = m === 1 ? 12 : m - 1;
+  const py = m === 1 ? y - 1 : y;
+  load(py + '-' + String(pm).padStart(2, '0'));
+});
+document.getElementById('next').addEventListener('click', () => {
+  const y = Number(mk.slice(0, 4));
+  const m = Number(mk.slice(5, 7));
+  const nm = m === 12 ? 1 : m + 1;
+  const ny = m === 12 ? y + 1 : y;
+  load(ny + '-' + String(nm).padStart(2, '0'));
+});
+load();
+</script>
+</body>
+</html>

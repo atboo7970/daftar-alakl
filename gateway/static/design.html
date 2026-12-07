@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نظام التصميم — دفتر الأكل</title>
+<link rel="stylesheet" href="/app.css?v=9">
+</head>
+<body>
+<header class="appbar">
+  <a class="navlink" href="/">الشات</a>
+  <div class="title">نظام التصميم</div>
+  <div class="navbtns"><button class="navlink" id="theme">الوضع الليلي</button></div>
+</header>
+<div class="wrap">
+
+  <section class="card" style="margin-block-end:16px">
+    <h2>القواعد</h2>
+    <p class="meta">عربي أول. كل المسافات والحدود بـ <code>inline/block</code> منطقي، مفيش <code>left/right</code> في الملف كله، فالصفحة تتقلب من RTL لـ LTR من غير ما تنكسر. الأيقونات اللي ليها اتجاه (سهم، رجوع) بتتعكس بـ <code>.icon-mirror</code>، واللي مالوش اتجاه (قلب، صح) مش بتتعكس. أقل مساحة لمس ٤٤ بكسل. مقاسات الخط وأطوال السطور متظبطة على العربي (سطر ١.٦٥–١.٧ للنص العادي، ١.٢ للعناوين الكبيرة).</p>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>الألوان</h3>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-block-start:8px">
+      <div style="height:44px;border-radius:8px;background:var(--brand-50)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--brand-100)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--brand-300)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--brand-500)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--brand-700)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--ink-100)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--ink-300)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--ink-500)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--ink-700)"></div>
+      <div style="height:44px;border-radius:8px;background:var(--ink-900)"></div>
+    </div>
+    <p class="hint">أخضر العلامة ٥٠–٩٠٠، وسلّم حبر ٥٠–٩٠٠. الحالة: تحذير وخطر ولهم نسخة ليلية أفتح.</p>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>الخط</h3>
+    <div class="card card-flat" style="margin-block-start:8px">
+      <div style="font-size:var(--fs-30);line-height:var(--lh-30);font-weight:var(--w-bold)">دفتر الأكل</div>
+      <div style="font-size:var(--fs-24);line-height:var(--lh-24);font-weight:var(--w-semi)">اكلت نص كيلو فراخ</div>
+      <div style="font-size:var(--fs-17);line-height:var(--lh-17)">السطر العادي: ١٧ بكسل بسطر ١.٦٥</div>
+      <div style="font-size:var(--fs-13);line-height:var(--lh-13);color:var(--text-muted)">نص مساعد ١٣ بكسل بسطر ١.٦٥</div>
+      <div class="num" style="font-size:var(--fs-20);font-weight:var(--w-bold)">١٬٠٨٠ سعرة</div>
+    </div>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>الأزرار</h3>
+    <div class="actions tight" style="margin-block-start:8px">
+      <button class="btn btn-primary">أيوه، سجّلها</button>
+      <button class="btn btn-secondary">لأ، صحّح</button>
+      <button class="btn btn-ghost">مش عارف، سيبها</button>
+      <button class="btn btn-secondary" disabled>مقفول</button>
+      <button class="btn btn-primary btn-sm">صغير</button>
+    </div>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>المدخلات</h3>
+    <label class="field" style="margin-block-start:8px">
+      <span class="label">الاسم</span>
+      <input class="input" placeholder="rumuze">
+      <span class="hint">حروف وأرقام، ٣ على الأقل.</span>
+    </label>
+    <label class="field">
+      <span class="label">هدف السعرات</span>
+      <input class="input num" value="٢٢٠٠">
+    </label>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>الشيبس والشارات</h3>
+    <div class="chips" style="margin-block-start:8px">
+      <button class="chip">سلطة بلدي · ٦٠</button>
+      <button class="chip is-on">خضار سوتيه · ٩٠</button>
+      <button class="chip">بسكويت · ٦٠</button>
+    </div>
+    <div class="chips">
+      <span class="badge">تقديري</span>
+      <span class="badge badge-src">المصدر: USDA</span>
+    </div>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>صف ليستة</h3>
+    <div class="card card-flat" style="margin-block-start:8px">
+      <div class="row-item"><span class="nm">فراخ مشوية</span><span class="qt">٢.٥ × صدر</span><span class="kc">٦٢٥</span></div>
+      <div class="row-item"><span class="nm">رز أبيض</span><span class="qt">٢ × كوب</span><span class="kc">٤٠٠</span></div>
+      <div class="row-item"><span class="nm">شاي بلبن</span><span class="qt">١ × كوب <span class="badge">تقديري</span></span><span class="kc">٦٠</span></div>
+    </div>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>شريط التقدم والبلاطات</h3>
+    <div class="progress" style="margin-block-start:8px"><i style="width:49%"></i></div>
+    <div class="progress is-over" style="margin-block-start:8px"><i style="width:92%"></i></div>
+    <div class="mstat" style="margin-block-start:12px">
+      <div class="stat"><span class="k">أيام مسجّلة</span><span class="v">٧</span></div>
+      <div class="stat"><span class="k">المجموع</span><span class="v">١١٬٩٢٠</span></div>
+      <div class="stat"><span class="k">المتوسط</span><span class="v">١٬٧٠٣</span></div>
+      <div class="stat"><span class="k">عدّوا الهدف</span><span class="v">٢</span></div>
+    </div>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>حالة فاضية وحالة غلط</h3>
+    <div class="card card-flat" style="margin-block-start:8px">
+      <div class="empty-state">
+        <div class="es-title">لسه مفيش أكل النهارده</div>
+        <div class="es-body">اكتب «اكلت فول وطعمية» في الشات وأنا أسجّلها.</div>
+      </div>
+    </div>
+    <div class="error-state" style="margin-block-start:8px">خدمة المحلّل مش شغالة دلوقتي. جرّب تاني بعد شوية.</div>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>التوست</h3>
+    <div style="display:flex;justify-content:center;margin-block-start:8px">
+      <div class="toast">سجّلت ٣ أكل (١٬٠٨٠ سعرة) على غدا.</div>
+    </div>
+  </section>
+
+  <section style="margin-block-end:16px">
+    <h3>المقاسات</h3>
+    <div class="card card-flat" style="margin-block-start:8px">
+      <div class="meta">المسافات: ٤ / ٨ / ١٢ / ١٦ / ٢٠ / ٢٤ / ٣٢ / ٤٠ / ٤٨</div>
+      <div class="meta">الاستدارة: ٨ / ١٢ / ١٦ / ٢٢ / كامل</div>
+      <div class="meta">الظل: ١ (كارت) / ٢ (مرتفع) / ٣ (طبقة عائمة)</div>
+      <div class="meta">الحركة: ١٢٠ / ١٨٠ / ٢٤٠ مللي، منحنى واحد</div>
+      <div class="meta">موبايل ٣٩٠ بكسل: عمود واحد. لابتوب ≥ ٧٢٠: الشات والكارت بعرض ٧٦٠ في النص، والشهر ٤ بلاطات في الصف.</div>
+    </div>
+  </section>
+
+</div>
+<script>
+const root = document.documentElement;
+const btn = document.getElementById('theme');
+btn.addEventListener('click', () => {
+  const dark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', dark ? 'light' : 'dark');
+  btn.textContent = dark ? 'الوضع الليلي' : 'الوضع النهاري';
+});
+</script>
+</body>
+</html>

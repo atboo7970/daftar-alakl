@@ -1,0 +1,26 @@
+{
+  "note": "٢٠ جملة عميا، اتكتبت واتشغلت مرة واحدة بعد كل التصليحات، ومفيش أي تعديل بعدها. دي الرقم الأمين.",
+  "today": "2026-12-07",
+  "cases": [
+    {"id": 201, "text": "اكلت الصبح جبنة رومي وبيضة مسلوقة", "hour": 8, "intent": "add", "meal": "فطار", "items": [{"name": "جبنة رومي", "portions": 1}, {"name": "بيض مسلوق", "portions": 1}]},
+    {"id": 202, "text": "اكلت طبقين مكرونة بالبشاميل", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "مكرونة بالبشاميل", "portions": 2}]},
+    {"id": 203, "text": "اكلت كوباية كركديه", "hour": 17, "intent": "add", "meal": "عشا", "items": [{"name": "كركديه", "portions": 1}]},
+    {"id": 204, "text": "اكلت ٢٥٠ جرام كفتة", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "كفتة", "portions": 1}]},
+    {"id": 205, "text": "اكلت محشي كرنب", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "محشي كرنب", "portions": 1}]},
+    {"id": 206, "text": "اكلت شاورما فراخ", "hour": 21, "intent": "add", "meal": "عشا", "items": [{"name": "شاورما فراخ", "portions": 1}]},
+    {"id": 207, "text": "اكلت ٣ حبات تمر هندي", "hour": 17, "intent": "add", "meal": "عشا", "items": [{"name": "تمر هندي", "portions": 3}]},
+    {"id": 208, "text": "اكلت بسبوسة", "hour": 21, "intent": "add", "meal": "عشا", "items": [{"name": "بسبوسة", "portions": 1}]},
+    {"id": 209, "text": "اكلت طاجن بطاطس باللحمة", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "طاجن بطاطس باللحمة", "portions": 1}]},
+    {"id": 210, "text": "اكلت سلطة تونة", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "سلطة تونة", "portions": 1}]},
+    {"id": 211, "text": "اكلت ربع كيلو عنب", "hour": 17, "intent": "add", "meal": "عشا", "items": [{"name": "عنب", "portions": 6.25}]},
+    {"id": 212, "text": "اكلت اتنين قرص فسيخ", "hour": 9, "intent": "add", "meal": "فطار", "items": [{"name": "فسيخ", "portions": 2}]},
+    {"id": 213, "text": "اكلت كوسة بالبشاميل ورز أبيض", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "كوسة بالبشاميل", "portions": 1}, {"name": "رز أبيض", "portions": 1}]},
+    {"id": 214, "text": "اكلت قطعة أم علي", "hour": 21, "intent": "add", "meal": "عشا", "items": [{"name": "أم علي", "portions": 1}]},
+    {"id": 215, "text": "اكلت ٤ حبات كاجو", "hour": 17, "intent": "add", "meal": "عشا", "items": [{"name": "كاجو", "portions": 4}]},
+    {"id": 216, "text": "اكلت شوربة فراخ", "hour": 20, "intent": "add", "meal": "عشا", "items": [{"name": "شوربة فراخ", "portions": 1}]},
+    {"id": 217, "text": "اكلت ١٥٠ جرام جبنة شيدر", "hour": 8, "intent": "add", "meal": "فطار", "items": [{"name": "جبنة شيدر", "portions": 5}]},
+    {"id": 218, "text": "اكلت نصف كوباية عسل", "hour": 9, "intent": "add", "meal": "فطار", "items": [{"name": "عسل", "portions": 0.5}]},
+    {"id": 219, "text": "اكلت مسقعة", "hour": 14, "intent": "add", "meal": "غدا", "items": [{"name": "مسقعة", "portions": 1}]},
+    {"id": 220, "text": "اكلت حتة كباب", "hour": 21, "intent": "add", "meal": "عشا", "items": [{"name": "كباب", "portions": 1}]}
+  ]
+}

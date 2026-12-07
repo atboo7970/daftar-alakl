@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كارت اليوم — دفتر الأكل</title>
+<link rel="stylesheet" href="/app.css?v=9">
+</head>
+<body>
+<header class="bar">
+  <a class="navlink" href="/">الشات</a>
+  <div class="brand">كارت اليوم</div>
+  <div class="navbtns"><a class="navlink" href="/month.html">الشهر</a></div>
+</header>
+<div class="cardpage">
+  <div class="sharecard" id="card">
+    <div class="sc-brand">دفتر الأكل</div>
+    <div class="sc-day" id="day">—</div>
+    <div class="sc-big" id="big">—</div>
+    <div class="sc-unit">سعرة حرارية</div>
+    <div class="progress bar-wrap" id="bar"><i id="fill" style="width:0%"></i></div>
+    <div class="sc-verdict" id="verdict">—</div>
+    <div class="sc-meals" id="meals"></div>
+    <div class="sc-foot">حساب تقديري من جدول ٢٦٣ أكلة مصرية — مش ميزان.</div>
+  </div>
+  <div class="actions" style="margin-block-start:14px">
+    <button class="btn btn-primary" id="share">شارك</button>
+    <button class="btn btn-secondary" id="copy">انسخ الكلام</button>
+  </div>
+  <div class="meta" id="msg"></div>
+</div>
+<script>
+const MEALS = ['فطار', 'غدا', 'عشا', 'سناك'];
+function num(n) { return Number(n || 0).toLocaleString('ar-EG'); }
+let shareText = '';
+
+async function load() {
+  const r = await fetch('/api/day');
+  const j = await r.json();
+  if (!j.ok) { location.href = '/login.html'; return; }
+  document.getElementById('day').textContent = j.day;
+  document.getElementById('big').textContent = num(j.total);
+  const pct = Math.min(100, Math.round((j.total / j.goal) * 100));
+  const bar = document.getElementById('bar');
+  const fill = document.getElementById('fill');
+  fill.style.width = pct + '%';
+  if (j.total > j.goal) bar.classList.add('is-over');
+  let verdict = 'فاضلك ' + num(j.goal - j.total) + ' من هدف ' + num(j.goal) + '.';
+  if (j.total > j.goal) verdict = 'عدّيت الهدف بـ ' + num(j.total - j.goal) + ' سعرة.';
+  if (j.total === 0) verdict = 'اليوم ده لسه مفيهوش تسجيل.';
+  document.getElementById('verdict').textContent = verdict;
+  const meals = document.getElementById('meals');
+  meals.innerHTML = '';
+  MEALS.forEach((m) => {
+    const k = Number((j.by_meal || {})[m] || 0);
+    if (!k) return;
+    const row = document.createElement('div');
+    row.innerHTML = '<span>' + m + '</span><span>' + num(k) + '</span>';
+    meals.appendChild(row);
+  });
+  if (!meals.children.length) {
+    const row = document.createElement('div');
+    row.innerHTML = '<span>مفيش أكل مسجل</span><span>٠</span>';
+    meals.appendChild(row);
+  }
+  shareText = 'دفتر الأكل — ' + j.day + '\n' + num(j.total) + ' سعرة من ' + num(j.goal) + '\n' + verdict;
+  if (navigator.share) document.getElementById('share').style.display = '';
+  else document.getElementById('share').style.display = 'none';
+}
+
+document.getElementById('share').addEventListener('click', async () => {
+  try { await navigator.share({title: 'دفتر الأكل', text: shareText}); } catch (e) {}
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const msg = document.getElementById('msg');
+  try {
+    await navigator.clipboard.writeText(shareText);
+    msg.textContent = 'اتنسخ. الصقه في أي مكان.';
+  } catch (e) {
+    msg.textContent = shareText;
+  }
+});
+load();
+</script>
+</body>
+</html>

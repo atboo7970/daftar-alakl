@@ -1,0 +1,3 @@
+[project]
+name = "diary"
+entry = "main.md"

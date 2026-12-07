@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتر الأكل</title>
+<link rel="stylesheet" href="/app.css?v=9">
+</head>
+<body class="chatpage">
+<header class="bar">
+  <div class="brand">دفتر الأكل</div>
+  <div class="navbtns">
+    <a class="navlink" href="/month.html">الشهر</a>
+    <a class="navlink" href="/card.html">الكارت</a>
+    <a class="navlink" href="/design.html">النظام</a>
+  </div>
+  <div class="today" id="today">—</div>
+</header>
+<main id="chat" class="chat" aria-live="polite"></main>
+<div class="daybar" id="daybar"></div>
+<form class="composer" id="composer" autocomplete="off">
+  <input id="text" name="text" placeholder="اكتب أكلت إيه… مثال: اكلت نص كيلو فراخ وطبقين رز" aria-label="اكتب اللي أكلته">
+  <button id="send" type="submit" aria-label="ابعت">ابعت</button>
+</form>
+<script src="/app.js?v=9"></script>
+</body>
+</html>
