@@ -4,3 +4,4 @@ __pycache__/
 *.bak
 tests/*-result.json
 .DS_Store
+tests/result.json
