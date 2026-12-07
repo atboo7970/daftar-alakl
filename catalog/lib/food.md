@@ -439,6 +439,127 @@ function arabizi(w: string): string {
 ```
 
 ```fn
+// كلمات لاتيني مش أكل: أفعال الأكل والحشو وأسماء الأواني.
+function lat_stop(): list {
+  return ["akalt", "aklt", "akltt", "shrebt", "shrbtt", "ftrt", "ftrtt", "tghadit", "t3shyit",
+          "ate", "eat", "eats", "had", "have", "has", "i", "a", "an", "of", "with", "and",
+          "plus", "some", "the", "my", "was", "were", "for", "at", "in", "on", "just", "only",
+          "about", "around", "plate", "plates", "cup", "cups", "piece", "pieces", "bowl", "bowls",
+          "spoon", "spoons", "loaf", "loaves", "glass", "glasses", "today", "yesterday",
+          "morning", "night", "breakfast", "lunch", "dinner", "snack", "was", "is", "it",
+          "half", "one", "two", "three", "four", "five", "kilo", "kilos", "gram", "grams"];
+}
+```
+
+```fn
+// كلمة لاتيني خالص -> عربي (عربيزي). الكلمة اللي فيها حرف عربي بترجع زي ما هي.
+function lat_arabizi(w: string): string {
+  let has_lat = false;
+  let has_ar = false;
+  let i = 0;
+  while (i < len(w)) {
+    let c = substr(w, i, 1);
+    if (contains(latin_letters(), c)) {
+      has_lat = true;
+    }
+    if (contains("ابتثجحخدذرزسشصضطظعغفقكلمنهويء", c)) {
+      has_ar = true;
+    }
+    i = i + 1;
+  }
+  if (not has_lat or has_ar) {
+    return w;
+  }
+  let t = w;
+  t = replace(t, "kh", "خ");
+  t = replace(t, "sh", "ش");
+  t = replace(t, "th", "ث");
+  t = replace(t, "ch", "تش");
+  t = replace(t, "gh", "غ");
+  t = replace(t, "aa", "ا");
+  t = replace(t, "ee", "ي");
+  t = replace(t, "oo", "و");
+  t = replace(t, "ou", "و");
+  t = replace(t, "2", "ء");
+  t = replace(t, "3", "ع");
+  t = replace(t, "4", "ذ");
+  t = replace(t, "5", "خ");
+  t = replace(t, "6", "ط");
+  t = replace(t, "7", "ح");
+  t = replace(t, "8", "ق");
+  t = replace(t, "9", "ص");
+  t = replace(t, "a", "");
+  t = replace(t, "e", "");
+  t = replace(t, "i", "");
+  t = replace(t, "o", "");
+  t = replace(t, "u", "");
+  t = replace(t, "b", "ب");
+  t = replace(t, "t", "ت");
+  t = replace(t, "s", "س");
+  t = replace(t, "d", "د");
+  t = replace(t, "r", "ر");
+  t = replace(t, "z", "ز");
+  t = replace(t, "f", "ف");
+  t = replace(t, "q", "ق");
+  t = replace(t, "k", "ك");
+  t = replace(t, "l", "ل");
+  t = replace(t, "m", "م");
+  t = replace(t, "n", "ن");
+  t = replace(t, "h", "ه");
+  t = replace(t, "w", "و");
+  t = replace(t, "y", "ي");
+  t = replace(t, "j", "ج");
+  t = replace(t, "g", "ج");
+  t = replace(t, "p", "ب");
+  t = replace(t, "v", "ف");
+  t = replace(t, "x", "كس");
+  t = replace(t, "c", "ك");
+  return t;
+}
+```
+
+```fn
+// الحروف الساكنة بس: بنشيل حروف العلة الطويلة عشان «فراخ» و«firakh» يتقابلوا.
+function skeleton(w: string): string {
+  let t = w;
+  t = replace(t, "ا", "");
+  t = replace(t, "و", "");
+  t = replace(t, "ي", "");
+  t = replace(t, "ه", "");
+  t = replace(t, "ء", "");
+  return t;
+}
+```
+
+```fn
+// هل الكلمة لاتيني ومش من كلمات الحشو؟
+function is_latin_word(w: string): boolean {
+  let has_lat = false;
+  let has_ar = false;
+  let i = 0;
+  while (i < len(w)) {
+    let c = substr(w, i, 1);
+    if (contains(latin_letters(), c)) {
+      has_lat = true;
+    }
+    if (contains("ابتثجحخدذرزسشصضطظعغفقكلمنهويء", c)) {
+      has_ar = true;
+    }
+    i = i + 1;
+  }
+  if (not has_lat or has_ar) {
+    return false;
+  }
+  for x in lat_stop() {
+    if (w == x) {
+      return false;
+    }
+  }
+  return true;
+}
+```
+
+```fn
 function tokens(s: string): list {
   let n = norm(s);
   if (len(n) == 0) {
@@ -551,6 +672,17 @@ function sim(a: string, b: string): number {
   }
   if (strip_al(aa) == strip_al(bb)) {
     return 2;
+  }
+  // عربيزي: كلمة لاتيني بتتقارن بالحروف الساكنة بتاعة الاسم العربي
+  if (is_latin_word(a)) {
+    let sa = skeleton(lat_arabizi(a));
+    let sb = skeleton(bb);
+    if (len(sa) >= 3 and sa == sb) {
+      return 2;
+    }
+    if (len(sa) >= 4 and len(sb) >= 4 and lev(sa, sb) <= 1) {
+      return 2;
+    }
   }
   let diff = len(aa) - len(bb);
   if (diff < 0) {
