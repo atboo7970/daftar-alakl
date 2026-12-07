@@ -123,6 +123,7 @@ for m in found {
   put(r, "start", int_or(str(get(m, "start")), 0));
   put(r, "len", int_or(str(get(m, "len")), 1));
   put(r, "score", int_or(str(get(m, "score")), 0));
+  put(r, "conf", int_or(str(get(m, "conf")), 100));
   put(r, "src", str(unwrap_or(get(m, "src"), "")));
   put(r, "sid", str(unwrap_or(get(m, "sid"), "")));
   push(out, r);

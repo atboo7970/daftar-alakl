@@ -347,6 +347,7 @@ if (type_of(mm) == "list") {
     put(one, "start", int_or(str(get(m, "start")), 0));
     put(one, "len", int_or(str(get(m, "len")), 1));
     put(one, "score", int_or(str(get(m, "score")), 0));
+    put(one, "conf", int_or(str(get(m, "conf")), 100));
     put(one, "src", str(unwrap_or(get(m, "src"), "")));
     put(one, "sid", str(unwrap_or(get(m, "sid"), "")));
     push(matches, one);

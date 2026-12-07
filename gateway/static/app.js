@@ -185,6 +185,15 @@ function renderAdd(d) {
     row.appendChild(q);
     row.appendChild(el('div', 'kc', num(it.kcal)));
     card.appendChild(row);
+    // مطابقة مش متأكد منها: بنوريها كتخمين وبنخلي التصحيح على طول
+    if (it.conf !== undefined && Number(it.conf) < 75) {
+      const gr = el('div', 'guessrow');
+      gr.appendChild(el('span', 'guesslbl', 'تخميني'));
+      const b = el('button', 'chip guess', 'مش ده؟');
+      b.addEventListener('click', () => searchFor(it.base || it.name, card));
+      gr.appendChild(b);
+      card.appendChild(gr);
+    }
     total += Number(it.kcal || 0);
   });
   const tot = el('div', 'total');

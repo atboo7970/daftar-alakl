@@ -723,6 +723,7 @@ function find(toks: list): list {
     let best = {};
     let bestlen = 0;
     let bestscore = 0;
+    let bestconf = 100;
     for line in table() {
       let f = row(line);
       for p in phrases(f) {
@@ -750,14 +751,17 @@ function find(toks: list): list {
             if (str(get(f, "conf")) == "عالي") {
               total = total + 1;
             }
+            let cnow = int(100 * score / (3 * len(pw)));
             if (len(pw) > bestlen) {
               best = f;
               bestlen = len(pw);
               bestscore = total;
+              bestconf = cnow;
             } else if (len(pw) == bestlen and total > bestscore) {
               best = f;
               bestlen = len(pw);
               bestscore = total;
+              bestconf = cnow;
             }
           }
         }
@@ -772,6 +776,7 @@ function find(toks: list): list {
       put(m, "start", i);
       put(m, "len", bestlen);
       put(m, "score", bestscore);
+      put(m, "conf", bestconf);
       put(m, "src", str(get(best, "src")));
       put(m, "sid", str(get(best, "sid")));
       push(out, m);

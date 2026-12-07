@@ -801,6 +801,7 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     put(it, "src", str(unwrap_or(get(m, "src"), "")));
     put(it, "sid", str(unwrap_or(get(m, "sid"), "")));
     put(it, "kcal", kcal);
+    put(it, "conf", int_or(str(get(m, "conf")), 100));
     let inm = str(get(m, "name"));
     let mst = method_in(inm);
     if (len(mst) > 0 and not method_given(toks)) {
