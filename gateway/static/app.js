@@ -1,12 +1,42 @@
 const chat = document.getElementById('chat');
 const daybar = document.getElementById('daybar');
-const todayEl = document.getElementById('today');
 const form = document.getElementById('composer');
 const input = document.getElementById('text');
 
 const MEALS = ['فطار', 'غدا', 'عشا', 'سناك'];
+const MEAL_AR = {'فطار': 'الفطار', 'غدا': 'الغدا', 'عشا': 'العشا', 'سناك': 'سناك'};
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 let lastDraft = null;
 let lastText = '';
+
+// المساحة الظاهرة بس، مش ١٠٠vh: شريط العنوان والكيبورد بيقصّوا منها.
+function fitViewport() {
+  const vv = window.visualViewport;
+  const h = Math.round(vv ? vv.height : window.innerHeight);
+  if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
+}
+fitViewport();
+window.addEventListener('resize', fitViewport);
+window.addEventListener('orientationchange', fitViewport);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fitViewport);
+}
+
+function bare(n) {
+  // أرقام من غير فاصل آلاف: السنة ٢٠٢٦ مش ٢٬٠٢٦
+  return Number(n || 0).toLocaleString('ar-EG', {useGrouping: false});
+}
+
+function fmtDay(iso) {
+  const p = String(iso || '').split('-');
+  if (p.length < 3) return String(iso || '');
+  const m = Number(p[1]) - 1;
+  return bare(Number(p[2])) + ' ' + (MONTHS[m] || '') + ' ' + bare(Number(p[0]));
+}
+
+function fmtMeal(m) {
+  return MEAL_AR[m] || m || '';
+}
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -47,9 +77,21 @@ async function api(path, body) {
     headers: {'content-type': 'application/json'},
     body: JSON.stringify(body)
   };
-  const r = await fetch(path, opts);
+  // من غير مهلة، أي طلب بيتعلّق بيسيب الشاشة سايبة للأبد.
+  const ctl = new AbortController();
+  opts.signal = ctl.signal;
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  let r;
+  try {
+    r = await fetch(path, opts);
+  } catch (e) {
+    clearTimeout(timer);
+    return {error: 'السيرفر مردّش. اتأكد من النت وجرّب تاني.', net: true};
+  }
+  clearTimeout(timer);
   let j = {};
   try { j = await r.json(); } catch (e) { j = {error: 'رد غير مفهوم من السيرفر.'}; }
+  if (r.status === 401 && path !== '/api/me') { j.ok = false; j.auth = true; }
   return j;
 }
 
@@ -59,14 +101,16 @@ async function loadDay() {
   const j = await api('/api/day');
   if (!j.ok) { location.href = '/login.html'; return; }
   daybar.innerHTML = '';
+  const p0 = el('div', 'pill pill-day');
+  p0.textContent = fmtDay(j.day);
+  daybar.appendChild(p0);
   const p1 = el('div', 'pill');
-  p1.innerHTML = 'أكلت النهارده <b>' + num(j.total) + '</b>';
+  p1.innerHTML = 'أكلت <b>' + num(j.total) + '</b>';
   const p2 = el('div', 'pill');
   p2.innerHTML = 'الهدف <b>' + num(j.goal) + '</b>';
   const p3 = el('div', 'pill');
   p3.innerHTML = (j.remaining >= 0 ? 'فاضل ' : 'زيادة ') + '<b>' + num(Math.abs(j.remaining)) + '</b>';
   daybar.appendChild(p1); daybar.appendChild(p2); daybar.appendChild(p3);
-  todayEl.textContent = j.day;
 }
 
 function metaLine(d) {
@@ -112,7 +156,7 @@ function renderAdd(d) {
   tot.appendChild(el('span', '', 'المجموع'));
   tot.appendChild(el('span', '', num(total) + ' سعرة'));
   card.appendChild(tot);
-  card.appendChild(el('div', 'meta', 'هتتسجل على ' + (d.meal || '') + ' يوم ' + (d.day || '')));
+  card.appendChild(el('div', 'meta', 'هتتسجل على وجبة ' + fmtMeal(d.meal) + ' يوم ' + fmtDay(d.day)));
 
   const asks = d.asks || [];
   if (asks.length) {
@@ -167,7 +211,7 @@ async function confirmDraft(d, card) {
   const j = await api('/api/confirm', {day: d.day, meal: d.meal, items: d.items});
   card.remove();
   if (!j.ok) { errCard(j.error || 'مش قادر أسجل.'); return; }
-  bubble('bot', 'سجّلت ' + num((d.items || []).length) + ' أكل (' + num(j.kcal) + ' سعرة) على ' + d.meal + '.');
+  bubble('bot', 'سجّلت ' + num((d.items || []).length) + ' أكل (' + num(j.kcal) + ' سعرة) على ' + fmtMeal(d.meal) + '.');
   loadDay();
 }
 
@@ -241,15 +285,42 @@ function renderReply(d) {
   renderAdd(d);
 }
 
+function thinking() {
+  const row = el('div', 'row bot');
+  const card = el('div', 'bubble');
+  card.setAttribute('aria-label', 'بفهم الجملة');
+  const dots = el('span', 'typing');
+  dots.appendChild(el('i'));
+  dots.appendChild(el('i'));
+  dots.appendChild(el('i'));
+  card.appendChild(dots);
+  row.appendChild(card);
+  chat.appendChild(row);
+  scroll();
+  return row;
+}
+
+let sending = false;
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (sending) return;
   const text = input.value.trim();
   if (!text) return;
+  sending = true;
+  const sendBtn = document.getElementById('send');
+  if (sendBtn) sendBtn.disabled = true;
   input.value = '';
   bubble('me', text);
   lastText = text;
+  const waitRow = thinking();
   const j = await api('/api/chat', {text: text});
+  waitRow.remove();
+  sending = false;
+  if (sendBtn) sendBtn.disabled = false;
+  if (j.auth) { location.href = '/login.html'; return; }
   renderReply(j);
+  scroll();
 });
 
 (async () => {
