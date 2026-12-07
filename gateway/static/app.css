@@ -483,6 +483,10 @@ a { color: var(--accent); text-decoration: none; }
 }
 :root[data-theme="dark"] .midad svg .accent { fill: #F2B03C; }
 
+@media (max-width: 340px) {
+  .midad span { display: none; }
+}
+
 .navlink {
   font-family: inherit;
   text-decoration: none;
