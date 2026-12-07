@@ -64,11 +64,45 @@ function botCard() {
   return card;
 }
 
-function errCard(text) {
+function errCard(text, retry) {
   const c = botCard();
   c.classList.add('err');
   c.textContent = text;
+  if (retry) {
+    const actions = el('div', 'actions');
+    const b = el('button', 'btn btn-secondary', 'جرّب تاني');
+    b.addEventListener('click', () => { c.remove(); retry(); });
+    actions.appendChild(b);
+    c.appendChild(actions);
+  }
   scroll();
+}
+
+// زرار مشغول: مقفول وباين عليه إنه شغال
+function setBusy(btn, on) {
+  if (!btn) return;
+  btn.disabled = !!on;
+  btn.classList.toggle('is-busy', !!on);
+}
+
+// أول ما الصفحة تفتح: هيكل بيفضح إن فيه حاجة بتحصل، مش شاشة فاضية
+function skeletonChat() {
+  const row = el('div', 'row bot');
+  const card = el('div', 'bubble card skel-card');
+  card.appendChild(el('div', 'skel skel-line w60'));
+  card.appendChild(el('div', 'skel skel-line w90'));
+  card.appendChild(el('div', 'skel skel-line w75'));
+  row.appendChild(card);
+  chat.appendChild(row);
+  return row;
+}
+
+function skeletonDay() {
+  daybar.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const p = el('div', 'pill skel-pill');
+    daybar.appendChild(p);
+  }
 }
 
 async function api(path, body) {
@@ -86,7 +120,7 @@ async function api(path, body) {
     r = await fetch(path, opts);
   } catch (e) {
     clearTimeout(timer);
-    return {error: 'السيرفر مردّش. اتأكد من النت وجرّب تاني.', net: true};
+    return {error: 'خد وقت أطول من اللازم ومفيش رد. جرّب تاني.', net: true};
   }
   clearTimeout(timer);
   let j = {};
@@ -98,6 +132,7 @@ async function api(path, body) {
 function num(n) { return Number(n || 0).toLocaleString('ar-EG'); }
 
 async function loadDay() {
+  skeletonDay();
   const j = await api('/api/day');
   if (!j.ok) { location.href = '/login.html'; return; }
   daybar.innerHTML = '';
@@ -180,7 +215,7 @@ function renderAdd(d) {
 
   const actions = el('div', 'actions');
   const yes = el('button', 'btn btn-primary', 'أيوه، سجّلها');
-  yes.addEventListener('click', () => confirmDraft(d, card));
+  yes.addEventListener('click', () => confirmDraft(d, card, yes));
   const fix = el('button', 'btn btn-secondary', 'لأ، صحّح');
   fix.addEventListener('click', () => startFix(d, card));
   actions.appendChild(yes);
@@ -207,10 +242,16 @@ function renderRemove(d) {
   scroll();
 }
 
-async function confirmDraft(d, card) {
+async function confirmDraft(d, card, btn) {
+  setBusy(btn, true);
   const j = await api('/api/confirm', {day: d.day, meal: d.meal, items: d.items});
-  card.remove();
-  if (!j.ok) { errCard(j.error || 'مش قادر أسجل.'); return; }
+  setBusy(btn, false);
+  card.classList.add('leaving');
+  setTimeout(() => card.remove(), 180);
+  if (!j.ok) {
+    errCard(j.error || 'مش قادر أسجل.', () => {});
+    return;
+  }
   bubble('bot', 'سجّلت ' + num((d.items || []).length) + ' أكل (' + num(j.kcal) + ' سعرة) على ' + fmtMeal(d.meal) + '.');
   loadDay();
 }
@@ -270,8 +311,8 @@ async function searchFor(word, card) {
   c.appendChild(chips);
 }
 
-function renderReply(d) {
-  if (d.error) { errCard(d.error); return; }
+function renderReply(d, retry) {
+  if (d.error) { errCard(d.error, retry); return; }
   if (d.intent === 'remove') { renderRemove(d); return; }
   if (d.intent === 'negate') {
     bubble('bot', 'تمام، مش هسجل حاجة.');
@@ -309,7 +350,7 @@ form.addEventListener('submit', async (e) => {
   if (!text) return;
   sending = true;
   const sendBtn = document.getElementById('send');
-  if (sendBtn) sendBtn.disabled = true;
+  setBusy(sendBtn, true);
   input.value = '';
   bubble('me', text);
   lastText = text;
@@ -317,14 +358,21 @@ form.addEventListener('submit', async (e) => {
   const j = await api('/api/chat', {text: text});
   waitRow.remove();
   sending = false;
-  if (sendBtn) sendBtn.disabled = false;
+  setBusy(sendBtn, false);
   if (j.auth) { location.href = '/login.html'; return; }
-  renderReply(j);
+  renderReply(j, () => {
+    const again = lastText;
+    if (!again) return;
+    input.value = again;
+    form.requestSubmit();
+  });
   scroll();
 });
 
 (async () => {
+  const boot = skeletonChat();
   const me = await api('/api/me');
+  boot.remove();
   if (!me.ok) { location.href = '/login.html'; return; }
   loadDay();
   bubble('bot', 'أهلاً ' + me.username + '. اكتب اللي أكلته زي ما بتحكي: «اكلت نص كيلو فراخ وطبقين رز» وأنا أفهم وأحسب.');
