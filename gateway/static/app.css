@@ -621,6 +621,10 @@ body.chatpage {
   .skel { animation: none; }
 }
 
+.guessrow { display: flex; align-items: center; gap: 6px; margin-block: 2px 6px; padding-inline-start: 2px; }
+.guesslbl { font-size: var(--fs-11); color: var(--text-faint); }
+.chip.guess { border-style: dashed; color: var(--warn-500); border-color: var(--ink-300); }
+
 .err { background: var(--danger-50); border-color: var(--danger-200); color: var(--danger-500); }
 
 /* نقط بتتحرك وأنا بفهم الجملة — عشان الانتظار يبان مش يبقى تعليق */

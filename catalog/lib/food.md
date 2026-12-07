@@ -751,7 +751,7 @@ function find(toks: list): list {
             if (str(get(f, "conf")) == "عالي") {
               total = total + 1;
             }
-            let cnow = int(100 * score / (3 * len(pw)));
+            let cnow = idiv(100 * score, 3 * len(pw));
             if (len(pw) > bestlen) {
               best = f;
               bestlen = len(pw);
