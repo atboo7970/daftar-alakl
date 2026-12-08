@@ -852,24 +852,142 @@ function phrases(f: map): list {
 ```
 
 ```fn
+function prep(w: string): map {
+  let m = {};
+  put(m, "raw", w);
+  let st = stem_ar(drop_w(w));
+  put(m, "stem", st);
+  put(m, "noal", strip_al(st));
+  put(m, "skel", "");
+  put(m, "lat_skel", "");
+  put(m, "nrm", "");
+  if (is_latin_word(w)) {
+    put(m, "lat", 1);
+  } else {
+    put(m, "lat", 0);
+  }
+  return m;
+}
+```
+
+```fn
+function sim_p(a: map, b: map): number {
+  let ar = str(get(a, "raw"));
+  let br = str(get(b, "raw"));
+  if (ar == br) {
+    return 3;
+  }
+  let aa = str(get(a, "stem"));
+  let bb = str(get(b, "stem"));
+  if (aa == bb or aa == br or ar == bb) {
+    return 3;
+  }
+  if (len(aa) < 2 or len(bb) < 2) {
+    return 0;
+  }
+  if (str(get(a, "noal")) == str(get(b, "noal"))) {
+    return 2;
+  }
+  if (int_or(str(get(a, "lat")), 0) == 1) {
+    // السكلتون بيتحسب أول مرة بس، والباقي بياخده من الخريطة
+    if (len(str(get(a, "lat_skel"))) == 0) {
+      put(a, "lat_skel", skeleton(lat_arabizi(ar)));
+    }
+    if (len(str(get(b, "skel"))) == 0) {
+      put(b, "skel", skeleton(bb));
+    }
+    let sa = str(get(a, "lat_skel"));
+    let sb = str(get(b, "skel"));
+    if (len(sa) >= 2 and len(sb) >= 2 and sa == sb) {
+      return 2;
+    }
+    if (len(sa) >= 4 and len(sb) >= 4 and lev(sa, sb) <= 1) {
+      return 2;
+    }
+  }
+  let diff = len(aa) - len(bb);
+  if (diff < 0) {
+    diff = 0 - diff;
+  }
+  if (len(aa) >= 3 and len(bb) >= 3 and diff <= 1) {
+    if (starts_with(bb, aa) or starts_with(aa, bb)) {
+      return 2;
+    }
+  }
+  if (len(aa) >= 5 and len(bb) >= 5 and lev(aa, bb) <= 1) {
+    return 1;
+  }
+  if (len(aa) >= 8 and len(bb) >= 8 and lev(aa, bb) <= 2) {
+    return 1;
+  }
+  return 0;
+}
+```
+
+```fn
+// الجدول بيتحضّر مرة واحدة للطلب: تطبيع كل كلمة مرة واحدة بدل مرة لكل توكن.
+function prep_rows(): list {
+  let out = [];
+  for line in table() {
+    let f = row(line);
+    let ps = [];
+    for p in phrases(f) {
+      let ws = [];
+      for w in tokens(p) {
+        push(ws, prep(str(w)));
+      }
+      let pm = {};
+      put(pm, "raw", p);
+      if (len(ws) == 1) {
+        put(pm, "nrm", norm(p));
+      } else {
+        put(pm, "nrm", "");
+      }
+      put(pm, "words", ws);
+      push(ps, pm);
+    }
+    let rm = {};
+    put(rm, "f", f);
+    put(rm, "phrases", ps);
+    if (str(get(f, "conf")) == "عالي") {
+      put(rm, "hi", 1);
+    } else {
+      put(rm, "hi", 0);
+    }
+    push(out, rm);
+  }
+  return out;
+}
+```
+
+```fn
 function find(toks: list): list {
   let out = [];
+  let rows = prep_rows();
+  let pt = [];
+  for t in toks {
+    let pm2 = prep(str(t));
+    put(pm2, "nrm", norm(str(t)));
+    push(pt, pm2);
+  }
   let i = 0;
   while (i < len(toks)) {
+    let tok_nrm = str(get(at(pt, i), "nrm"));
     let best = {};
     let bestlen = 0;
     let bestscore = 0;
     let bestconf = 100;
-    for line in table() {
-      let f = row(line);
-      for p in phrases(f) {
-        let pw = tokens(p);
-        if (len(pw) > 0 and i + len(pw) <= len(toks)) {
+    for r in rows {
+      let f = get(r, "f");
+      for pm in get(r, "phrases") {
+        let ws = get(pm, "words");
+        let ln = len(ws);
+        if (ln > 0 and i + ln <= len(toks)) {
           let ok = true;
           let score = 0;
           let j = 0;
-          while (j < len(pw) and ok) {
-            let s = sim(str(at(toks, i + j)), str(at(pw, j)));
+          while (j < ln and ok) {
+            let s = sim_p(at(pt, i + j), at(ws, j));
             if (s == 0) {
               ok = false;
             } else {
@@ -878,24 +996,24 @@ function find(toks: list): list {
             }
           }
           if (ok) {
-            let total = score * 10 + len(pw) * 12;
+            let total = score * 10 + ln * 12;
             // اسم الأكلة نفسه بيكسب على مجرد إنه مرادف لحد تاني:
             // «laban» لازم تبقى لبن مش لبنة.
-            if (len(pw) == 1 and norm(p) == norm(str(at(toks, i)))) {
+            if (ln == 1 and str(get(pm, "nrm")) == tok_nrm) {
               total = total + 8;
             }
-            if (str(get(f, "conf")) == "عالي") {
+            if (int_or(str(get(r, "hi")), 0) == 1) {
               total = total + 1;
             }
-            let cnow = idiv(100 * score, 3 * len(pw));
-            if (len(pw) > bestlen) {
+            let cnow = idiv(100 * score, 3 * ln);
+            if (ln > bestlen) {
               best = f;
-              bestlen = len(pw);
+              bestlen = ln;
               bestscore = total;
               bestconf = cnow;
-            } else if (len(pw) == bestlen and total > bestscore) {
+            } else if (ln == bestlen and total > bestscore) {
               best = f;
-              bestlen = len(pw);
+              bestlen = ln;
               bestscore = total;
               bestconf = cnow;
             }
