@@ -4,9 +4,21 @@
 set -eu
 
 PORT="${PORT:-8080}"
+APP="${APP_DIR:-/app}"
+
+# The diary database lives on the host's persistent disk, and that disk is
+# mounted at /app/diary/data (the path the service had before it moved under
+# services/). Keep writing to the same file: point the service's data/ at the
+# mount. With no mount there is no /app/diary/data, and a local run keeps its
+# own services/diary/data directory.
+if [ -d "$APP/diary/data" ]; then
+  rm -rf "$APP/services/diary/data"
+  ln -sfn "$APP/diary/data" "$APP/services/diary/data"
+  echo "diary data: $APP/services/diary/data -> $(readlink "$APP/services/diary/data")"
+fi
 
 for s in catalog parser diary gateway; do
-  ( cd "${APP_DIR:-/app}/$s" && midad run . >> "/tmp/$s.log" 2>&1 ) &
+  ( cd "$APP/services/$s" && midad run . >> "/tmp/$s.log" 2>&1 ) &
 done
 
 i=0

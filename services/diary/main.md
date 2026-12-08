@@ -2,10 +2,10 @@
 midad: "0.1"
 module: main
 imports:
-  - ./lib/auth.md
-  - ./lib/datear.md
-  - ./lib/format.md
-  - ./lib/store.md
+  - ./lib/shared/auth.md
+  - ./lib/shared/datear.md
+  - ./lib/shared/format.md
+  - ./lib/domain/store.md
 permissions:
   listen: ["127.0.0.1:8813"]
   db: ["data/diary.db"]

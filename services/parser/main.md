@@ -2,8 +2,8 @@
 midad: "0.1"
 module: main
 imports:
-  - ./lib/format.md
-  - ./lib/engine.md
+  - ./lib/shared/format.md
+  - ./lib/domain/engine.md
 permissions:
   listen: ["127.0.0.1:8812"]
   net: ["http://127.0.0.1:8811"]

@@ -1,33 +1,73 @@
 # دفتر الأكل — نسخة الشات (v3)
 
-أربع خدمات ميداد، كل واحدة برنامج لوحده وبورت لوحده، وبيتكلموا HTTP بمنح معلنة.
+دفتر أكل بالمصري: تكتب اللي أكلته، وهو يحسب السعرات بمصدرها.
+
+## الشكل
+
+الواجهة في `web/`، والباك في `services/`: أربع خدمات ميداد، كل واحدة برنامج
+لوحده وبورت لوحده، وبيتكلموا HTTP بمنح معلنة.
 
 | خدمة | بورت | شغلها | مين بيكلمها |
 | --- | --- | --- | --- |
-| gateway | 8810 | صفحة الشات + الجلسة + بتوزّع الطلبات | المتصفح |
+| gateway | 8810 | الجلسة وتوزيع الطلبات، وبيقدّم `web/` للمتصفح | المتصفح |
 | parser | 8812 | يفهم الجملة المصرية ويطلع أكلات وكميات ووجبة | gateway |
 | catalog | 8811 | جدول ٢٧٣ أكلة، بحث ومطابقة | parser + gateway |
-| diary | 8813 | الحسابات، السطور، التصحيحات (SQLite) | gateway |
+| diary | 8813 | الحسابات والسطور والتصحيحات (SQLite) | gateway |
+
+```
+services/
+  catalog/  main.md  midad.toml  lib/domain/food.md        lib/shared/format.md
+  parser/   main.md  midad.toml  lib/domain/engine.md      lib/shared/format.md
+  diary/    main.md  midad.toml  lib/domain/store.md       lib/shared/{auth,datear,format}.md  data/
+  gateway/  main.md  midad.toml                            lib/shared/{auth,datear,format}.md
+web/        index  login  register  month  card  design  +  app.css  app.js  icon.svg
+shared/     النسخة الأم لـ format.md و datear.md و auth.md
+tests/      cases/ (الجمل)  shots/ (سكرين شوت)  و run.py multi.py eval_live.py gen_eval_v2.py
+docs/       BUILD-GUIDE.md  screenshots/  data/
+scripts/    run-local.sh  test.sh  shared.py
+```
+
+## القواعد
+
+1. **`main.md` مسارات بس.** بيقرا الطلب، ينده دالة، يرجّع الرد. مفيش حساب جواه.
+2. **`lib/domain/` منطق الخدمة.** دوال خالصة: مفيش شبكة، مفيش داتابيز، مفيش وقت،
+   عشان تتختبر لوحدها. الملف اسمه على اللي جواه: `food` الجدول، `engine` قواعد
+   الفهم، `store` الوصول للداتابيز.
+3. **`lib/shared/` نسخ، مش كود.** كل ملف فيها لازم يكون بايت-بايت زي نظيره في
+   `shared/`. ممنوع تتعدل النسخة: عدّل `shared/` وبعدها
+   `python3 scripts/shared.py sync`، و`check` هو اللي بيثبت إن مفيش نسخة اختلفت
+   أو نسخة ميتة مش مستوردة.
+4. **`web/` الواجهة.** متعرفش حاجة عن الداتابيز ولا عن أسماء الجداول، بتكلم الـAPI بس.
+5. **كل رقم بيتحسب في مكان واحد.** الحساب في مداد، والواجهة بتعرض اللي جه منه بس.
+
+الملفات المشتركة بتتنسخ لأن مداد مفيهوش package manager، والاستيراد اللي بيطلع
+بره فولدر المشروع بياخد تحذير W002. البوابة استثناء واحد: بتقدّم `web/` من
+`static: "../../web"`، وده ملفات ثابتة مش استيراد.
 
 ## التشغيل
 
 ```bash
-cd /downloads/daftar-chat
-for s in catalog parser diary gateway; do (cd $s && /tmp/midad/midad run . &); done
-# بعدها افتح http://127.0.0.1:8810
-# أول مرة؟ اعمل حساب من صفحة التسجيل، وابدأ تكتب أكلك.
+scripts/run-local.sh          # يشغّل الأربعة، وبعدها افتح http://127.0.0.1:8810
+MIDAD=/tmp/midad/midad scripts/run-local.sh   # لو midad مش في الـPATH
+curl -s http://127.0.0.1:8810/health          # حالة الأربع خدمات في رد واحد
 ```
 
-`curl -s http://127.0.0.1:8810/health` بيقول كل خدمة شغالة ولا لأ.
+أول مرة؟ اعمل حساب من صفحة التسجيل، وابدأ تكتب أكلك.
 
 ## القياس
 
 ```bash
-python3 tests/run.py                      # ٤٦ جملة (اتكتبت قبل التظبيط)
-python3 tests/run.py tests/holdout.json   # ٢٧ جملة (اتكتبت بعد التصليحات)
-python3 tests/run.py tests/blind.json     # ٢٠ جملة عميا، اتشغلت مرة واحدة
-python3 tests/shots.py                    # ٤ سكرين شوت ٣٩٠×٨٤٤
+scripts/test.sh                              # نسخ shared + midad check + الخمس مجموعات
+python3 tests/run.py                         # ٤٦ جملة (اتكتبت قبل التظبيط)
+python3 tests/run.py tests/cases/holdout.json  # ٢٧ جملة (اتكتبت بعد التصليحات)
+python3 tests/run.py tests/cases/blind.json    # ٢٠ جملة عميا، اتشغلت مرة واحدة
+python3 tests/multi.py tests/cases/multi-unseen.json
+python3 tests/eval_live.py https://<host> tests/cases/eval-v2-170.json /tmp/eval.json
+python3 tests/shots/shots.py                 # ٤ سكرين شوت ٣٩٠×٨٤٤
 ```
+
+`scripts/test.sh` بيشغّل الخدمات بنفسه ويقفلها في الآخر، فمحتاج البورتات
+8810-8813 فاضية.
 
 ## اللي كل خدمة بتعمله بالتفصيل
 
@@ -40,3 +80,12 @@ python3 tests/shots.py                    # ٤ سكرين شوت ٣٩٠×٨٤٤
 - **diary**: PBKDF2 ٦٠٠ ألف لفة، جلسة صف في الداتابيز، مسح ناعم وتراجع،
   شهر كامل، وتصحيحات محفوظة لكل مستخدم.
 - **gateway**: كوكي الجلسة، وكل رد فاشل بيقول اسم الخدمة اللي وقعت بالعربي (٥٠٣).
+
+## النشر
+
+`Dockerfile` بيبني صورة واحدة فيها الأربع خدمات و`web/`، و`docker-entrypoint.sh`
+بيشغّلهم من `services/` ويحط البوابة على `$PORT`. قاعدة بيانات الدفتر على قرص دائم
+متعرّف على `/app/diary/data` من لوحة الاستضافة، فالمدخل بيعمل symlink من
+`services/diary/data` على المسار ده؛ التفاصيل في `docs/BUILD-GUIDE.md`. النشر على Railway من نفس
+الريبو، والـauto-deploy متفعّل على `main`. القرارات والغلطات اللي كلّفت وقت في
+`docs/BUILD-GUIDE.md`.

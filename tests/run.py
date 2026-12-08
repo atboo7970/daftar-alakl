@@ -11,7 +11,7 @@ import json
 import sys
 import urllib.request
 
-CASES = sys.argv[1] if len(sys.argv) > 1 else "tests/cases.json"
+CASES = sys.argv[1] if len(sys.argv) > 1 else "tests/cases/cases.json"
 URL = "http://127.0.0.1:8812/parse"
 
 

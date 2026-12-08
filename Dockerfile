@@ -20,7 +20,7 @@ RUN set -eux; \
 
 WORKDIR /app
 COPY . /app
-RUN chmod +x /app/docker-entrypoint.sh && mkdir -p /app/diary/data
+RUN chmod +x /app/docker-entrypoint.sh && mkdir -p /app/services/diary/data
 
 ENV PORT=8080
 EXPOSE 8080

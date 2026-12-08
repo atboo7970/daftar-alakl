@@ -1,7 +1,8 @@
+import os
 import sys
 import time
 
-sys.path.insert(0, "/downloads/daftar-chat/tests")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shots import WS, start_chrome, shot, tabs
 
 start_chrome()

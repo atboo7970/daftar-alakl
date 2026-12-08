@@ -2,8 +2,8 @@
 midad: "0.1"
 module: main
 imports:
-  - ./lib/format.md
-  - ./lib/food.md
+  - ./lib/shared/format.md
+  - ./lib/domain/food.md
 permissions:
   listen: ["127.0.0.1:8811"]
 ---

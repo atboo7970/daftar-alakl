@@ -4,4 +4,4 @@ __pycache__
 *.db
 *.bak
 tests/result.json
-docs/*.png
+docs/screenshots/*.png

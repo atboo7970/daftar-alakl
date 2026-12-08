@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build tests/eval-v2-170.json.
+"""Build tests/cases/eval-v2-170.json.
 
-The expected grams are derived from catalog/lib/food.md (the dish's own portion
+The expected grams are derived from services/catalog/lib/domain/food.md (the dish's own portion
 and its own unit) and from the documented container weights in
-parser/lib/engine.md (unit_grams), never from what the app answers.
+services/parser/lib/domain/engine.md (unit_grams), never from what the app answers.
 
 Rules used, the same ones the guide documents:
   - a stated weight converts exactly: نص كيلو = 500 g, ربع كيلو = 250 g, 200 جرام = 200 g
@@ -15,8 +15,8 @@ Rules used, the same ones the guide documents:
 import json
 import re
 
-CATALOG = "catalog/lib/food.md"
-OUT = "tests/eval-v2-170.json"
+CATALOG = "services/catalog/lib/domain/food.md"
+OUT = "tests/cases/eval-v2-170.json"
 
 UNIT_GRAMS = {
     "طبق": 300, "صحن": 300, "كوب": 200, "كوبايه": 200, "كوباية": 200,
@@ -285,7 +285,7 @@ dups = {t for t in texts if texts.count(t) > 1}
 if dups:
     raise SystemExit("duplicate sentences: %s" % dups)
 
-old = {c["text"] for c in json.load(open("tests/multi-unseen.json", encoding="utf-8"))}
+old = {c["text"] for c in json.load(open("tests/cases/multi-unseen.json", encoding="utf-8"))}
 reused = old & set(texts)
 if reused:
     raise SystemExit("reused from the old set: %s" % reused)

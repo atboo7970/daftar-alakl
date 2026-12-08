@@ -2,14 +2,14 @@
 midad: "0.1"
 module: main
 imports:
-  - ./lib/auth.md
-  - ./lib/datear.md
-  - ./lib/format.md
+  - ./lib/shared/auth.md
+  - ./lib/shared/datear.md
+  - ./lib/shared/format.md
 permissions:
   listen: ["127.0.0.1:8810"]
   net: ["http://127.0.0.1:8811", "http://127.0.0.1:8812", "http://127.0.0.1:8813"]
-  fs_read: ["static/"]
-static: "static"
+  fs_read: ["../../web/"]
+static: "../../web"
 ---
 
 # البوابة (gateway)

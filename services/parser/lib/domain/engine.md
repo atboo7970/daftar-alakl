@@ -2,7 +2,7 @@
 midad: "0.1"
 module: engine
 imports:
-  - ./format.md
+  - ../shared/format.md
 ---
 
 # محرّك الفهم

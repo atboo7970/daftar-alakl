@@ -50,14 +50,14 @@
 midad: "0.1"
 module: main
 imports:
-  - ./lib/auth.md
-  - ./lib/datear.md
-  - ./lib/format.md
+  - ./lib/shared/auth.md
+  - ./lib/shared/datear.md
+  - ./lib/shared/format.md
 permissions:
   listen: ["127.0.0.1:8810"]
   net: ["http://127.0.0.1:8811", "http://127.0.0.1:8812", "http://127.0.0.1:8813"]
-  fs_read: ["static/"]
-static: "static"
+  fs_read: ["../../web/"]
+static: "../../web"
 ---
 ```
 
@@ -72,9 +72,9 @@ static: "static"
 كل خدمة مقسومة أربع طبقات، والحدود بينهم واضحة:
 
 - main.md فيه المسارات بس: يقرا الطلب، ينده الدالة، يرجّع الرد. مفيش حساب جواه.
-- lib/\*.md دوال خالصة: مفيش شبكة، مفيش داتابيز، مفيش وقت. عشان كده بتتختبر لوحدها.
-- static/ الواجهة: متعرفش حاجة عن الداتابيز ولا عن أسماء الجداول، بتكلم الـAPI بس.
-- shared/ النسخة الأم لملفات التنسيق والتاريخ والحساب، وبتتنسخ لكل خدمة محتاجاها.
+- lib/domain/ منطق الخدمة: دوال خالصة، مفيش شبكة، مفيش داتابيز، مفيش وقت. عشان كده بتتختبر لوحدها.
+- web/ الواجهة: متعرفش حاجة عن الداتابيز ولا عن أسماء الجداول، بتكلم الـAPI بس. البوابة هي اللي بتقدّمها (`static: "../../web"`)، ومكانها في الجذر مش جوه الخدمة، عشان باين من أول نظرة إيه فرونت وإيه باك.
+- shared/ النسخة الأم لملفات التنسيق والتاريخ والحساب، وبتتنسخ في lib/shared/ بتاع كل خدمة محتاجاها.
 
 المسار الرفيع ده شكله كده. مفيش فيه قرار، فيه تمرير بس:
 
@@ -115,9 +115,18 @@ function units_for(fixed: float, price: float, vcost: float): number {
 
 نفس النمط في التطبيقين: الأرقام بتتقرا مرة واحدة في دالة، والمسار بينده عليها وبيبعت الرد. القيمة -1 معناها «مفيش رقم منطقي»، وده قرار بترجّعه الدالة بدل ما ترمي استثناء وتوقّع السيرفر.
 
-### خمس نسخ من نفس الملف
+### النسخ: أصل واحد، وسبع نسخ بيتحكم فيها سكربت
 
-`datear.md` و`format.md` و`auth.md` موجودين في shared/ وفي lib/ بتاع كل خدمة: خمس نسخ من `datear.md`، ٢٣٢ سطر كل واحدة. ده مش إهمال: مداد مفيهوش package manager، والاستيراد اللي بيطلع بره فولدر المشروع بياخد تحذير W002. البديل الوحيد دلوقتي هو النسخ، والخطر إن نسخة تتعدل والتانية لأ. القاعدة اللي مشينا عليها: أي تعديل في التنسيق أو التاريخ بيتعمل في الخمسة في نفس الكوميت، وبنقارنهم بالـmd5 قبل الدفع.
+`datear.md` و`format.md` و`auth.md` ليهم أصل واحد في `shared/`، وكل خدمة محتاجاهم بتحمل نسخة في `lib/shared/`. السبب إن مداد مفيهوش package manager، والاستيراد اللي بيطلع بره فولدر المشروع بياخد تحذير W002. الخطر إن نسخة تتعدل والتانية لأ، وده اللي كان بيتحكم فيه بالعين والـmd5.
+
+دلوقتي بيتحكم فيه بسكربت: `scripts/shared.py check` بيقرا الاستيرادات الفعلية من كل ملفات الخدمة، وبيقارن كل نسخة بأصلها بالبايت، وبيبلّغ عن التلاتة: نسخة مختلفة، نسخة ناقصة (مستوردة ومش موجودة)، ونسخة ميتة (موجودة ومش مستوردة). و`sync` بينسخ من `shared/` وبيشيل الميتة.
+
+```
+python3 scripts/shared.py check   # ٠ لو كله مطابق
+python3 scripts/shared.py sync    # بعد أي تعديل في shared/
+```
+
+`scripts/test.sh` بيبدأ بالـcheck، فنسخة قديمة مش بتعدّي.
 
 ## التثبيت
 
@@ -187,7 +196,7 @@ set -eu
 PORT="${PORT:-8080}"
 
 for s in catalog parser diary gateway; do
-  ( cd "${APP_DIR:-/app}/$s" && midad run . >> "/tmp/$s.log" 2>&1 ) &
+  ( cd "${APP_DIR:-/app}/services/$s" && midad run . >> "/tmp/$s.log" 2>&1 ) &
 done
 
 i=0
@@ -382,6 +391,8 @@ services:
 اللي بيخلي البيانات تعيش بعد إعادة التشغيل مش سحر، تلات حاجات:
 
 - الداتابيز ملف SQLite على قرص دائم، مش جوه طبقة الحاوية القابلة للكتابة. الحاوية بتتبدّل، والقرص بيفضل.
+- مسار الـmount متعرّف بره الريبو، في لوحة الاستضافة، على `/app/diary/data` بالظبط. يعني الـvolume مربوط بمسار، ومش بالخدمة. أي نقل لملفات الخدمة لازم يحافظ على المسار ده، وده اللي `docker-entrypoint.sh` بيعمله: لو لقى `/app/diary/data` موجود، بيستبدل `services/diary/data` بـsymlink عليه، فالملف اللي الخدمة بتفتحه هو نفسه اللي على القرص. من غير الـmount (تشغيل محلي) مفيش `/app/diary/data`، والخدمة بتكتب في `services/diary/data` بتاعها.
+- قبل أي نشر بيغيّر مكان الخدمة: `ls -l /app/services/diary/data` في Console الخدمة لازم يقول symlink على `/app/diary/data`، و`/app/diary/data/diary.db` لازم يكون موجود.
 - الجلسة صف في الداتابيز، مش متغيّر في الذاكرة. يعني إعادة التشغيل مش بتطلّع الناس بره.
 - مفيش بيانات مستخدم في ذاكرة العملية. مداد بيفقد الـstate عند إعادة التشغيل إلا لو في persist:، وده مستخدم في ملفات ثابتة بس.
 
@@ -424,7 +435,7 @@ services:
 - **بلوك fn مع imports:** وحدات عادية (module/package)، والاستيراد صريح في أول الملف
 - **permissions: listen / net / db / fs\_read** إعدادات صريحة، وحراسة على الحدود: مسار واحد للشبكة، ومسار واحد للداتابيز
 - **db.open / db.query / db.exec** عميل SQL واحد، وكل استعلام بمعاملات (?)، ومفيش نص SQL متجمّع
-- **static: "static"** خدمة ملفات ثابتة من نفس العملية، أو من الـproxy
+- **static: "../../web"** خدمة ملفات ثابتة من نفس العملية، أو من الـproxy
 - **midad check** مُدقّق أنواع + linter + مراجعة صلاحيات، وشغّله في CI قبل أي نشر
 - **midad run .** عملية واحدة على بورت، ورا proxy، وhealthcheck
 - **state / persist:** الداتابيز مباشرة. متحطّش بيانات المستخدم في ذاكرة العملية
@@ -467,12 +478,12 @@ services:
 ```
 midad check .                     # types, linter, permissions
 midad run .                       # serve on the port the grant names
-midad run tests/checks.md         # the 20 calculation checks
+scripts/test.sh                   # نسخ shared + midad check + الخمس مجموعات
 
 python3 tests/run.py              # 46 sentences, written before tuning
-python3 tests/run.py tests/holdout.json
-python3 tests/run.py tests/blind.json
-python3 tests/multi.py tests/multi-unseen.json
+python3 tests/run.py tests/cases/holdout.json
+python3 tests/run.py tests/cases/blind.json
+python3 tests/multi.py tests/cases/multi-unseen.json
 
 docker build -t daftar .
 docker run -p 8080:8080 daftar
@@ -484,6 +495,6 @@ docker run -p 8080:8080 daftar
 - **الاختبارات:** ٤٦ + ٢٧ + ٢٠ جملة، و٧٥ متعددة اللغات، و٢٠ فحص حساب
 - **الحجم:** حوالي ٨٬٧٠٠ سطر في ملفات المصدر (md وjs وcss وpy وjson)
 
-ملفات كل خدمة: `main.md` (المسارات والصلاحيات)، `lib/` (المنطق الخالص)، `static/` (الواجهة)، `midad.toml` (نقطة الدخول)، `data/` (الداتابيز، مستثناة من git). والملفات المشتركة في shared/ وبتتنسخ لكل خدمة.
+شكل الخدمة: `main.md` (المسارات والصلاحيات)، `lib/domain/` (منطق الخدمة)، `lib/shared/` (نسخ من shared/ بيتحكم فيها `scripts/shared.py`)، `midad.toml` (نقطة الدخول)، و`data/` للدفتر وحده (الداتابيز، مستثناة من git). الواجهة كلها في `web/` في الجذر، والبوابة هي اللي بتقدّمها.
 
 راجعنا الملفات النهارده: daftar-alakl عند الكوميت fcba97a، وnuqta-altaadul عند ba9435c، وmidad عند 0.5.1. الأرقام اللي فوق مقروءة من الريبوهات نفسها، مش من الذاكرة.
