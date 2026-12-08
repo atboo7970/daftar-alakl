@@ -174,11 +174,11 @@ function corrections(c: number, uid: number): map {
   let out = {};
   for r in rows {
     let c2 = {};
-    put(c2, "name", str(get(r, "name")));
-    put(c2, "unit", str(get(r, "unit")));
-    put(c2, "kcal", int_or(str(get(r, "kcal")), 0));
-    put(c2, "grams", int_or(str(get(r, "grams")), 150));
-    put(out, str(get(r, "phrase")), c2);
+    c2 = put(c2, "name", str(get(r, "name")));
+    c2 = put(c2, "unit", str(get(r, "unit")));
+    c2 = put(c2, "kcal", int_or(str(get(r, "kcal")), 0));
+    c2 = put(c2, "grams", int_or(str(get(r, "grams")), 150));
+    out = put(out, str(get(r, "phrase")), c2);
   }
   return out;
 }

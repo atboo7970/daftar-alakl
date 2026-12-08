@@ -316,15 +316,15 @@ function table(): list {
 function row(line: string): map {
   let f = split(line, "|");
   let m = {};
-  put(m, "n", str(at(f, 0)));
-  put(m, "u", str(at(f, 1)));
-  put(m, "k", int_or(str(at(f, 2)), 0));
-  put(m, "a", str(at(f, 3)));
-  put(m, "g", int_or(str(at(f, 4)), 150));
-  put(m, "p100", int_or(str(at(f, 5)), 0));
-  put(m, "src", str(at(f, 6)));
-  put(m, "sid", str(at(f, 7)));
-  put(m, "conf", str(at(f, 8)));
+  m = put(m, "n", str(at(f, 0)));
+  m = put(m, "u", str(at(f, 1)));
+  m = put(m, "k", int_or(str(at(f, 2)), 0));
+  m = put(m, "a", str(at(f, 3)));
+  m = put(m, "g", int_or(str(at(f, 4)), 150));
+  m = put(m, "p100", int_or(str(at(f, 5)), 0));
+  m = put(m, "src", str(at(f, 6)));
+  m = put(m, "sid", str(at(f, 7)));
+  m = put(m, "conf", str(at(f, 8)));
   return m;
 }
 ```
@@ -410,68 +410,68 @@ function collapse(s: string): string {
 // «byd» تبقى «بيد» و«2asab» تبقى «ءسب»). العربي مالوش دخل بالجدول ده.
 function arabizi_words(): map {
   let m = {};
-  put(m, "byd", "بيض");
-  put(m, "beid", "بيض");
-  put(m, "mslo2", "مسلوق");
-  put(m, "maslo2", "مسلوق");
-  put(m, "2etneen", "اتنين");
-  put(m, "etneen", "اتنين");
-  put(m, "2etnin", "اتنين");
-  put(m, "tlat", "تلاتة");
-  put(m, "kofta", "كفتة");
-  put(m, "kebda", "كبدة");
-  put(m, "sando2sh", "ساندوتش");
-  put(m, "sandawish", "ساندوتش");
-  put(m, "3aseer", "عصير");
-  put(m, "3asir", "عصير");
-  put(m, "2asab", "قصب");
-  put(m, "3asab", "قصب");
-  put(m, "mes2a3a", "مسقعة");
-  put(m, "ms2a3a", "مسقعة");
-  put(m, "mesa2a3a", "مسقعة");
-  put(m, "7amam", "حمام");
-  put(m, "7amam", "حمام");
-  put(m, "ma7shi", "محشي");
-  put(m, "m7shi", "محشي");
-  put(m, "7alib", "حليب");
-  put(m, "7aleeb", "حليب");
-  put(m, "laban", "لبن");
-  put(m, "2ahwa", "قهوة");
-  put(m, "ahwa", "قهوة");
-  put(m, "shay", "شاي");
-  put(m, "shai", "شاي");
-  put(m, "3esh", "عيش");
-  put(m, "3eish", "عيش");
-  put(m, "3aysh", "عيش");
-  put(m, "baladi", "بلدي");
-  put(m, "kobayet", "كوباية");
-  put(m, "kobaya", "كوباية");
-  put(m, "borto2an", "برتقال");
-  put(m, "borto2al", "برتقال");
-  put(m, "manga", "مانجا");
-  put(m, "koshary", "كشري");
-  put(m, "koshari", "كشري");
-  put(m, "roz", "رز");
-  put(m, "firakh", "فراخ");
-  put(m, "fra5", "فراخ");
-  put(m, "batates", "بطاطس");
-  put(m, "ma2leya", "مقلية");
-  put(m, "m2leya", "مقلية");
-  put(m, "ta3meya", "طعمية");
-  put(m, "t3meya", "طعمية");
-  put(m, "fool", "فول");
-  put(m, "gebna", "جبنة");
-  put(m, "beyda", "بيضا");
-  put(m, "samak", "سمك");
-  put(m, "mashwi", "مشوي");
-  put(m, "basbosa", "بسبوسة");
-  put(m, "7alawet", "حلاوة");
-  put(m, "te7iniya", "طحينية");
-  put(m, "5odar", "خضار");
-  put(m, "3asal", "عسل");
-  put(m, "shatta", "شطة");
-  put(m, "5obz", "خبز");
-  put(m, "2ahwa torki", "قهوة تركي");
+  m = put(m, "byd", "بيض");
+  m = put(m, "beid", "بيض");
+  m = put(m, "mslo2", "مسلوق");
+  m = put(m, "maslo2", "مسلوق");
+  m = put(m, "2etneen", "اتنين");
+  m = put(m, "etneen", "اتنين");
+  m = put(m, "2etnin", "اتنين");
+  m = put(m, "tlat", "تلاتة");
+  m = put(m, "kofta", "كفتة");
+  m = put(m, "kebda", "كبدة");
+  m = put(m, "sando2sh", "ساندوتش");
+  m = put(m, "sandawish", "ساندوتش");
+  m = put(m, "3aseer", "عصير");
+  m = put(m, "3asir", "عصير");
+  m = put(m, "2asab", "قصب");
+  m = put(m, "3asab", "قصب");
+  m = put(m, "mes2a3a", "مسقعة");
+  m = put(m, "ms2a3a", "مسقعة");
+  m = put(m, "mesa2a3a", "مسقعة");
+  m = put(m, "7amam", "حمام");
+  m = put(m, "7amam", "حمام");
+  m = put(m, "ma7shi", "محشي");
+  m = put(m, "m7shi", "محشي");
+  m = put(m, "7alib", "حليب");
+  m = put(m, "7aleeb", "حليب");
+  m = put(m, "laban", "لبن");
+  m = put(m, "2ahwa", "قهوة");
+  m = put(m, "ahwa", "قهوة");
+  m = put(m, "shay", "شاي");
+  m = put(m, "shai", "شاي");
+  m = put(m, "3esh", "عيش");
+  m = put(m, "3eish", "عيش");
+  m = put(m, "3aysh", "عيش");
+  m = put(m, "baladi", "بلدي");
+  m = put(m, "kobayet", "كوباية");
+  m = put(m, "kobaya", "كوباية");
+  m = put(m, "borto2an", "برتقال");
+  m = put(m, "borto2al", "برتقال");
+  m = put(m, "manga", "مانجا");
+  m = put(m, "koshary", "كشري");
+  m = put(m, "koshari", "كشري");
+  m = put(m, "roz", "رز");
+  m = put(m, "firakh", "فراخ");
+  m = put(m, "fra5", "فراخ");
+  m = put(m, "batates", "بطاطس");
+  m = put(m, "ma2leya", "مقلية");
+  m = put(m, "m2leya", "مقلية");
+  m = put(m, "ta3meya", "طعمية");
+  m = put(m, "t3meya", "طعمية");
+  m = put(m, "fool", "فول");
+  m = put(m, "gebna", "جبنة");
+  m = put(m, "beyda", "بيضا");
+  m = put(m, "samak", "سمك");
+  m = put(m, "mashwi", "مشوي");
+  m = put(m, "basbosa", "بسبوسة");
+  m = put(m, "7alawet", "حلاوة");
+  m = put(m, "te7iniya", "طحينية");
+  m = put(m, "5odar", "خضار");
+  m = put(m, "3asal", "عسل");
+  m = put(m, "shatta", "شطة");
+  m = put(m, "5obz", "خبز");
+  m = put(m, "2ahwa torki", "قهوة تركي");
   return m;
 }
 ```
@@ -689,11 +689,11 @@ function canon(w: string): string {
 // كلمات ملزوقة: «رزوفراخ» أكلة ورا أكلة من غير فعل يفصلهم.
 function fused_words(): map {
   let m = {};
-  put(m, "رزوفراخ", "رز فراخ");
-  put(m, "رزوفول", "رز فول");
-  put(m, "رزولحمة", "رز لحمة");
-  put(m, "فولوطعمية", "فول طعمية");
-  put(m, "كشريوفول", "كشري فول");
+  m = put(m, "رزوفراخ", "رز فراخ");
+  m = put(m, "رزوفول", "رز فول");
+  m = put(m, "رزولحمة", "رز لحمة");
+  m = put(m, "فولوطعمية", "فول طعمية");
+  m = put(m, "كشريوفول", "كشري فول");
   return m;
 }
 ```
@@ -876,17 +876,17 @@ function phrases(f: map): list {
 ```fn
 function prep(w: string): map {
   let m = {};
-  put(m, "raw", w);
+  m = put(m, "raw", w);
   let st = stem_ar(drop_w(w));
-  put(m, "stem", st);
-  put(m, "noal", strip_al(st));
-  put(m, "skel", "");
-  put(m, "lat_skel", "");
-  put(m, "nrm", "");
+  m = put(m, "stem", st);
+  m = put(m, "noal", strip_al(st));
+  m = put(m, "skel", "");
+  m = put(m, "lat_skel", "");
+  m = put(m, "nrm", "");
   if (is_latin_word(w)) {
-    put(m, "lat", 1);
+    m = put(m, "lat", 1);
   } else {
-    put(m, "lat", 0);
+    m = put(m, "lat", 0);
   }
   return m;
 }
@@ -913,10 +913,10 @@ function sim_p(a: map, b: map): number {
   if (int_or(str(get(a, "lat")), 0) == 1) {
     // السكلتون بيتحسب أول مرة بس، والباقي بياخده من الخريطة
     if (len(str(get(a, "lat_skel"))) == 0) {
-      put(a, "lat_skel", skeleton(lat_arabizi(ar)));
+      a = put(a, "lat_skel", skeleton(lat_arabizi(ar)));
     }
     if (len(str(get(b, "skel"))) == 0) {
-      put(b, "skel", skeleton(bb));
+      b = put(b, "skel", skeleton(bb));
     }
     let sa = str(get(a, "lat_skel"));
     let sb = str(get(b, "skel"));
@@ -959,22 +959,22 @@ function prep_rows(): list {
         push(ws, prep(str(w)));
       }
       let pm = {};
-      put(pm, "raw", p);
+      pm = put(pm, "raw", p);
       if (len(ws) == 1) {
-        put(pm, "nrm", norm(p));
+        pm = put(pm, "nrm", norm(p));
       } else {
-        put(pm, "nrm", "");
+        pm = put(pm, "nrm", "");
       }
-      put(pm, "words", ws);
+      pm = put(pm, "words", ws);
       push(ps, pm);
     }
     let rm = {};
-    put(rm, "f", f);
-    put(rm, "phrases", ps);
+    rm = put(rm, "f", f);
+    rm = put(rm, "phrases", ps);
     if (str(get(f, "conf")) == "عالي") {
-      put(rm, "hi", 1);
+      rm = put(rm, "hi", 1);
     } else {
-      put(rm, "hi", 0);
+      rm = put(rm, "hi", 0);
     }
     push(out, rm);
   }
@@ -999,7 +999,7 @@ function find(toks: list): list {
   let pt = [];
   for t in toks {
     let pm2 = prep(str(t));
-    put(pm2, "nrm", norm(str(t)));
+    pm2 = put(pm2, "nrm", norm(str(t)));
     push(pt, pm2);
   }
   let i = 0;
@@ -1055,16 +1055,16 @@ function find(toks: list): list {
     }
     if (bestlen > 0) {
       let m = {};
-      put(m, "name", str(get(best, "n")));
-      put(m, "unit", str(get(best, "u")));
-      put(m, "kcal", int_or(str(get(best, "k")), 0));
-      put(m, "grams", int_or(str(get(best, "g")), 150));
-      put(m, "start", i);
-      put(m, "len", bestlen);
-      put(m, "score", bestscore);
-      put(m, "conf", bestconf);
-      put(m, "src", str(get(best, "src")));
-      put(m, "sid", str(get(best, "sid")));
+      m = put(m, "name", str(get(best, "n")));
+      m = put(m, "unit", str(get(best, "u")));
+      m = put(m, "kcal", int_or(str(get(best, "k")), 0));
+      m = put(m, "grams", int_or(str(get(best, "g")), 150));
+      m = put(m, "start", i);
+      m = put(m, "len", bestlen);
+      m = put(m, "score", bestscore);
+      m = put(m, "conf", bestconf);
+      m = put(m, "src", str(get(best, "src")));
+      m = put(m, "sid", str(get(best, "sid")));
       push(out, m);
       i = i + bestlen;
     } else {
@@ -1137,11 +1137,11 @@ function search(q: string, limit: number): list {
     }
     if (score > 0) {
       let m = {};
-      put(m, "n", str(get(f, "n")));
-      put(m, "u", str(get(f, "u")));
-      put(m, "k", int_or(str(get(f, "k")), 0));
-      put(m, "g", int_or(str(get(f, "g")), 150));
-      put(m, "s", score);
+      m = put(m, "n", str(get(f, "n")));
+      m = put(m, "u", str(get(f, "u")));
+      m = put(m, "k", int_or(str(get(f, "k")), 0));
+      m = put(m, "g", int_or(str(get(f, "g")), 150));
+      m = put(m, "s", score);
       push(out, m);
     }
   }
@@ -1169,13 +1169,13 @@ function variants(q: string, limit: number): list {
     let nm = str(get(r, "n"));
     if (contains(nm, q)) {
       let o = {};
-      put(o, "n", nm);
-      put(o, "u", str(get(r, "u")));
-      put(o, "k", int_or(str(get(r, "k")), 0));
-      put(o, "g", int_or(str(get(r, "g")), 150));
-      put(o, "p100", int_or(str(get(r, "p100")), 0));
-      put(o, "src", str(get(r, "src")));
-      put(o, "sid", str(get(r, "sid")));
+      o = put(o, "n", nm);
+      o = put(o, "u", str(get(r, "u")));
+      o = put(o, "k", int_or(str(get(r, "k")), 0));
+      o = put(o, "g", int_or(str(get(r, "g")), 150));
+      o = put(o, "p100", int_or(str(get(r, "p100")), 0));
+      o = put(o, "src", str(get(r, "src")));
+      o = put(o, "sid", str(get(r, "sid")));
       push(out, o);
     }
     i = i + 1;

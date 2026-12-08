@@ -20,58 +20,58 @@ imports:
 ```fn
 function num_words(): map {
   let m = {};
-  put(m, "نص", 0.5);
-  put(m, "نصف", 0.5);
-  put(m, "ربع", 0.25);
-  put(m, "واحد", 1);
-  put(m, "واحده", 1);
-  put(m, "اتنين", 2);
-  put(m, "تنين", 2);
-  put(m, "تلات", 3);
-  put(m, "تلاته", 3);
-  put(m, "ثلاثه", 3);
-  put(m, "اربع", 4);
-  put(m, "اربعه", 4);
-  put(m, "خمس", 5);
-  put(m, "خمسه", 5);
-  put(m, "ست", 6);
-  put(m, "سته", 6);
-  put(m, "سبع", 7);
-  put(m, "سبعه", 7);
-  put(m, "تمان", 8);
-  put(m, "تمانيه", 8);
-  put(m, "تسع", 9);
-  put(m, "تسعه", 9);
-  put(m, "عشر", 10);
-  put(m, "عشره", 10);
-  put(m, "one", 1);
-  put(m, "two", 2);
-  put(m, "three", 3);
-  put(m, "four", 4);
-  put(m, "five", 5);
-  put(m, "six", 6);
-  put(m, "seven", 7);
-  put(m, "eight", 8);
-  put(m, "nine", 9);
-  put(m, "ten", 10);
-  put(m, "half", 0.5);
-  put(m, "quarter", 0.25);
-  put(m, "ثلاث", 3);
-  put(m, "ثلاثا", 3);
-  put(m, "اربع", 4);
-  put(m, "اربعه", 4);
-  put(m, "اربعا", 4);
-  put(m, "خمس", 5);
-  put(m, "خمسا", 5);
-  put(m, "ستا", 6);
-  put(m, "سبعا", 7);
-  put(m, "ثمان", 8);
-  put(m, "ثماني", 8);
-  put(m, "ثمانيا", 8);
-  put(m, "تسعا", 9);
-  put(m, "عشرا", 10);
-  put(m, "اثنتين", 2);
-  put(m, "اثنين", 2);
+  m = put(m, "نص", 0.5);
+  m = put(m, "نصف", 0.5);
+  m = put(m, "ربع", 0.25);
+  m = put(m, "واحد", 1);
+  m = put(m, "واحده", 1);
+  m = put(m, "اتنين", 2);
+  m = put(m, "تنين", 2);
+  m = put(m, "تلات", 3);
+  m = put(m, "تلاته", 3);
+  m = put(m, "ثلاثه", 3);
+  m = put(m, "اربع", 4);
+  m = put(m, "اربعه", 4);
+  m = put(m, "خمس", 5);
+  m = put(m, "خمسه", 5);
+  m = put(m, "ست", 6);
+  m = put(m, "سته", 6);
+  m = put(m, "سبع", 7);
+  m = put(m, "سبعه", 7);
+  m = put(m, "تمان", 8);
+  m = put(m, "تمانيه", 8);
+  m = put(m, "تسع", 9);
+  m = put(m, "تسعه", 9);
+  m = put(m, "عشر", 10);
+  m = put(m, "عشره", 10);
+  m = put(m, "one", 1);
+  m = put(m, "two", 2);
+  m = put(m, "three", 3);
+  m = put(m, "four", 4);
+  m = put(m, "five", 5);
+  m = put(m, "six", 6);
+  m = put(m, "seven", 7);
+  m = put(m, "eight", 8);
+  m = put(m, "nine", 9);
+  m = put(m, "ten", 10);
+  m = put(m, "half", 0.5);
+  m = put(m, "quarter", 0.25);
+  m = put(m, "ثلاث", 3);
+  m = put(m, "ثلاثا", 3);
+  m = put(m, "اربع", 4);
+  m = put(m, "اربعه", 4);
+  m = put(m, "اربعا", 4);
+  m = put(m, "خمس", 5);
+  m = put(m, "خمسا", 5);
+  m = put(m, "ستا", 6);
+  m = put(m, "سبعا", 7);
+  m = put(m, "ثمان", 8);
+  m = put(m, "ثماني", 8);
+  m = put(m, "ثمانيا", 8);
+  m = put(m, "تسعا", 9);
+  m = put(m, "عشرا", 10);
+  m = put(m, "اثنتين", 2);
+  m = put(m, "اثنين", 2);
   return m;
 }
 ```
@@ -79,36 +79,36 @@ function num_words(): map {
 ```fn
 function duals(): map {
   let m = {};
-  put(m, "طبقين", "طبق");
-  put(m, "كوبين", "كوب");
-  put(m, "كوبايتين", "كوب");
-  put(m, "معلقتين", "معلقه");
-  put(m, "قطعتين", "قطعه");
-  put(m, "قطعتان", "قطعه");
-  put(m, "حتتين", "قطعه");
-  put(m, "شريحتين", "شريحه");
-  put(m, "رغيفين", "رغيف");
-  put(m, "ساندوتشين", "ساندوتش");
-  put(m, "سندوتشين", "ساندوتش");
-  put(m, "كيسين", "كيس");
-  put(m, "علبتين", "علبه");
-  put(m, "قرصين", "قرص");
-  put(m, "حبتين", "حبه");
-  put(m, "سيخين", "سيخ");
-  put(m, "فنجانين", "فنجان");
-  put(m, "صحنين", "طبق");
-  put(m, "ملعقتين", "معلقه");
-  put(m, "ملاعق", "معلقه");
-  put(m, "كبايتين", "كوب");
-  put(m, "كبايات", "كوب");
-  put(m, "اكواب", "كوب");
-  put(m, "اطباق", "طبق");
-  put(m, "صحون", "طبق");
-  put(m, "علب", "علبه");
-  put(m, "اكياس", "كيس");
-  put(m, "فناجين", "فنجان");
-  put(m, "سندوتشات", "ساندوتش");
-  put(m, "رغفان", "رغيف");
+  m = put(m, "طبقين", "طبق");
+  m = put(m, "كوبين", "كوب");
+  m = put(m, "كوبايتين", "كوب");
+  m = put(m, "معلقتين", "معلقه");
+  m = put(m, "قطعتين", "قطعه");
+  m = put(m, "قطعتان", "قطعه");
+  m = put(m, "حتتين", "قطعه");
+  m = put(m, "شريحتين", "شريحه");
+  m = put(m, "رغيفين", "رغيف");
+  m = put(m, "ساندوتشين", "ساندوتش");
+  m = put(m, "سندوتشين", "ساندوتش");
+  m = put(m, "كيسين", "كيس");
+  m = put(m, "علبتين", "علبه");
+  m = put(m, "قرصين", "قرص");
+  m = put(m, "حبتين", "حبه");
+  m = put(m, "سيخين", "سيخ");
+  m = put(m, "فنجانين", "فنجان");
+  m = put(m, "صحنين", "طبق");
+  m = put(m, "ملعقتين", "معلقه");
+  m = put(m, "ملاعق", "معلقه");
+  m = put(m, "كبايتين", "كوب");
+  m = put(m, "كبايات", "كوب");
+  m = put(m, "اكواب", "كوب");
+  m = put(m, "اطباق", "طبق");
+  m = put(m, "صحون", "طبق");
+  m = put(m, "علب", "علبه");
+  m = put(m, "اكياس", "كيس");
+  m = put(m, "فناجين", "فنجان");
+  m = put(m, "سندوتشات", "ساندوتش");
+  m = put(m, "رغفان", "رغيف");
   return m;
 }
 ```
@@ -116,61 +116,61 @@ function duals(): map {
 ```fn
 function unit_grams(): map {
   let m = {};
-  put(m, "طبق", 300);
-  put(m, "صحن", 300);
-  put(m, "كوب", 200);
-  put(m, "كوبايه", 200);
-  put(m, "معلقه", 15);
-  put(m, "ملعقه", 15);
-  put(m, "رغيف", 90);
-  put(m, "قطعه", 100);
-  put(m, "حته", 100);
-  put(m, "حبه", 100);
-  put(m, "شريحه", 120);
-  put(m, "ساندوتش", 180);
-  put(m, "سندوتش", 180);
-  put(m, "كيس", 50);
-  put(m, "علبه", 250);
-  put(m, "قرص", 30);
-  put(m, "سيخ", 80);
-  put(m, "فنجان", 60);
-  put(m, "حبات", 100);
-  put(m, "قطع", 100);
-  put(m, "ارغفه", 90);
-  put(m, "ارغفة", 90);
-  put(m, "بيضه", 55);
-  put(m, "بيضتين", 55);
-  put(m, "اكواب", 200);
-  put(m, "اطباق", 300);
-  put(m, "ملاعق", 15);
-  put(m, "معالق", 15);
-  put(m, "صدر", 200);
-  put(m, "حصة", 150);
-  put(m, "حصه", 150);
-  put(m, "شويه", 75);
-  put(m, "شوية", 75);
-  put(m, "مغرفه", 30);
-  put(m, "مغرفة", 30);
-  put(m, "كبايه", 200);
-  put(m, "كوباية", 200);
-  put(m, "وراك", 170);
-  put(m, "ورك", 170);
-  put(m, "cup", 200);
-  put(m, "plate", 300);
-  put(m, "plates", 300);
-  put(m, "bowl", 300);
-  put(m, "piece", 100);
-  put(m, "pieces", 100);
-  put(m, "loaf", 90);
-  put(m, "spoon", 15);
-  put(m, "spoons", 15);
-  put(m, "glass", 200);
-  put(m, "kilo", 1000);
-  put(m, "kilos", 1000);
-  put(m, "kilogram", 1000);
-  put(m, "kilograms", 1000);
-  put(m, "gram", 1);
-  put(m, "grams", 1);
+  m = put(m, "طبق", 300);
+  m = put(m, "صحن", 300);
+  m = put(m, "كوب", 200);
+  m = put(m, "كوبايه", 200);
+  m = put(m, "معلقه", 15);
+  m = put(m, "ملعقه", 15);
+  m = put(m, "رغيف", 90);
+  m = put(m, "قطعه", 100);
+  m = put(m, "حته", 100);
+  m = put(m, "حبه", 100);
+  m = put(m, "شريحه", 120);
+  m = put(m, "ساندوتش", 180);
+  m = put(m, "سندوتش", 180);
+  m = put(m, "كيس", 50);
+  m = put(m, "علبه", 250);
+  m = put(m, "قرص", 30);
+  m = put(m, "سيخ", 80);
+  m = put(m, "فنجان", 60);
+  m = put(m, "حبات", 100);
+  m = put(m, "قطع", 100);
+  m = put(m, "ارغفه", 90);
+  m = put(m, "ارغفة", 90);
+  m = put(m, "بيضه", 55);
+  m = put(m, "بيضتين", 55);
+  m = put(m, "اكواب", 200);
+  m = put(m, "اطباق", 300);
+  m = put(m, "ملاعق", 15);
+  m = put(m, "معالق", 15);
+  m = put(m, "صدر", 200);
+  m = put(m, "حصة", 150);
+  m = put(m, "حصه", 150);
+  m = put(m, "شويه", 75);
+  m = put(m, "شوية", 75);
+  m = put(m, "مغرفه", 30);
+  m = put(m, "مغرفة", 30);
+  m = put(m, "كبايه", 200);
+  m = put(m, "كوباية", 200);
+  m = put(m, "وراك", 170);
+  m = put(m, "ورك", 170);
+  m = put(m, "cup", 200);
+  m = put(m, "plate", 300);
+  m = put(m, "plates", 300);
+  m = put(m, "bowl", 300);
+  m = put(m, "piece", 100);
+  m = put(m, "pieces", 100);
+  m = put(m, "loaf", 90);
+  m = put(m, "spoon", 15);
+  m = put(m, "spoons", 15);
+  m = put(m, "glass", 200);
+  m = put(m, "kilo", 1000);
+  m = put(m, "kilos", 1000);
+  m = put(m, "kilogram", 1000);
+  m = put(m, "kilograms", 1000);
+  m = put(m, "gram", 1);
+  m = put(m, "grams", 1);
   return m;
 }
 ```
@@ -323,8 +323,8 @@ function numeric(w: string): float {
 ```fn
 function quantity(toks: list, from: number, to: number): map {
   let out = {};
-  put(out, "qty", 0.0 - 1.0);
-  put(out, "unit", "");
+  out = put(out, "qty", 0.0 - 1.0);
+  out = put(out, "unit", "");
   let dual = duals();
   let ug = unit_grams();
   let i = from;
@@ -332,29 +332,29 @@ function quantity(toks: list, from: number, to: number): map {
     let t = bare(str(at(toks, i)));
     if (has(dual, t)) {
       let u = str(get(dual, t));
-      put(out, "unit", u);
+      out = put(out, "unit", u);
       if (float_or(str(get(out, "qty")), -1) < 0.0) {
-        put(out, "qty", 2.0);
+        out = put(out, "qty", 2.0);
       }
     } else if (has(ug, t)) {
-      put(out, "unit", t);
+      out = put(out, "unit", t);
     } else if (t == "جرام" or t == "جرامات" or t == "جم" or t == "جرامات.") {
-      put(out, "unit", "جرام");
+      out = put(out, "unit", "جرام");
     } else if (t == "شويه" or t == "شوية") {
-      put(out, "unit", "شويه");
+      out = put(out, "unit", "شويه");
       if (float_or(str(get(out, "qty")), -1) < 0.0) {
-        put(out, "qty", 1.0);
+        out = put(out, "qty", 1.0);
       }
     } else if (t == "kilo" or t == "kilos" or t == "kilogram" or t == "kilograms") {
-      put(out, "unit", "كيلو");
+      out = put(out, "unit", "كيلو");
     } else if (t == "gram" or t == "grams") {
-      put(out, "unit", "جرام");
+      out = put(out, "unit", "جرام");
     } else if (t == "كيلو" or t == "كيلوجرام" or t == "كيلوغرام") {
-      put(out, "unit", "كيلو");
+      out = put(out, "unit", "كيلو");
     } else {
       let n = numeric(t);
       if (n >= 0.0 and float_or(str(get(out, "qty")), -1) < 0.0) {
-        put(out, "qty", n);
+        out = put(out, "qty", n);
       }
     }
     i = i + 1;
@@ -452,9 +452,9 @@ function portions(item_unit: string, item_grams: number, q: map): map {
       how = "تحويل";
     }
   }
-  put(out, "portions", round2(p));
-  put(out, "assumed", assumed);
-  put(out, "how", how);
+  out = put(out, "portions", round2(p));
+  out = put(out, "assumed", assumed);
+  out = put(out, "how", how);
   return out;
 }
 ```
@@ -573,7 +573,7 @@ function by_start(xs: list): list {
     if (bi < 0) {
       return out;
     }
-    put(used, str(bi), true);
+    used = put(used, str(bi), true);
     push(out, at(xs, bi));
   }
   return out;
@@ -583,15 +583,15 @@ function by_start(xs: list): list {
 ```fn
 function mod_costs(): map {
   let m = {};
-  put(m, "جبنه", 80);
-  put(m, "لحمه", 150);
-  put(m, "بشاميل", 120);
-  put(m, "شاميل", 120);
-  put(m, "سمنه", 90);
-  put(m, "زيت", 120);
-  put(m, "سكر", 50);
-  put(m, "عسل", 60);
-  put(m, "كريمه", 100);
+  m = put(m, "جبنه", 80);
+  m = put(m, "لحمه", 150);
+  m = put(m, "بشاميل", 120);
+  m = put(m, "شاميل", 120);
+  m = put(m, "سمنه", 90);
+  m = put(m, "زيت", 120);
+  m = put(m, "سكر", 50);
+  m = put(m, "عسل", 60);
+  m = put(m, "كريمه", 100);
   return m;
 }
 ```
@@ -599,15 +599,15 @@ function mod_costs(): map {
 ```fn
 function mod_name(b: string): string {
   let n = {};
-  put(n, "جبنه", "جبنة");
-  put(n, "لحمه", "لحمة");
-  put(n, "بشاميل", "بشاميل");
-  put(n, "شاميل", "شاميل");
-  put(n, "سمنه", "سمنة");
-  put(n, "زيت", "زيت");
-  put(n, "سكر", "سكر");
-  put(n, "عسل", "عسل");
-  put(n, "كريمه", "كريمة");
+  n = put(n, "جبنه", "جبنة");
+  n = put(n, "لحمه", "لحمة");
+  n = put(n, "بشاميل", "بشاميل");
+  n = put(n, "شاميل", "شاميل");
+  n = put(n, "سمنه", "سمنة");
+  n = put(n, "زيت", "زيت");
+  n = put(n, "سكر", "سكر");
+  n = put(n, "عسل", "عسل");
+  n = put(n, "كريمه", "كريمة");
   return str(get(n, b));
 }
 ```
@@ -688,9 +688,9 @@ function mods_between(toks: list, from: number, to: number): map {
       }
     }
   }
-  put(out, "add", add);
-  put(out, "label", label);
-  put(out, "idx", idxs);
+  out = put(out, "add", add);
+  out = put(out, "label", label);
+  out = put(out, "idx", idxs);
   return out;
 }
 ```
@@ -765,7 +765,7 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     let ln = int_or(str(get(m, "len")), 1);
     let i = start;
     while (i < start + ln) {
-      put(covered, str(i), true);
+      covered = put(covered, str(i), true);
       i = i + 1;
     }
     let from = start - 4;
@@ -795,18 +795,18 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     let q = quantity(toks, from, start - 1);
     let q2 = quantity(toks, start + ln, to);
     if (float_or(str(get(q, "qty")), -1) < 0.0 and float_or(str(get(q2, "qty")), -1) >= 0.0) {
-      put(q, "qty", float_or(str(get(q2, "qty")), -1));
+      q = put(q, "qty", float_or(str(get(q2, "qty")), -1));
     }
     if (len(str(get(q, "unit"))) == 0 and len(str(get(q2, "unit"))) > 0) {
-      put(q, "unit", str(get(q2, "unit")));
+      q = put(q, "unit", str(get(q2, "unit")));
     }
     // «ساندوتشين فول»: كلمة العدّ بقت جوّه اسم الصنف، فبنقراها من جواه
     if (float_or(str(get(q, "qty")), -1) < 0.0) {
       let q3 = quantity(toks, start, start + ln - 1);
       if (float_or(str(get(q3, "qty")), -1) > 1.0) {
-        put(q, "qty", float_or(str(get(q3, "qty")), 1.0));
+        q = put(q, "qty", float_or(str(get(q3, "qty")), 1.0));
         if (len(str(get(q, "unit"))) == 0) {
-          put(q, "unit", str(get(q3, "unit")));
+          q = put(q, "unit", str(get(q3, "unit")));
         }
       }
     }
@@ -815,7 +815,7 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     let mo_idx = get(mo, "idx");
     if (type_of(mo_idx) == "list") {
       for mx in mo_idx {
-        put(covered, str(mx), true);
+        covered = put(covered, str(mx), true);
       }
     }
     let pr = portions(str(get(m, "unit")), int_or(str(get(m, "grams")), 150), q);
@@ -824,28 +824,28 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
       kcal = 0;
     }
     let it = {};
-    put(it, "name", str(get(m, "name")));
-    put(it, "unit", str(get(m, "unit")));
-    put(it, "unit_kcal", int_or(str(get(m, "kcal")), 0));
+    it = put(it, "name", str(get(m, "name")));
+    it = put(it, "unit", str(get(m, "unit")));
+    it = put(it, "unit_kcal", int_or(str(get(m, "kcal")), 0));
     let gbase = int_or(str(get(m, "grams")), 150);
-    put(it, "portion_grams", gbase);
-    put(it, "grams", int(float_or(str(get(pr, "portions")), 1) * float(gbase) + 0.5));
-    put(it, "portions", float_or(str(get(pr, "portions")), 1));
-    put(it, "assumed", get(pr, "assumed"));
-    put(it, "how", str(get(pr, "how")));
-    put(it, "src", str(unwrap_or(get(m, "src"), "")));
-    put(it, "sid", str(unwrap_or(get(m, "sid"), "")));
-    put(it, "kcal", kcal);
-    put(it, "conf", int_or(str(get(m, "conf")), 100));
+    it = put(it, "portion_grams", gbase);
+    it = put(it, "grams", int(float_or(str(get(pr, "portions")), 1) * float(gbase) + 0.5));
+    it = put(it, "portions", float_or(str(get(pr, "portions")), 1));
+    it = put(it, "assumed", get(pr, "assumed"));
+    it = put(it, "how", str(get(pr, "how")));
+    it = put(it, "src", str(unwrap_or(get(m, "src"), "")));
+    it = put(it, "sid", str(unwrap_or(get(m, "sid"), "")));
+    it = put(it, "kcal", kcal);
+    it = put(it, "conf", int_or(str(get(m, "conf")), 100));
     let inm = str(get(m, "name"));
     let mst = method_in(inm);
     if (len(mst) > 0 and not method_given(toks)) {
-      put(it, "method_assumed", mst);
-      put(it, "base", base_of(inm));
+      it = put(it, "method_assumed", mst);
+      it = put(it, "base", base_of(inm));
     }
     if (modadd != 0) {
-      put(it, "add_kcal", modadd);
-      put(it, "add_label", str(get(mo, "label")));
+      it = put(it, "add_kcal", modadd);
+      it = put(it, "add_label", str(get(mo, "label")));
     }
     push(items, it);
     idx = idx + 1;
@@ -861,13 +861,13 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     }
     i = i + 1;
   }
-  put(out, "text", text);
-  put(out, "intent", intent_of(toks, len(matches)));
-  put(out, "day", day_of(toks, today));
-  put(out, "meal", meal_of(toks, hour));
-  put(out, "items", items);
-  put(out, "unknown", unknown);
-  put(out, "tokens", toks);
+  out = put(out, "text", text);
+  out = put(out, "intent", intent_of(toks, len(matches)));
+  out = put(out, "day", day_of(toks, today));
+  out = put(out, "meal", meal_of(toks, hour));
+  out = put(out, "items", items);
+  out = put(out, "unknown", unknown);
+  out = put(out, "tokens", toks);
   return out;
 }
 ```
@@ -891,17 +891,17 @@ function apply_corrections(toks: list, matches: list, corrections: map): list {
       if (ok) {
         let c = get(corrections, key);
         let m = {};
-        put(m, "name", str(get(c, "name")));
-        put(m, "unit", str(get(c, "unit")));
-        put(m, "kcal", int_or(str(get(c, "kcal")), 0));
-        put(m, "grams", int_or(str(get(c, "grams")), 150));
-        put(m, "start", i);
-        put(m, "len", len(kw));
-        put(m, "score", 999);
+        m = put(m, "name", str(get(c, "name")));
+        m = put(m, "unit", str(get(c, "unit")));
+        m = put(m, "kcal", int_or(str(get(c, "kcal")), 0));
+        m = put(m, "grams", int_or(str(get(c, "grams")), 150));
+        m = put(m, "start", i);
+        m = put(m, "len", len(kw));
+        m = put(m, "score", 999);
         push(out, m);
         let k = i;
         while (k < i + len(kw)) {
-          put(used, str(k), true);
+          used = put(used, str(k), true);
           k = k + 1;
         }
         i = i + len(kw);
@@ -1098,19 +1098,19 @@ function estimate(toks: list, unknown: list): map {
     }
   }
   let it = {};
-  put(it, "name", name);
-  put(it, "unit", unit);
-  put(it, "unit_kcal", kcal);
-  put(it, "portion_grams", grams);
-  put(it, "portions", qty);
-  put(it, "grams", int(qty * float(grams) + 0.5));
-  put(it, "kcal", int(qty * float(kcal) + 0.5));
-  put(it, "assumed", true);
-  put(it, "how", "تقدير");
-  put(it, "src", "تقدير");
-  put(it, "sid", "");
-  put(it, "conf", 0);
-  put(it, "estimated", true);
+  it = put(it, "name", name);
+  it = put(it, "unit", unit);
+  it = put(it, "unit_kcal", kcal);
+  it = put(it, "portion_grams", grams);
+  it = put(it, "portions", qty);
+  it = put(it, "grams", int(qty * float(grams) + 0.5));
+  it = put(it, "kcal", int(qty * float(kcal) + 0.5));
+  it = put(it, "assumed", true);
+  it = put(it, "how", "تقدير");
+  it = put(it, "src", "تقدير");
+  it = put(it, "sid", "");
+  it = put(it, "conf", 0);
+  it = put(it, "estimated", true);
   return it;
 }
 ```
