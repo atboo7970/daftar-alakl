@@ -935,3 +935,182 @@ function parse_with_corrections(text: string, toks: list, matches: list, correct
   return parse(text, toks, combined, corrections, today, hour);
 }
 ```
+
+## تقدير اللي مش في الجدول
+
+الجدول هو مصدر كل رقم معروف. الكلمة اللي مش فيه مالهاش رقم موثّق، وسيبانها
+من غير سطر معناه إن الجملة تترفض — وده اللي وقف المستخدم. فبنقدّرها بقاعدة
+مكتوبة هنا، وبنعلّم الصنف `estimated: true` عشان الواجهة تقول إنه تقدير وتسمح
+بتعديله بضغطة. القاعدة مقصودة تبقى متحفظة: تقدير أقل ولا رفض.
+
+القياس اللي بيحكم: `tests/cases/unknown.json` — كل جملة فيه لازم تطلع سطر واحد
+باسم وسعرات في المدى المعقول.
+
+```fn
+function guess_skip(): list {
+  return ["دي", "ده", "دول", "شاريتها", "شاريته", "شاريت", "جبتها", "جبت", "اكلتها", "اكلته", "خدتها", "خدت", "طلبتها", "طلبت", "عملتها", "عملت", "اشتريت", "اشتريتها", "بقالي", "فيه", "فيها"];
+}
+```
+
+```fn
+function guess_piece_words(): list {
+  return ["واحده", "واحدة", "حبه", "حبة", "حبتين", "قطعه", "قطعة", "قطعتين", "حته", "حتة", "شريحه", "شريحة", "ساندوتش", "سندوتش", "كيس", "علبه", "علبة", "قرص", "سيخ", "فنجان", "piece", "pieces", "one"];
+}
+```
+
+```fn
+function guess_sweet_words(): list {
+  return ["حلويات", "حلو", "حلوى", "كيك", "جاتو", "جاتوه", "تورتة", "تورته", "بسكوت", "بسكويت", "شوكولاتة", "شوكولاته", "شكولاته", "كنافة", "كنافه", "بسبوسة", "بسبوسه", "بقلاوة", "بقلاوه", "دونات", "دونتس", "براوني", "براونى", "نوتيلا", "مهلبية", "مهلبيه", "آيس", "ايس", "كريم", "حلاوه", "حلاوة"];
+}
+```
+
+```fn
+function guess_drink_words(): list {
+  return ["عصير", "مشروب", "مشروبات", "كولا", "بيبسي", "سفن", "قهوة", "قهوه", "شاي", "نسكافيه", "سحلب", "سموذي", "لاتيه", "كابتشينو", "مياه", "مية"];
+}
+```
+
+```fn
+function guess_has(toks: list, words: list): boolean {
+  for t in toks {
+    let w = str(t);
+    let b = bare(w);
+    for x in words {
+      if (w == str(x) or b == str(x)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function guess_name(unknown: list): string {
+  let skip = guess_skip();
+  let nums = num_words();
+  let best = "";
+  for u in unknown {
+    let w = str(u);
+    let drop = false;
+    for s in skip {
+      if (w == str(s)) {
+        drop = true;
+      }
+    }
+    if (has(nums, w) or is_filler(w) or is_unit_word(w)) {
+      drop = true;
+    }
+    if (not drop and len(w) > len(best)) {
+      best = w;
+    }
+  }
+  if (len(best) == 0) {
+    let i = 0;
+    while (i < len(unknown)) {
+      let w = str(at(unknown, i));
+      if (len(w) > len(best) and not is_filler(w) and not has(nums, w)) {
+        best = w;
+      }
+      i = i + 1;
+    }
+  }
+  if (len(best) == 0) {
+    return "أكل مش معروف";
+  }
+  return best;
+}
+```
+
+```fn
+function guess_qty(toks: list): float {
+  let nums = num_words();
+  let i = 0;
+  while (i < len(toks)) {
+    let w = str(at(toks, i));
+    let b = bare(w);
+    if (has(nums, w)) {
+      return float_or(str(get(nums, w)), 1.0);
+    }
+    if (has(nums, b)) {
+      return float_or(str(get(nums, b)), 1.0);
+    }
+    i = i + 1;
+  }
+  return 1.0;
+}
+```
+
+```fn
+// سؤال مش جملة أكل: «اكلت منين» مش وجبة. لو فيها كلمة سؤال، منقدّرش حاجة.
+function guess_question(): list {
+  return ["منين", "فين", "ازاي", "إزاي", "ليه", "امتى", "إمتى", "كام", "مين", "ايه", "إيه", "هل"];
+}
+```
+
+```fn
+function may_estimate(toks: list, unknown: list): boolean {
+  if (len(unknown) == 0) {
+    return false;
+  }
+  let qs = guess_question();
+  for t in toks {
+    let w = str(t);
+    for q in qs {
+      if (w == str(q)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+```
+
+```fn
+function estimate(toks: list, unknown: list): map {
+  let name = guess_name(unknown);
+  let qty = guess_qty(toks);
+  let piece = guess_has(toks, guess_piece_words());
+  let unit = "طبق";
+  let grams = 250;
+  let kcal = 300;
+  if (guess_has([name], guess_sweet_words())) {
+    if (piece) {
+      unit = "قطعة";
+      grams = 60;
+      kcal = 230;
+    } else {
+      unit = "طبق";
+      grams = 100;
+      kcal = 380;
+    }
+  } else {
+    if (guess_has([name], guess_drink_words())) {
+      unit = "كوب";
+      grams = 250;
+      kcal = 120;
+    } else {
+      if (piece) {
+        unit = "حبة";
+        grams = 60;
+        kcal = 200;
+      }
+    }
+  }
+  let it = {};
+  put(it, "name", name);
+  put(it, "unit", unit);
+  put(it, "unit_kcal", kcal);
+  put(it, "portion_grams", grams);
+  put(it, "portions", qty);
+  put(it, "grams", int(qty * float(grams) + 0.5));
+  put(it, "kcal", int(qty * float(kcal) + 0.5));
+  put(it, "assumed", true);
+  put(it, "how", "تقدير");
+  put(it, "src", "تقدير");
+  put(it, "sid", "");
+  put(it, "conf", 0);
+  put(it, "estimated", true);
+  return it;
+}
+```
