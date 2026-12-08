@@ -168,19 +168,20 @@ function renderAdd(d) {
   const card = botCard();
   const items = d.items || [];
   if (!items.length) {
-    card.appendChild(el('div', 'lead', 'مفهمتش أكل في الجملة دي.'));
-    const q = el('div', 'ask', 'اكتب اسم الأكلة زي ما بتقولها في البيت.');
+    card.appendChild(el('div', 'lead', 'مش لاقي أكل في الكلام ده.'));
+    const q = el('div', 'ask', 'اكتب اسم الأكلة زي ما بتقولها في البيت، زي: اكلت طبق كشري.');
     card.appendChild(q);
     return;
   }
-  card.appendChild(el('div', 'lead', 'فهمت إنك أكلت:'));
+  const anyEstimate = items.some((x) => x.estimated);
+  card.appendChild(el('div', 'lead', anyEstimate ? 'الأكلة دي مش في الجدول، فده تقدير — تقدر تعدّله:' : 'فهمت إنك أكلت:'));
   let total = 0;
   items.forEach((it) => {
     const row = el('div', 'item');
     const nm = el('div', 'nm', it.name);
     const house = (it.src === 'بيت' || !it.src);
-    const tag = el('span', 'badge', house ? 'تقديري' : ('المصدر: USDA ' + it.sid));
-    if (!house) tag.classList.add('badge-src');
+    const tag = el('span', 'badge', it.estimated ? 'تقدير' : (house ? 'تقديري' : ('المصدر: USDA ' + it.sid)));
+    if (!house || it.estimated) tag.classList.add('badge-src');
     nm.appendChild(document.createTextNode(' '));
     nm.appendChild(tag);
     if (it.add_label) {
@@ -194,6 +195,11 @@ function renderAdd(d) {
     row.appendChild(q);
     row.appendChild(el('div', 'kc', num(it.kcal)));
     card.appendChild(row);
+    if (it.estimated) {
+      const er = el('div', 'guessrow');
+      er.appendChild(el('span', 'guesslbl', 'مش في الجدول — تقدير من غير رقم موثّق'));
+      card.appendChild(er);
+    }
     // كمية مفترضة: بنقول افترضنا إيه جنب الرقم، وبنخليه يعدّلها بضغطة
     if (it.assumed) {
       const ar = el('div', 'guessrow');
