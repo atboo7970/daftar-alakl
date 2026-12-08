@@ -12,6 +12,15 @@ module: food
 الجرامات هي اللي بتخلي «نص كيلو فراخ» و«٢٠٠ جرام رز» ينفعوا: الكمية بتتحول
 لجرامات، والجرامات بتتحول لحصص من الجدول. كل الأرقام تقديرية.
 
+الجدول المحضّر بيقعد في الذاكرة طول عمر العملية: بيتغطى من نفسه بعد أي نشر،
+لأن الجدول نفسه مصدره الملف ده، فأي تغيير فيه معناه restart. ممنوع يتضاف
+`persist:` للملف ده، وإلا الحالة هتتحمّل من الديسك وتبقى بايتة.
+
+```state
+prepared_ready: number = 0
+prepared_rows: list = []
+```
+
 ```fn
 function table(): list {
   return [
@@ -961,9 +970,19 @@ function prep_rows(): list {
 ```
 
 ```fn
+function rows_cached(): list {
+  if (prepared_ready == 0) {
+    prepared_rows = prep_rows();
+    prepared_ready = 1;
+  }
+  return prepared_rows;
+}
+```
+
+```fn
 function find(toks: list): list {
   let out = [];
-  let rows = prep_rows();
+  let rows = rows_cached();
   let pt = [];
   for t in toks {
     let pm2 = prep(str(t));
@@ -1076,24 +1095,28 @@ function search(q: string, limit: number): list {
   if (len(toks) == 0) {
     return out;
   }
-  for line in table() {
-    let f = row(line);
+  let pt = [];
+  for t in toks {
+    push(pt, prep(str(t)));
+  }
+  for r in rows_cached() {
+    let f = get(r, "f");
     let score = 0;
-    for p in phrases(f) {
-      let pw = tokens(p);
+    for pm in get(r, "phrases") {
+      let ws = get(pm, "words");
       let hits = 0;
       let sum = 0;
-      for w in pw {
-        for t in toks {
-          let s = sim(t, w);
-          if (s > 0) {
+      for w in ws {
+        for t in pt {
+          let s2 = sim_p(t, w);
+          if (s2 > 0) {
             hits = hits + 1;
-            sum = sum + s;
+            sum = sum + s2;
           }
         }
       }
-      if (hits > 0 and hits >= len(pw)) {
-        let sc = sum * 10 + len(pw) * 20;
+      if (hits > 0 and hits >= len(ws)) {
+        let sc = sum * 10 + len(ws) * 20;
         if (sc > score) {
           score = sc;
         }
