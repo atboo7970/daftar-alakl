@@ -355,6 +355,26 @@ if (type_of(mm) == "list") {
 }
 let corrections = corrections_of(req);
 let result = engine.parse_with_corrections(text, toks, matches, corrections, today, hour);
+// الجدول ما لقاش حاجة؟ منسبش الجملة تترفض: بنقدّر من قاعدة مكتوبة،
+// والصنف متعلّم إنه تقدير عشان الواجهة تقوله ويعدّله.
+let did_estimate = false;
+let got_items = get(result, "items");
+if (type_of(got_items) == "list" and len(got_items) == 0 and str(get(result, "intent")) == "unknown") {
+  let unk = get(result, "unknown");
+  if (type_of(unk) == "list" and len(unk) > 0 and engine.may_estimate(toks, unk)) {
+    let unk_list = [];
+    for w in unk {
+      push(unk_list, str(w));
+    }
+    let made = engine.estimate(toks, unk_list);
+    let one = [];
+    push(one, made);
+    put(result, "items", one);
+    put(result, "intent", "add");
+    put(result, "estimated", true);
+    did_estimate = true;
+  }
+}
 let unknown = get(result, "unknown");
 let asks = [];
 let asked = 0;
@@ -367,7 +387,7 @@ if (type_of(needs) == "list") {
     }
   }
 }
-if (type_of(unknown) == "list") {
+if (type_of(unknown) == "list" and not did_estimate) {
   for w in unknown {
     if (asked < 2) {
       let opts = [];
