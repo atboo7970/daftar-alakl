@@ -184,7 +184,8 @@ function group(u: string): string {
   if (n == "cup" or n == "cups" or n == "glass" or n == "glasses") {
     return "كوب";
   }
-  if (n == "piece" or n == "pieces") {
+  // كل كلمات القطعة عيلة واحدة: قطعة، حبة، بيضة، وقطع الإنجليزي.
+  if (n == "piece" or n == "pieces" or n == "قطع" or n == "حبه" or n == "حبات" or n == "بيضه" or n == "بيضتين") {
     return "قطعه";
   }
   if (n == "spoon" or n == "spoons") {
@@ -192,12 +193,6 @@ function group(u: string): string {
   }
   if (n == "loaf" or n == "loaves") {
     return "رغيف";
-  }
-  if (n == "حبات" or n == "بيضه" or n == "بيضتين") {
-    return "حبه";
-  }
-  if (n == "قطع") {
-    return "قطعه";
   }
   if (n == "اكواب") {
     return "كوب";
@@ -445,22 +440,13 @@ function portions(item_unit: string, item_grams: number, q: map): map {
     if (has(ug, unit)) {
       base = int_or(str(get(ug, unit)), 150);
     }
-    let un = unit_key(unit);
-    let fam = group(un);
-    let piecefam = fam == "قطعه" or fam == "حبه" or fam == "شريحه" or fam == "قرص" or fam == "سيخ";
-    let ownpiece = un != "حته" and (group(iu) == "قطعه" or group(iu) == "حبه" or group(iu) == "قرص" or group(iu) == "سيخ" or group(iu) == "شريحه");
+    let fam = group(unit_key(unit));
     if (fam == group(iu)) {
-      // نفس عيلة الوحدة مش معناها نفس الوزن: bowl ٣٠٠ جم وطبق المسقعة ٢٥٠.
-      if (un == iu or base == g) {
-        p = qty;
-        how = "وحدة";
-      } else if (piecefam and ownpiece) {
-        p = qty;
-        how = "وحدة";
-      } else {
-        p = qty * float(base) / float(g);
-        how = "تحويل";
-      }
+      // كلمة وعاء أو قطعة من عيلة وحدة الصنف نفسه: الحساب بوحدة الصنف زي العربي
+      // بالظبط، ووزن الإناء العام (plate ٣٠٠، bowl ٣٠٠، spoon ١٥، حبة ١٠٠) بيتساب.
+      // «حتة» عيلتها لوحدها، فبتفضل على الـ١٠٠ جم المكتوبة ليها.
+      p = qty;
+      how = "وحدة";
     } else {
       p = qty * float(base) / float(g);
       how = "تحويل";
