@@ -389,9 +389,28 @@ function is_count_unit(u: string): boolean {
 ```
 
 ```fn
+// كلمات الأواني العربي اللي هي نفس وحدة الصنف بالظبط (كوباية = كوب)،
+// عشان «٢ كوباية شاي بلبن» تفضل حصتين من الصنف مش تحويل بالجرامات.
+function unit_key(u: string): string {
+  let n = replace(replace(u, "ة", "ه"), "ى", "ي");
+  if (n == "كوبايه" or n == "كباية" or n == "كبايه") {
+    return "كوب";
+  }
+  if (n == "صحن") {
+    return "طبق";
+  }
+  // الإملاءين بتوع المعلقة موجودين في الجدول، فبنوحّدهم قبل المقارنة.
+  if (n == "معلقه" or n == "ملعقه") {
+    return "ملعقه";
+  }
+  return n;
+}
+```
+
+```fn
 function portions(item_unit: string, item_grams: number, q: map): map {
   let out = {};
-  let iu = replace(replace(item_unit, "ة", "ه"), "ى", "ي");
+  let iu = unit_key(item_unit);
   let qty = float_or(str(get(q, "qty")), -1);
   let unit = str(get(q, "unit"));
   let g = item_grams;
@@ -426,12 +445,22 @@ function portions(item_unit: string, item_grams: number, q: map): map {
     if (has(ug, unit)) {
       base = int_or(str(get(ug, unit)), 150);
     }
-    let pieceish = unit == "حته" or unit == "قطعه" or unit == "حبه" or unit == "شريحه" or unit == "قرص" or unit == "سيخ" or unit == "بيضه" or unit == "بيضتين" or unit == "piece" or unit == "pieces";
-    // الصنف نفسه بيتعدّ بالقطعة/الحبة: «2 pieces» و«ساندوتشين» يعني عدّ من حصصه هو
-    let ownpiece = (unit != "حته" and unit != "حته") and (group(iu) == "قطعه" or group(iu) == "حبه" or group(iu) == "قرص" or group(iu) == "سيخ" or group(iu) == "شريحه");
-    if (group(unit) == group(iu) and (base == g or not pieceish or unit == iu or ownpiece)) {
-      p = qty;
-      how = "وحدة";
+    let un = unit_key(unit);
+    let fam = group(un);
+    let piecefam = fam == "قطعه" or fam == "حبه" or fam == "شريحه" or fam == "قرص" or fam == "سيخ";
+    let ownpiece = un != "حته" and (group(iu) == "قطعه" or group(iu) == "حبه" or group(iu) == "قرص" or group(iu) == "سيخ" or group(iu) == "شريحه");
+    if (fam == group(iu)) {
+      // نفس عيلة الوحدة مش معناها نفس الوزن: bowl ٣٠٠ جم وطبق المسقعة ٢٥٠.
+      if (un == iu or base == g) {
+        p = qty;
+        how = "وحدة";
+      } else if (piecefam and ownpiece) {
+        p = qty;
+        how = "وحدة";
+      } else {
+        p = qty * float(base) / float(g);
+        how = "تحويل";
+      }
     } else {
       p = qty * float(base) / float(g);
       how = "تحويل";

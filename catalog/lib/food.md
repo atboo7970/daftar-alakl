@@ -710,7 +710,9 @@ function tokens(s: string): list {
     if (len(w) > 0) {
       let c = canon(unfuse(w));
       for part in split(c, " ") {
-        if (len(part) > 0) {
+        // حروف الجر والوصل لوحدها مش جزء من اسم الأكلة، عربي أو لاتيني:
+        // «شاي ب لبن» و«shay b laban» لازم يبقوا نفس التوكنز.
+        if (len(part) > 0 and part != "ب" and part != "و" and part != "b" and part != "w") {
           push(out, part);
         }
       }

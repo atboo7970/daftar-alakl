@@ -15,7 +15,7 @@
 cd /downloads/daftar-chat
 for s in catalog parser diary gateway; do (cd $s && /tmp/midad/midad run . &); done
 # بعدها افتح http://127.0.0.1:8810
-# حساب جاهز: rumuze / daftar2026
+# أول مرة؟ اعمل حساب من صفحة التسجيل، وابدأ تكتب أكلك.
 ```
 
 `curl -s http://127.0.0.1:8810/health` بيقول كل خدمة شغالة ولا لأ.
