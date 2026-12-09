@@ -948,7 +948,7 @@ function parse_with_corrections(text: string, toks: list, matches: list, correct
 
 ```fn
 function guess_skip(): list {
-  return ["دي", "ده", "دول", "شاريتها", "شاريته", "شاريت", "جبتها", "جبت", "اكلتها", "اكلته", "خدتها", "خدت", "طلبتها", "طلبت", "عملتها", "عملت", "اشتريت", "اشتريتها", "بقالي", "فيه", "فيها"];
+  return ["دي", "ده", "دول", "شاريتها", "شاريته", "شاريت", "جبتها", "جبت", "اكلتها", "اكلته", "خدتها", "خدت", "طلبتها", "طلبت", "عملتها", "عملت", "اشتريت", "اشتريتها", "بقالي", "فيه", "فيها", "حاجة", "حاجه", "حاجات", "حوايج", "حاجه كده"];
 }
 ```
 
@@ -967,6 +967,13 @@ function guess_sweet_words(): list {
 ```fn
 function guess_drink_words(): list {
   return ["عصير", "مشروب", "مشروبات", "كولا", "بيبسي", "سفن", "قهوة", "قهوه", "شاي", "نسكافيه", "سحلب", "سموذي", "لاتيه", "كابتشينو", "مياه", "مية"];
+}
+```
+
+```fn
+// الفعل نفسه بيقول إن دي شربة: «شربت حاجة ساقعة» مش طبق.
+function guess_drink_verbs(): list {
+  return ["شربت", "شرب", "بشرب", "أشرب", "اشرب", "نشرب", "شربنا", "شربوا", "بشربها"];
 }
 ```
 
@@ -1071,24 +1078,29 @@ function estimate(toks: list, unknown: list): map {
   let name = guess_name(unknown);
   let qty = guess_qty(toks);
   let piece = guess_has(toks, guess_piece_words());
+  let drink = guess_has(toks, guess_drink_words()) or guess_has(toks, guess_drink_verbs());
   let unit = "طبق";
   let grams = 250;
   let kcal = 300;
-  if (guess_has([name], guess_sweet_words())) {
-    if (piece) {
-      unit = "قطعة";
-      grams = 60;
-      kcal = 230;
-    } else {
-      unit = "طبق";
-      grams = 100;
-      kcal = 380;
+  if (drink) {
+    // الشربة بتتقاس بكوب، والاسم لازم يبقى اسم شربة مش صفة زي «ساقعة».
+    if (not guess_has([name], guess_drink_words())) {
+      name = "مشروب";
     }
+    unit = "كوب";
+    grams = 250;
+    kcal = 120;
   } else {
-    if (guess_has([name], guess_drink_words())) {
-      unit = "كوب";
-      grams = 250;
-      kcal = 120;
+    if (guess_has([name], guess_sweet_words())) {
+      if (piece) {
+        unit = "قطعة";
+        grams = 60;
+        kcal = 230;
+      } else {
+        unit = "طبق";
+        grams = 100;
+        kcal = 380;
+      }
     } else {
       if (piece) {
         unit = "حبة";
