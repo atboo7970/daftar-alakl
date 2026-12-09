@@ -432,11 +432,14 @@ if (type_of(unknown) == "list" and not did_estimate) {
           }
         }
       }
-      let ask = {};
-      ask = put(ask, "word", str(w));
-      ask = put(ask, "options", opts);
-      push(asks, ask);
-      asked = asked + 1;
+      // سؤال من غير اختيارات مش سؤال: مفيش حاجة يعرضها للمستخدم.
+      if (len(opts) > 0) {
+        let ask = {};
+        ask = put(ask, "word", str(w));
+        ask = put(ask, "options", opts);
+        push(asks, ask);
+        asked = asked + 1;
+      }
     }
   }
 }
