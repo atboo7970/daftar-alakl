@@ -39,7 +39,7 @@ function q(req: map, k: string): string {
 ```fn
 function catalog_match(text: string): option {
   let payload = {};
-  put(payload, "text", text);
+  payload = put(payload, "text", text);
   return http_post("http://127.0.0.1:8811/match", json.stringify(payload), "application/json");
 }
 ```
@@ -69,8 +69,8 @@ function try_words(word: string): list {
 ```fn
 function catalog_search(word: string): option {
   let payload = {};
-  put(payload, "q", word);
-  put(payload, "limit", 3);
+  payload = put(payload, "q", word);
+  payload = put(payload, "limit", 3);
   return http_post("http://127.0.0.1:8811/search", json.stringify(payload), "application/json");
 }
 ```
@@ -78,8 +78,8 @@ function catalog_search(word: string): option {
 ```fn
 function catalog_search_lim(word: string, n: int): option {
   let payload = {};
-  put(payload, "q", word);
-  put(payload, "limit", n);
+  payload = put(payload, "q", word);
+  payload = put(payload, "limit", n);
   return http_post("http://127.0.0.1:8811/variants", json.stringify(payload), "application/json");
 }
 ```
@@ -87,10 +87,10 @@ function catalog_search_lim(word: string, n: int): option {
 ```fn
 function opt_of(name: string, unit: string, kcal: number, grams: number): map {
   let o = {};
-  put(o, "name", name);
-  put(o, "unit", unit);
-  put(o, "kcal", kcal);
-  put(o, "grams", grams);
+  o = put(o, "name", name);
+  o = put(o, "unit", unit);
+  o = put(o, "kcal", kcal);
+  o = put(o, "grams", grams);
   return o;
 }
 ```
@@ -120,7 +120,7 @@ function catalog_items(word: string, n: int): list {
 ```fn
 function catalog_kcal(name: string): number {
   let payload = {};
-  put(payload, "name", name);
+  payload = put(payload, "name", name);
   let raw = http_post("http://127.0.0.1:8811/item", json.stringify(payload), "application/json");
   if (is_none(raw)) {
     return 0;
@@ -178,9 +178,9 @@ function norm_key(w: string): string {
 ```fn
 function ask_of(word: string, q: string, opts: list): map {
   let a = {};
-  put(a, "word", word);
-  put(a, "q", q);
-  put(a, "options", opts);
+  a = put(a, "word", word);
+  a = put(a, "q", q);
+  a = put(a, "options", opts);
   return a;
 }
 ```
@@ -340,16 +340,16 @@ let mm = get(parsed, "matches");
 if (type_of(mm) == "list") {
   for m in mm {
     let one = {};
-    put(one, "name", str(get(m, "name")));
-    put(one, "unit", str(get(m, "unit")));
-    put(one, "kcal", int_or(str(get(m, "kcal")), 0));
-    put(one, "grams", int_or(str(get(m, "grams")), 150));
-    put(one, "start", int_or(str(get(m, "start")), 0));
-    put(one, "len", int_or(str(get(m, "len")), 1));
-    put(one, "score", int_or(str(get(m, "score")), 0));
-    put(one, "conf", int_or(str(get(m, "conf")), 100));
-    put(one, "src", str(unwrap_or(get(m, "src"), "")));
-    put(one, "sid", str(unwrap_or(get(m, "sid"), "")));
+    one = put(one, "name", str(get(m, "name")));
+    one = put(one, "unit", str(get(m, "unit")));
+    one = put(one, "kcal", int_or(str(get(m, "kcal")), 0));
+    one = put(one, "grams", int_or(str(get(m, "grams")), 150));
+    one = put(one, "start", int_or(str(get(m, "start")), 0));
+    one = put(one, "len", int_or(str(get(m, "len")), 1));
+    one = put(one, "score", int_or(str(get(m, "score")), 0));
+    one = put(one, "conf", int_or(str(get(m, "conf")), 100));
+    one = put(one, "src", str(unwrap_or(get(m, "src"), "")));
+    one = put(one, "sid", str(unwrap_or(get(m, "sid"), "")));
     push(matches, one);
   }
 }
@@ -369,9 +369,9 @@ if (type_of(got_items) == "list" and len(got_items) == 0 and str(get(result, "in
     let made = engine.estimate(toks, unk_list);
     let one = [];
     push(one, made);
-    put(result, "items", one);
-    put(result, "intent", "add");
-    put(result, "estimated", true);
+    result = put(result, "items", one);
+    result = put(result, "intent", "add");
+    result = put(result, "estimated", true);
     did_estimate = true;
   }
 }
@@ -406,10 +406,10 @@ if (type_of(unknown) == "list" and not did_estimate) {
           if (type_of(items2) == "list") {
             for it2 in items2 {
               let o2 = {};
-              put(o2, "name", str(get(it2, "n")));
-              put(o2, "unit", str(get(it2, "u")));
-              put(o2, "kcal", int_or(str(get(it2, "k")), 0));
-              put(o2, "grams", int_or(str(get(it2, "g")), 150));
+              o2 = put(o2, "name", str(get(it2, "n")));
+              o2 = put(o2, "unit", str(get(it2, "u")));
+              o2 = put(o2, "kcal", int_or(str(get(it2, "k")), 0));
+              o2 = put(o2, "grams", int_or(str(get(it2, "g")), 150));
               push(opts, o2);
             }
           }
@@ -423,24 +423,24 @@ if (type_of(unknown) == "list" and not did_estimate) {
           if (type_of(items) == "list") {
             for it in items {
               let o = {};
-              put(o, "name", str(get(it, "n")));
-              put(o, "unit", str(get(it, "u")));
-              put(o, "kcal", int_or(str(get(it, "k")), 0));
-              put(o, "grams", int_or(str(get(it, "g")), 150));
+              o = put(o, "name", str(get(it, "n")));
+              o = put(o, "unit", str(get(it, "u")));
+              o = put(o, "kcal", int_or(str(get(it, "k")), 0));
+              o = put(o, "grams", int_or(str(get(it, "g")), 150));
               push(opts, o);
             }
           }
         }
       }
       let ask = {};
-      put(ask, "word", str(w));
-      put(ask, "options", opts);
+      ask = put(ask, "word", str(w));
+      ask = put(ask, "options", opts);
       push(asks, ask);
       asked = asked + 1;
     }
   }
 }
-put(result, "asks", asks);
+result = put(result, "asks", asks);
 return respond(200, result);
 ```
 

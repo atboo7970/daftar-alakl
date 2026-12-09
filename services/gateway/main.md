@@ -65,37 +65,37 @@ function as_json(raw: option): map {
 ```fn
 function down(service: string): map {
   let m = {};
-  put(m, "error", "خدمة " + service + " مش شغالة دلوقتي. جرّب تاني بعد شوية.");
-  put(m, "service", service);
+  m = put(m, "error", "خدمة " + service + " مش شغالة دلوقتي. جرّب تاني بعد شوية.");
+  m = put(m, "service", service);
   return m;
 }
 ```
 
 ```route:GET /manifest.webmanifest
 let man = {};
-put(man, "name", "دفتر الأكل");
-put(man, "short_name", "دفتر الأكل");
-put(man, "description", "دفتر أكل بالمصري: اكتب اللي أكلته وهو يحسب السعرات بمصدرها.");
-put(man, "lang", "ar-EG");
-put(man, "dir", "rtl");
-put(man, "start_url", "/");
-put(man, "scope", "/");
-put(man, "display", "standalone");
-put(man, "background_color", "#faf7f2");
-put(man, "theme_color", "#1f6f4a");
+man = put(man, "name", "دفتر الأكل");
+man = put(man, "short_name", "دفتر الأكل");
+man = put(man, "description", "دفتر أكل بالمصري: اكتب اللي أكلته وهو يحسب السعرات بمصدرها.");
+man = put(man, "lang", "ar-EG");
+man = put(man, "dir", "rtl");
+man = put(man, "start_url", "/");
+man = put(man, "scope", "/");
+man = put(man, "display", "standalone");
+man = put(man, "background_color", "#faf7f2");
+man = put(man, "theme_color", "#1f6f4a");
 let icons = [];
 let ic = {};
-put(ic, "src", "/icon.svg");
-put(ic, "sizes", "any");
-put(ic, "type", "image/svg+xml");
-put(ic, "purpose", "any maskable");
+ic = put(ic, "src", "/icon.svg");
+ic = put(ic, "sizes", "any");
+ic = put(ic, "type", "image/svg+xml");
+ic = put(ic, "purpose", "any maskable");
 push(icons, ic);
-put(man, "icons", icons);
+man = put(man, "icons", icons);
 return respond(200, man, {"content-type": "application/manifest+json"});
 ```
 
 ```route:GET /sw.js
-let js = "self.addEventListener('install',function(e){self.skipWaiting();});self.addEventListener('activate',function(e){self.clients.claim();});self.addEventListener('fetch',function(e){});";
+let js = "self.addEventListener('install',function(e){{self.skipWaiting();}});self.addEventListener('activate',function(e){{self.clients.claim();}});self.addEventListener('fetch',function(e){{}});";
 return respond(200, js, {"content-type": "application/javascript"});
 ```
 
@@ -104,20 +104,20 @@ let cat = http_get("http://127.0.0.1:8811/health");
 let par = http_get("http://127.0.0.1:8812/health");
 let dia = http_get("http://127.0.0.1:8813/health");
 let out = {};
-put(out, "ok", not is_none(cat) and not is_none(par) and not is_none(dia));
-put(out, "service", "gateway");
-put(out, "catalog", not is_none(cat));
-put(out, "parser", not is_none(par));
-put(out, "diary", not is_none(dia));
+out = put(out, "ok", not is_none(cat) and not is_none(par) and not is_none(dia));
+out = put(out, "service", "gateway");
+out = put(out, "catalog", not is_none(cat));
+out = put(out, "parser", not is_none(par));
+out = put(out, "diary", not is_none(dia));
 return respond(200, out);
 ```
 
 ```route:POST /api/register
 let payload = {};
-put(payload, "username", bget(req, "username"));
-put(payload, "password", bget(req, "password"));
-put(payload, "goal", bget(req, "goal"));
-put(payload, "mode", bget(req, "mode"));
+payload = put(payload, "username", bget(req, "username"));
+payload = put(payload, "password", bget(req, "password"));
+payload = put(payload, "goal", bget(req, "goal"));
+payload = put(payload, "mode", bget(req, "mode"));
 let raw = http_post("http://127.0.0.1:8813/register", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الحساب"));
@@ -128,9 +128,9 @@ if (len(token) == 0) {
   return respond(200, {"ok": false, "error": str(unwrap_or(get(j, "error"), "مش قادر أعمل الحساب."))});
 }
 let out = {};
-put(out, "ok", true);
-put(out, "username", str(unwrap_or(get(j, "username"), "")));
-put(out, "goal", int_or(str(unwrap_or(get(j, "goal"), 2200)), 2200));
+out = put(out, "ok", true);
+out = put(out, "username", str(unwrap_or(get(j, "username"), "")));
+out = put(out, "goal", int_or(str(unwrap_or(get(j, "goal"), 2200)), 2200));
 return respond(200, out, {"set-cookie": auth.set_cookie("sid", token, 2592000)});
 ```
 
@@ -138,8 +138,8 @@ return respond(200, out, {"set-cookie": auth.set_cookie("sid", token, 2592000)})
 let username = bget(req, "username");
 let password = bget(req, "password");
 let payload = {};
-put(payload, "username", username);
-put(payload, "password", password);
+payload = put(payload, "username", username);
+payload = put(payload, "password", password);
 let raw = http_post("http://127.0.0.1:8813/login", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الحساب"));
@@ -150,18 +150,18 @@ if (len(token) == 0) {
   return respond(401, {"error": str(unwrap_or(get(j, "error"), "الاسم أو كلمة السر غلط."))});
 }
 let out = {};
-put(out, "ok", true);
-put(out, "username", str(unwrap_or(get(j, "username"), username)));
-put(out, "goal", int_or(str(unwrap_or(get(j, "goal"), 2200)), 2200));
+out = put(out, "ok", true);
+out = put(out, "username", str(unwrap_or(get(j, "username"), username)));
+out = put(out, "goal", int_or(str(unwrap_or(get(j, "goal"), 2200)), 2200));
 return respond(200, out, {"set-cookie": auth.set_cookie("sid", token, 2592000)});
 ```
 
 ```route:POST /api/setup
 let payload = {};
-put(payload, "username", bget(req, "username"));
-put(payload, "password", bget(req, "password"));
-put(payload, "goal", bget(req, "goal"));
-put(payload, "mode", bget(req, "mode"));
+payload = put(payload, "username", bget(req, "username"));
+payload = put(payload, "password", bget(req, "password"));
+payload = put(payload, "goal", bget(req, "goal"));
+payload = put(payload, "mode", bget(req, "mode"));
 let raw = http_post("http://127.0.0.1:8813/setup", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الحساب"));
@@ -172,9 +172,9 @@ if (len(token) == 0) {
   return respond(400, {"error": str(unwrap_or(get(j, "error"), "مش قادر أعمل الحساب."))});
 }
 let out = {};
-put(out, "ok", true);
-put(out, "username", str(unwrap_or(get(j, "username"), "")));
-put(out, "goal", int_or(str(unwrap_or(get(j, "goal"), 2200)), 2200));
+out = put(out, "ok", true);
+out = put(out, "username", str(unwrap_or(get(j, "username"), "")));
+out = put(out, "goal", int_or(str(unwrap_or(get(j, "goal"), 2200)), 2200));
 return respond(200, out, {"set-cookie": auth.set_cookie("sid", token, 2592000)});
 ```
 
@@ -182,7 +182,7 @@ return respond(200, out, {"set-cookie": auth.set_cookie("sid", token, 2592000)})
 let sid = sid_of(req);
 if (len(sid) > 0) {
   let payload = {};
-  put(payload, "token", sid);
+  payload = put(payload, "token", sid);
   http_post("http://127.0.0.1:8813/logout", json.stringify(payload), "application/json");
 }
 return respond(200, {"ok": true}, {"set-cookie": auth.clear_cookie("sid")});
@@ -194,8 +194,8 @@ if (len(sid) == 0) {
   return respond(200, {"ok": false});
 }
 let q1 = {};
-put(q1, "token", sid);
-put(q1, "what", "me");
+q1 = put(q1, "token", sid);
+q1 = put(q1, "what", "me");
 let raw = http_post("http://127.0.0.1:8813/q", json.stringify(q1), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الحساب"));
@@ -214,8 +214,8 @@ if (len(text) == 0) {
   return respond(400, {"error": "اكتب اللي أكلته الأول."});
 }
 let q2 = {};
-put(q2, "token", sid);
-put(q2, "what", "corrections");
+q2 = put(q2, "token", sid);
+q2 = put(q2, "what", "corrections");
 let corr = http_post("http://127.0.0.1:8813/q", json.stringify(q2), "application/json");
 let corrections = {};
 if (not is_none(corr)) {
@@ -226,10 +226,10 @@ if (not is_none(corr)) {
   }
 }
 let payload = {};
-put(payload, "text", text);
-put(payload, "today", datear.today());
-put(payload, "hour", datear.hour_now());
-put(payload, "corrections", corrections);
+payload = put(payload, "text", text);
+payload = put(payload, "today", datear.today());
+payload = put(payload, "hour", datear.hour_now());
+payload = put(payload, "corrections", corrections);
 let raw = http_post("http://127.0.0.1:8812/parse", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("المحلّل"));
@@ -248,10 +248,10 @@ if (len(sid) == 0) {
 }
 let body = get(req, "body");
 let payload = {};
-put(payload, "token", sid);
-put(payload, "day", str(unwrap_or(get(body, "day"), "")));
-put(payload, "meal", str(unwrap_or(get(body, "meal"), "")));
-put(payload, "items", get(body, "items"));
+payload = put(payload, "token", sid);
+payload = put(payload, "day", str(unwrap_or(get(body, "day"), "")));
+payload = put(payload, "meal", str(unwrap_or(get(body, "meal"), "")));
+payload = put(payload, "items", get(body, "items"));
 let raw = http_post("http://127.0.0.1:8813/addmany", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الدفتر"));
@@ -291,20 +291,20 @@ if (not is_none(item)) {
   }
 }
 let payload = {};
-put(payload, "token", sid);
-put(payload, "phrase", phrase);
-put(payload, "name", name);
-put(payload, "unit", unit);
-put(payload, "kcal", kcal);
-put(payload, "grams", grams);
+payload = put(payload, "token", sid);
+payload = put(payload, "phrase", phrase);
+payload = put(payload, "name", name);
+payload = put(payload, "unit", unit);
+payload = put(payload, "kcal", kcal);
+payload = put(payload, "grams", grams);
 let raw = http_post("http://127.0.0.1:8813/correction", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الدفتر"));
 }
 let out = as_json(raw);
-put(out, "unit", unit);
-put(out, "kcal", kcal);
-put(out, "grams", grams);
+out = put(out, "unit", unit);
+out = put(out, "kcal", kcal);
+out = put(out, "grams", grams);
 return respond(200, out);
 ```
 
@@ -318,9 +318,9 @@ if (len(d) != 10) {
   d = datear.today();
 }
 let q3 = {};
-put(q3, "token", sid);
-put(q3, "what", "day");
-put(q3, "date", d);
+q3 = put(q3, "token", sid);
+q3 = put(q3, "what", "day");
+q3 = put(q3, "date", d);
 let raw = http_post("http://127.0.0.1:8813/q", json.stringify(q3), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الدفتر"));
@@ -334,8 +334,8 @@ if (len(sid) == 0) {
   return respond(401, {"error": "لازم تدخل الأول."});
 }
 let payload = {};
-put(payload, "token", sid);
-put(payload, "id", bget(req, "id"));
+payload = put(payload, "token", sid);
+payload = put(payload, "id", bget(req, "id"));
 let raw = http_post("http://127.0.0.1:8813/delete", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الدفتر"));
@@ -349,8 +349,8 @@ if (len(sid) == 0) {
   return respond(401, {"error": "لازم تدخل الأول."});
 }
 let payload = {};
-put(payload, "token", sid);
-put(payload, "id", bget(req, "id"));
+payload = put(payload, "token", sid);
+payload = put(payload, "id", bget(req, "id"));
 let raw = http_post("http://127.0.0.1:8813/undo", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الدفتر"));
@@ -364,9 +364,9 @@ if (len(sid) == 0) {
   return respond(401, {"error": "لازم تدخل الأول."});
 }
 let mq = {};
-put(mq, "token", sid);
-put(mq, "what", "month");
-put(mq, "month", qget(req, "month"));
+mq = put(mq, "token", sid);
+mq = put(mq, "what", "month");
+mq = put(mq, "month", qget(req, "month"));
 let raw = http_post("http://127.0.0.1:8813/q", json.stringify(mq), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الدفتر"));
@@ -380,8 +380,8 @@ if (len(q) == 0) {
   return respond(200, {"items": []});
 }
 let payload = {};
-put(payload, "q", q);
-put(payload, "limit", 8);
+payload = put(payload, "q", q);
+payload = put(payload, "limit", 8);
 let raw = http_post("http://127.0.0.1:8811/search", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الجدول"));

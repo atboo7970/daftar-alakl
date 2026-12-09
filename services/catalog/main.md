@@ -87,11 +87,11 @@ let found = food.item(name);
 if (len(keys(found)) == 0) {
   return respond(404, {"error": "مش موجود", "name": name});
 }
-put(found, "per_100g", int_or(str(get(found, "p100")), 0));
-put(found, "portion_g", int_or(str(get(found, "g")), 150));
-put(found, "source", str(get(found, "src")));
-put(found, "source_id", str(get(found, "sid")));
-put(found, "confidence", str(get(found, "conf")));
+found = put(found, "per_100g", int_or(str(get(found, "p100")), 0));
+found = put(found, "portion_g", int_or(str(get(found, "g")), 150));
+found = put(found, "source", str(get(found, "src")));
+found = put(found, "source_id", str(get(found, "sid")));
+found = put(found, "confidence", str(get(found, "conf")));
 return respond(200, found);
 ```
 
@@ -101,11 +101,11 @@ let found2 = food.item(nm);
 if (len(keys(found2)) == 0) {
   return respond(404, {"error": "مش موجود", "name": nm});
 }
-put(found2, "per_100g", int_or(str(get(found2, "p100")), 0));
-put(found2, "portion_g", int_or(str(get(found2, "g")), 150));
-put(found2, "source", str(get(found2, "src")));
-put(found2, "source_id", str(get(found2, "sid")));
-put(found2, "confidence", str(get(found2, "conf")));
+found2 = put(found2, "per_100g", int_or(str(get(found2, "p100")), 0));
+found2 = put(found2, "portion_g", int_or(str(get(found2, "g")), 150));
+found2 = put(found2, "source", str(get(found2, "src")));
+found2 = put(found2, "source_id", str(get(found2, "sid")));
+found2 = put(found2, "confidence", str(get(found2, "conf")));
 return respond(200, found2);
 ```
 
@@ -116,16 +116,16 @@ let found = food.find(toks);
 let out = [];
 for m in found {
   let r = {};
-  put(r, "name", str(get(m, "name")));
-  put(r, "unit", str(get(m, "unit")));
-  put(r, "kcal", int_or(str(get(m, "kcal")), 0));
-  put(r, "grams", int_or(str(get(m, "grams")), 150));
-  put(r, "start", int_or(str(get(m, "start")), 0));
-  put(r, "len", int_or(str(get(m, "len")), 1));
-  put(r, "score", int_or(str(get(m, "score")), 0));
-  put(r, "conf", int_or(str(get(m, "conf")), 100));
-  put(r, "src", str(unwrap_or(get(m, "src"), "")));
-  put(r, "sid", str(unwrap_or(get(m, "sid"), "")));
+  r = put(r, "name", str(get(m, "name")));
+  r = put(r, "unit", str(get(m, "unit")));
+  r = put(r, "kcal", int_or(str(get(m, "kcal")), 0));
+  r = put(r, "grams", int_or(str(get(m, "grams")), 150));
+  r = put(r, "start", int_or(str(get(m, "start")), 0));
+  r = put(r, "len", int_or(str(get(m, "len")), 1));
+  r = put(r, "score", int_or(str(get(m, "score")), 0));
+  r = put(r, "conf", int_or(str(get(m, "conf")), 100));
+  r = put(r, "src", str(unwrap_or(get(m, "src"), "")));
+  r = put(r, "sid", str(unwrap_or(get(m, "sid"), "")));
   push(out, r);
 }
 return respond(200, {"text": text, "tokens": toks, "matches": out});

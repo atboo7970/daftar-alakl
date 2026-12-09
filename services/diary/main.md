@@ -184,11 +184,11 @@ if (not auth.verify_password(password, str(get(u, "hash")))) {
 let sid = auth.new_sid();
 store.new_session(c, int_of(str(get(u, "id")), 0), sid);
 let out = {};
-put(out, "ok", true);
-put(out, "token", sid);
-put(out, "username", str(get(u, "username")));
-put(out, "goal", int_of(str(get(u, "goal")), 2200));
-put(out, "mode", str(get(u, "mode")));
+out = put(out, "ok", true);
+out = put(out, "token", sid);
+out = put(out, "username", str(get(u, "username")));
+out = put(out, "goal", int_of(str(get(u, "goal")), 2200));
+out = put(out, "mode", str(get(u, "mode")));
 db.close(c);
 return respond(200, out);
 ```
@@ -211,10 +211,10 @@ if (len(keys(u)) == 0) {
   return respond(200, {"ok": false, "nobody": none});
 }
 let out = {};
-put(out, "ok", true);
-put(out, "username", str(get(u, "username")));
-put(out, "goal", int_of(str(get(u, "goal")), 2200));
-put(out, "mode", str(get(u, "mode")));
+out = put(out, "ok", true);
+out = put(out, "username", str(get(u, "username")));
+out = put(out, "goal", int_of(str(get(u, "goal")), 2200));
+out = put(out, "mode", str(get(u, "mode")));
 return respond(200, out);
 ```
 
@@ -323,9 +323,9 @@ if (len(keys(old)) == 0) {
 store.soft_delete(c, uid, id);
 db.close(c);
 let out = {};
-put(out, "ok", true);
-put(out, "id", id);
-put(out, "name", str(get(old, "name")));
+out = put(out, "ok", true);
+out = put(out, "id", id);
+out = put(out, "name", str(get(old, "name")));
 return respond(200, out);
 ```
 
@@ -375,16 +375,16 @@ for r in rows {
   total = total + int_of(str(get(r, "kcal")), 0);
   let m = str(get(r, "meal"));
   let cur = int_of(str(unwrap_or(get(by, m), 0)), 0);
-  put(by, m, cur + int_of(str(get(r, "kcal")), 0));
+  by = put(by, m, cur + int_of(str(get(r, "kcal")), 0));
 }
 let out = {};
-put(out, "ok", true);
-put(out, "day", day);
-put(out, "goal", goal);
-put(out, "total", total);
-put(out, "remaining", goal - total);
-put(out, "by_meal", by);
-put(out, "entries", rows);
+out = put(out, "ok", true);
+out = put(out, "day", day);
+out = put(out, "goal", goal);
+out = put(out, "total", total);
+out = put(out, "remaining", goal - total);
+out = put(out, "by_meal", by);
+out = put(out, "entries", rows);
 return respond(200, out);
 ```
 
@@ -410,14 +410,14 @@ let days = {};
 for r in rows {
   let d = str(get(r, "day"));
   let cur = int_of(str(unwrap_or(get(days, d), 0)), 0);
-  put(days, d, cur + int_of(str(get(r, "kcal")), 0));
+  days = put(days, d, cur + int_of(str(get(r, "kcal")), 0));
 }
 let out = {};
-put(out, "ok", true);
-put(out, "month", mk);
-put(out, "label", datear.month_label(mk));
-put(out, "goal", goal);
-put(out, "days", days);
+out = put(out, "ok", true);
+out = put(out, "month", mk);
+out = put(out, "label", datear.month_label(mk));
+out = put(out, "goal", goal);
+out = put(out, "days", days);
 return respond(200, out);
 ```
 
@@ -467,10 +467,10 @@ let goal = int_of(str(get(u, "goal")), 2200);
 let what = bget(req, "what");
 if (what == "me") {
   let out = {};
-  put(out, "ok", true);
-  put(out, "username", str(get(u, "username")));
-  put(out, "goal", goal);
-  put(out, "mode", str(get(u, "mode")));
+  out = put(out, "ok", true);
+  out = put(out, "username", str(get(u, "username")));
+  out = put(out, "goal", goal);
+  out = put(out, "mode", str(get(u, "mode")));
   db.close(c);
   return respond(200, out);
 }
@@ -492,14 +492,14 @@ if (what == "month") {
   for r in rows {
     let d = str(get(r, "day"));
     let cur = int_of(str(unwrap_or(get(days, d), 0)), 0);
-    put(days, d, cur + int_or(str(get(r, "kcal")), 0));
+    days = put(days, d, cur + int_or(str(get(r, "kcal")), 0));
   }
   let out2 = {};
-  put(out2, "ok", true);
-  put(out2, "month", mk);
-  put(out2, "label", datear.month_label(mk));
-  put(out2, "goal", goal);
-  put(out2, "days", days);
+  out2 = put(out2, "ok", true);
+  out2 = put(out2, "month", mk);
+  out2 = put(out2, "label", datear.month_label(mk));
+  out2 = put(out2, "goal", goal);
+  out2 = put(out2, "days", days);
   return respond(200, out2);
 }
 let day = bget(req, "date");
@@ -513,15 +513,15 @@ let by = {};
 for r in rows {
   total = total + int_of(str(get(r, "kcal")), 0);
   let m2 = str(get(r, "meal"));
-  put(by, m2, int_or(str(unwrap_or(get(by, m2), 0)), 0) + int_or(str(get(r, "kcal")), 0));
+  by = put(by, m2, int_or(str(unwrap_or(get(by, m2), 0)), 0) + int_or(str(get(r, "kcal")), 0));
 }
 let out3 = {};
-put(out3, "ok", true);
-put(out3, "day", day);
-put(out3, "goal", goal);
-put(out3, "total", total);
-put(out3, "remaining", goal - total);
-put(out3, "by_meal", by);
-put(out3, "entries", rows);
+out3 = put(out3, "ok", true);
+out3 = put(out3, "day", day);
+out3 = put(out3, "goal", goal);
+out3 = put(out3, "total", total);
+out3 = put(out3, "remaining", goal - total);
+out3 = put(out3, "by_meal", by);
+out3 = put(out3, "entries", rows);
 return respond(200, out3);
 ```
