@@ -1143,7 +1143,7 @@ function rows_cached(): list {
 // صفات الطبخ مش أسماء أكل: «حاجة ساقعة» مش «مسقعة»، و«بطاطس مقلية» الطبق
 // فيها بطاطس مش «مقلية». الكلمة دي لوحدها بتتساب للتقدير أو للسؤال.
 function desc_words(): list {
-  return ["ساقعه", "سخنه", "مشويه", "مقليه", "مسلوقه", "محمره", "شويه", "مسبكه", "محشيه", "طازج", "طازجه", "وسط", "كبير", "صغير", "حلو", "حلوه", "مالح", "مالحه"];
+  return ["ساقعه", "سخنه", "مشويه", "مقليه", "مسلوقه", "محمره", "شويه", "مسبكه", "محشيه", "طازج", "طازجه", "وسط", "كبير", "صغير", "حلو", "حلوه", "مالح", "مالحه", "عاديه", "عادي"];
 }
 ```
 
@@ -1179,6 +1179,9 @@ function find(toks: list): list {
     let bestlen = 0;
     let bestscore = 0;
     let bestconf = 100;
+    // أقرب اسم لما مفيش مطابقة: بنعرضه كسؤال بدل ما نسجّل تخمين.
+    let nearbest = {};
+    let nearbestd = 0;
     for r in rows_here {
       let f = get(r, "f");
       for pm in get(r, "phrases") {
@@ -1192,6 +1195,22 @@ function find(toks: list): list {
             let s = sim_p(at(pt, i + j), at(ws, j));
             if (s == 0 and str(get(pm, "raw")) == str(get(f, "n"))) {
               s = sim_name(at(pt, i + j), at(ws, j));
+            }
+            if (s == 0 and ln == 1) {
+              let sa = str(get(at(pt, i), "stem"));
+              let sb = str(get(at(ws, 0), "stem"));
+              let dd = len(sa) - len(sb);
+              if (dd < 0) {
+                dd = 0 - dd;
+              }
+              // نفس أول حرف: «جوافيا» قريبة من «جوافة»، لكن «عادية» مش «بامية».
+              if (len(sa) >= 4 and len(sb) >= 4 and dd <= 2 and substr(sa, 0, 1) == substr(sb, 0, 1)) {
+                let dv = dice(sa, sb);
+                if (dv > nearbestd) {
+                  nearbestd = dv;
+                  nearbest = f;
+                }
+              }
             }
             if (s == 0) {
               ok = false;
@@ -1246,6 +1265,21 @@ function find(toks: list): list {
       push(out, m);
       i = i + bestlen;
     } else {
+      if (nearbestd >= 55 and len(keys(nearbest)) > 0) {
+        let nm = {};
+        nm = put(nm, "name", str(get(nearbest, "n")));
+        nm = put(nm, "unit", str(get(nearbest, "u")));
+        nm = put(nm, "kcal", int_or(str(get(nearbest, "k")), 0));
+        nm = put(nm, "grams", int_or(str(get(nearbest, "g")), 150));
+        nm = put(nm, "start", i);
+        nm = put(nm, "len", 1);
+        nm = put(nm, "score", nearbestd);
+        nm = put(nm, "conf", nearbestd);
+        nm = put(nm, "src", str(get(nearbest, "src")));
+        nm = put(nm, "sid", str(get(nearbest, "sid")));
+        nm = put(nm, "near", 1);
+        push(out, nm);
+      }
       i = i + 1;
     }
   }
