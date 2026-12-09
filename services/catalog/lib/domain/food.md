@@ -851,10 +851,19 @@ function sim(a: string, b: string): number {
       return 2;
     }
   }
-  if (len(aa) >= 5 and len(bb) >= 5 and lev(aa, bb) <= 1) {
-    return 1;
+  if (len(aa) >= 4 and len(bb) >= 4 and lev(aa, bb) <= 1) {
+    // كلمة ٤ حروف ساقعة بتحتمل غلطة واحدة بس لو الحرف الأول زي ما هو:
+    // «علبة» و«حلبة» كلمتين مختلفتين مش غلطة في «علبة».
+    if (len(a) > 4 and len(b) > 4) {
+      return 1;
+    }
+    if (substr(aa, 0, 1) == substr(bb, 0, 1)) {
+      return 1;
+    }
   }
-  if (len(aa) >= 8 and len(bb) >= 8 and lev(aa, bb) <= 2) {
+  // أسماء الأكل المصري قصيرة (٥–٧ حروف)، وغلطة حرفين فيها كانت بتفشل المطابقة
+  // كلها وترجع الاسم الناقص. المسافة ٢ مسموحة من ٦ حروف.
+  if (len(aa) >= 6 and len(bb) >= 6 and lev(aa, bb) <= 2) {
     return 1;
   }
   return 0;
@@ -936,10 +945,19 @@ function sim_p(a: map, b: map): number {
       return 2;
     }
   }
-  if (len(aa) >= 5 and len(bb) >= 5 and lev(aa, bb) <= 1) {
-    return 1;
+  if (len(aa) >= 4 and len(bb) >= 4 and lev(aa, bb) <= 1) {
+    // كلمة ٤ حروف ساقعة بتحتمل غلطة واحدة بس لو الحرف الأول زي ما هو:
+    // «علبة» و«حلبة» كلمتين مختلفتين مش غلطة في «علبة».
+    if (len(ar) > 4 and len(br) > 4) {
+      return 1;
+    }
+    if (substr(aa, 0, 1) == substr(bb, 0, 1)) {
+      return 1;
+    }
   }
-  if (len(aa) >= 8 and len(bb) >= 8 and lev(aa, bb) <= 2) {
+  // أسماء الأكل المصري قصيرة (٥–٧ حروف)، وغلطة حرفين فيها كانت بتفشل المطابقة
+  // كلها وترجع الاسم الناقص. المسافة ٢ مسموحة من ٦ حروف.
+  if (len(aa) >= 6 and len(bb) >= 6 and lev(aa, bb) <= 2) {
     return 1;
   }
   return 0;
