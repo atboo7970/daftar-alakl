@@ -336,6 +336,8 @@ if (type_of(tm) == "list") {
   }
 }
 let matches = [];
+// «قريب بس مش متأكد»: بيتحوّل لسؤال، مش لسطر مسجّل.
+let nears = [];
 let mm = get(parsed, "matches");
 if (type_of(mm) == "list") {
   for m in mm {
@@ -350,7 +352,12 @@ if (type_of(mm) == "list") {
     one = put(one, "conf", int_or(str(get(m, "conf")), 100));
     one = put(one, "src", str(unwrap_or(get(m, "src"), "")));
     one = put(one, "sid", str(unwrap_or(get(m, "sid"), "")));
-    push(matches, one);
+    if (int_or(str(unwrap_or(get(m, "near"), 0)), 0) == 1) {
+      // القريب بيتعرض كسؤال بس، مش سطر مسجّل: التسجيل الغلط أغلى من سؤال.
+      push(nears, one);
+    } else {
+      push(matches, one);
+    }
   }
 }
 let corrections = corrections_of(req);
@@ -441,6 +448,24 @@ if (type_of(unknown) == "list" and not did_estimate) {
         asked = asked + 1;
       }
     }
+  }
+}
+// سؤال من اللي قريب: «جوافيا» ← «جوافة؟»
+for nm in nears {
+  if (asked < 2) {
+    let one = [];
+    let o = {};
+    o = put(o, "name", str(get(nm, "name")));
+    o = put(o, "unit", str(get(nm, "unit")));
+    o = put(o, "kcal", int_or(str(get(nm, "kcal")), 0));
+    o = put(o, "grams", int_or(str(get(nm, "grams")), 150));
+    push(one, o);
+    let ask = {};
+    ask = put(ask, "word", str(at(toks, int_or(str(get(nm, "start")), 0))));
+    ask = put(ask, "options", one);
+    ask = put(ask, "near", 1);
+    push(asks, ask);
+    asked = asked + 1;
   }
 }
 result = put(result, "asks", asks);
