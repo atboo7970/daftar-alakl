@@ -285,6 +285,17 @@ function need_asks(result: map, toks: list): list {
 ```
 
 ```fn
+function is_corrected(w: string, corrections: map): boolean {
+  for k in keys(corrections) {
+    if k == w {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
 function corrections_of(req: map): map {
   let b = get(req, "body");
   if (type_of(b) != "map") {
@@ -452,7 +463,9 @@ if (type_of(unknown) == "list" and not did_estimate) {
 }
 // سؤال من اللي قريب: «جوافيا» ← «جوافة؟»
 for nm in nears {
-  if (asked < 2) {
+  let nw = str(at(toks, int_or(str(get(nm, "start")), 0)));
+  // الكلمة دي المستخدم صحّحها قبل كده؟ خلاص مفيش سؤال تاني عنها.
+  if (asked < 2 and not is_corrected(nw, corrections)) {
     let one = [];
     let o = {};
     o = put(o, "name", str(get(nm, "name")));
@@ -461,7 +474,7 @@ for nm in nears {
     o = put(o, "grams", int_or(str(get(nm, "grams")), 150));
     push(one, o);
     let ask = {};
-    ask = put(ask, "word", str(at(toks, int_or(str(get(nm, "start")), 0))));
+    ask = put(ask, "word", nw);
     ask = put(ask, "options", one);
     ask = put(ask, "near", 1);
     push(asks, ask);
