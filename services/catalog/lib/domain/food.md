@@ -816,6 +816,51 @@ function stem_ar(a: string): string {
 ```
 
 ```fn
+// كام حرف في نفس المكان؟ الغلطة بتحافظ على معظم الحروف في مكانها،
+// والكلمة اللي اتغيّر نصها تقريبًا دي كلمة تانية مش غلطة.
+function same_pos(a: string, b: string): int {
+  if (len(a) != len(b)) {
+    return 0;
+  }
+  let n = 0;
+  let i = 0;
+  while (i < len(a)) {
+    if (substr(a, i, 1) == substr(b, i, 1)) {
+      n = n + 1;
+    }
+    i = i + 1;
+  }
+  return n;
+}
+```
+
+```fn
+// «مسعقة» و«مسقعة» حرفين متبدلين مكانهم، ودي غلطة شائعة مش كلمة تانية.
+function is_swap(a: string, b: string): boolean {
+  if (len(a) != len(b) or len(a) < 4) {
+    return false;
+  }
+  let bad = [];
+  let i = 0;
+  while (i < len(a)) {
+    if (substr(a, i, 1) != substr(b, i, 1)) {
+      push(bad, i);
+    }
+    i = i + 1;
+  }
+  if (len(bad) != 2) {
+    return false;
+  }
+  let p = int_or(str(at(bad, 0)), 0);
+  let q = int_or(str(at(bad, 1)), 0);
+  if (q != p + 1) {
+    return false;
+  }
+  return substr(a, p, 1) == substr(b, q, 1) and substr(a, q, 1) == substr(b, p, 1);
+}
+```
+
+```fn
 function sim(a: string, b: string): number {
   if (a == b) {
     return 3;
@@ -851,15 +896,19 @@ function sim(a: string, b: string): number {
       return 2;
     }
   }
-  if (len(aa) >= 4 and len(bb) >= 4 and lev(aa, bb) <= 1) {
-    // كلمة ٤ حروف ساقعة بتحتمل غلطة واحدة بس لو الحرف الأول زي ما هو:
-    // «علبة» و«حلبة» كلمتين مختلفتين مش غلطة في «علبة».
+  if (len(aa) >= 3 and len(bb) >= 3 and lev(aa, bb) <= 1) {
+    // الكلمة الطويلة اللي ساقها بقى ٣ حروف («باللحمة» ← «لحم») لازم تتقبل
+    // لو الكلمتين الأصليين طوال. كلمة ٤ حروف ساقعة بتحتمل غلطة واحدة بس لو
+    // الحرف الأول زي ما هو: «علبة» و«حلبة» كلمتين مختلفتين مش غلطة في «علبة».
     if (len(a) > 4 and len(b) > 4) {
       return 1;
     }
-    if (substr(aa, 0, 1) == substr(bb, 0, 1)) {
+    if (len(aa) >= 4 and substr(aa, 0, 1) == substr(bb, 0, 1)) {
       return 1;
     }
+  }
+  if (is_swap(aa, bb)) {
+    return 1;
   }
   // أسماء الأكل المصري قصيرة (٥–٧ حروف)، وغلطة حرفين فيها كانت بتفشل المطابقة
   // كلها وترجع الاسم الناقص. المسافة ٢ مسموحة من ٦ حروف.
@@ -945,15 +994,16 @@ function sim_p(a: map, b: map): number {
       return 2;
     }
   }
-  if (len(aa) >= 4 and len(bb) >= 4 and lev(aa, bb) <= 1) {
-    // كلمة ٤ حروف ساقعة بتحتمل غلطة واحدة بس لو الحرف الأول زي ما هو:
-    // «علبة» و«حلبة» كلمتين مختلفتين مش غلطة في «علبة».
+  if (len(aa) >= 3 and len(bb) >= 3 and lev(aa, bb) <= 1) {
     if (len(ar) > 4 and len(br) > 4) {
       return 1;
     }
-    if (substr(aa, 0, 1) == substr(bb, 0, 1)) {
+    if (len(aa) >= 4 and substr(aa, 0, 1) == substr(bb, 0, 1)) {
       return 1;
     }
+  }
+  if (is_swap(aa, bb)) {
+    return 1;
   }
   // أسماء الأكل المصري قصيرة (٥–٧ حروف)، وغلطة حرفين فيها كانت بتفشل المطابقة
   // كلها وترجع الاسم الناقص. المسافة ٢ مسموحة من ٦ حروف.
@@ -961,6 +1011,36 @@ function sim_p(a: map, b: map): number {
     return 1;
   }
   return 0;
+}
+```
+
+```fn
+// اسم الأكلة نفسه بيستحمل غلطتين في ٥ حروف لو ٣ حروف على الأقل في مكانهم:
+// «سوانع» ← «كوارع»، «ذصفوط» ← «عصفور». المرادفات لأ، عشان «معلقة» متبقاش
+// «مقليّة» وتزوّد طبق مش موجود.
+function sim_name(a: map, b: map): number {
+  let aa = str(get(a, "stem"));
+  let bb = str(get(b, "stem"));
+  let ar = str(get(a, "raw"));
+  let br = str(get(b, "raw"));
+  if (len(ar) < 5 or len(br) < 5) {
+    return 0;
+  }
+  let d = len(aa) - len(bb);
+  if (d < 0) {
+    d = 0 - d;
+  }
+  if (d > 1 or lev(aa, bb) > 2) {
+    return 0;
+  }
+  let short = len(aa);
+  if (len(bb) < short) {
+    short = len(bb);
+  }
+  if (short < 4 or same_pos(aa, bb) < short - 2) {
+    return 0;
+  }
+  return 1;
 }
 ```
 
@@ -1038,6 +1118,9 @@ function find(toks: list): list {
           let j = 0;
           while (j < ln and ok) {
             let s = sim_p(at(pt, i + j), at(ws, j));
+            if (s == 0 and str(get(pm, "raw")) == str(get(f, "n"))) {
+              s = sim_name(at(pt, i + j), at(ws, j));
+            }
             if (s == 0) {
               ok = false;
             } else {
@@ -1050,6 +1133,11 @@ function find(toks: list): list {
             // اسم الأكلة نفسه بيكسب على مجرد إنه مرادف لحد تاني:
             // «laban» لازم تبقى لبن مش لبنة.
             if (ln == 1 and str(get(pm, "nrm")) == tok_nrm) {
+              total = total + 8;
+            }
+            // المرادف اللي هو نفس اسم الأكلة بيكسب على مرادف مركّب لحد تاني:
+            // «كشري باللصمة» لازم تبقى «كشري باللحمة» مش «كشري بالصوص».
+            if (str(get(pm, "raw")) == str(get(f, "n"))) {
               total = total + 8;
             }
             if (int_or(str(get(r, "hi")), 0) == 1) {
