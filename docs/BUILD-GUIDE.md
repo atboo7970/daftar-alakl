@@ -134,15 +134,15 @@ python3 scripts/shared.py sync    # بعد أي تعديل في shared/
 
 ```
 ARG MIDAD_VERSION=0.7.0
-ARG MIDAD_SHA256=a542b9dcce55b2604713cffbc2dd4f12640174aacabefa9e0a42e41771736ca8
+ARG MIDAD_SHA256=85fef74f068c258c387d7b381f0a395a915051462d09b8f4c993d1dc2f5ccfcc
 
+COPY vendor/midad.b64.* /tmp/b64/
 RUN set -eux; \
-    curl -fsSL -o /tmp/midad.tgz "https://github.com/midadlang/midad/releases/download/v${MIDAD_VERSION}/midad-x86_64-unknown-linux-gnu.tar.gz"; \
-    echo "${MIDAD_SHA256}  /tmp/midad.tgz" | sha256sum -c -; \
-    tar -xzf /tmp/midad.tgz -C /usr/local/bin midad; \
+    cat /tmp/b64/midad.b64.* | base64 -d | xz -dc > /usr/local/bin/midad; \
+    echo "${MIDAD_SHA256}  /usr/local/bin/midad" | sha256sum -c -; \
     chmod 0755 /usr/local/bin/midad; \
-    rm -f /tmp/midad.tgz; \
-    midad --version
+    rm -rf /tmp/b64; \
+    test "$(midad --version)" = "midad ${MIDAD_VERSION}"
 ```
 
 السطر اللي بيفرق هو `sha256sum -c -`: لو الملف اللي نزّل مش هو اللي اتوقّعته، البناء بيقف. النسخة لوحدها بتقول «عايز 0.7.0»؛ والـsha بيقول «وعايز نفس البايتات». ملف الـrelease بيتغيّر، والـsha هو اللي بيمسك التغيير.
@@ -150,11 +150,19 @@ RUN set -eux; \
 قيمة الـsha مش بتتكتب من الذاكرة. بتتنزّل من جنب الملف نفسه، وبتتقارن:
 
 ```
-curl -fsSL "https://github.com/midadlang/midad/releases/download/v0.7.0/midad-x86_64-unknown-linux-gnu.tar.gz.sha256"
-# a542b9dcce55b2604713cffbc2dd4f12640174aacabefa9e0a42e41771736ca8  midad-x86_64-unknown-linux-gnu.tar.gz
+a542b9dcce55b2604713cffbc2dd4f12640174aacabefa9e0a42e41771736ca8  midad-x86_64-unknown-linux-gnu.tar.gz
+85fef74f068c258c387d7b381f0a395a915051462d09b8f4c993d1dc2f5ccfcc  midad   (الباينري جوه الأرشيف)
 ```
 
-القيمة دي مطابقة لللي في الـDockerfile في الريبوهين، واتأكدنا منها النهارده بتنزيل الملف وحسابه. الـtar فيه ملفين: `midad` و`libmidad_rt.a`. الـDockerfile بيفكّ الأول بس، وده كفاية لأن التطبيق بيشتغل على المفسّر؛ لو هتعمل بناء أصلي (--native-all) لازم الاتنين يفضلوا جنب بعض.
+القيمتين اتسجلوا وقت التنزيل، ولما ريبو مداد وملفات إصداراته بقوا 404، اتحفظ
+الباينري نفسه في `vendor/` بنفس البايتات (الـsha مطابق) — فالسطر ده بقى بيتقارن
+بملف محلي مش بتنزيل. الـDockerfile بيفحص sha الباينري بعد فك الضغط، مش sha
+الأرشيف، لأن اللي محفوظ في الريبو هو الباينري. الباينري محفوظ كـ11 جزء base64
+(`vendor/midad.b64.*`) لأن رفع ملف واحد كبير اترفض، والبناء بيعيد تركيبهم بـ
+`cat … | base64 -d | xz -dc`. تفاصيله في `vendor/README-midad.md`.
+
+`test "$(midad --version)" = "midad ${MIDAD_VERSION}"` سطر زيادة: الـsha بيضمن
+البايتات، والسطر ده بيضمن إن اللي اتفك هو الإصدار اللي الـARG بيقوله. الـtar فيه ملفين: `midad` و`libmidad_rt.a`. الـDockerfile بيفكّ الأول بس، وده كفاية لأن التطبيق بيشتغل على المفسّر؛ لو هتعمل بناء أصلي (--native-all) لازم الاتنين يفضلوا جنب بعض.
 
 ### فرق لازم متخلطوش
 
