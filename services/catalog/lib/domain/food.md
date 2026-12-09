@@ -218,7 +218,7 @@ function table(): list {
     "بليلة|طبق|240|بليله,بليلة باللبن,belila,wheat porridge|200|120|بيت||منخفض",
     "لانشون|شريحة|50|لانشون,لانشون فراخ,لانشون لحمة,luncheon meat,cold cuts|20|250|بيت||منخفض",
     "دوناتس|قطعة|280|دونات,دوناتس,donut,doughnut|80|350|بيت||منخفض",
-    "آيس كريم|كوب|207|ايس كريم,مثلجات,ice cream|100|207|USDA FDC|167575|عالي",
+    "آيس كريم|كوب|207|ايس كريم,ايسكريم,مثلجات,ice cream|100|207|USDA FDC|167575|عالي",
     "كاسترد|طبق|200|كاسترد,custard|150|133|بيت||منخفض",
     "فطيرة تفاح|قطعة|300|ابل باي,فطيرة تفاح,apple pie|120|250|بيت||منخفض",
     "جيلي|طبق|120|جيلي,jelly,jello|120|100|بيت||منخفض",
@@ -816,6 +816,47 @@ function stem_ar(a: string): string {
 ```
 
 ```fn
+// Dice على الحروف الثلاثية: بيصطاد الغلطات اللي بتبدّل حروف مش جنب بعض،
+// واللي المسافة (Levenshtein) بتفشلها لما الكلمة تبقى قصيرة.
+function tri_list(s: string): list {
+  let out = [];
+  let i = 0;
+  while (i + 3 <= len(s)) {
+    push(out, substr(s, i, 3));
+    i = i + 1;
+  }
+  return out;
+}
+```
+
+```fn
+function dice(a: string, b: string): number {
+  let ta = tri_list(a);
+  let tb = tri_list(b);
+  if (len(ta) == 0 or len(tb) == 0) {
+    return 0;
+  }
+  let used = {};
+  let hit = 0;
+  for x in ta {
+    let k = 0;
+    let taken = 0;
+    for y in tb {
+      if (taken == 0 and str(unwrap_or(get(used, str(k)), "")) != "1" and x == y) {
+        taken = 1;
+        used = put(used, str(k), "1");
+      }
+      k = k + 1;
+    }
+    if (taken == 1) {
+      hit = hit + 1;
+    }
+  }
+  return idiv(200 * hit, len(ta) + len(tb));
+}
+```
+
+```fn
 // كام حرف في نفس المكان؟ الغلطة بتحافظ على معظم الحروف في مكانها،
 // والكلمة اللي اتغيّر نصها تقريبًا دي كلمة تانية مش غلطة.
 function same_pos(a: string, b: string): int {
@@ -915,6 +956,10 @@ function sim(a: string, b: string): number {
   if (len(aa) >= 6 and len(bb) >= 6 and lev(aa, bb) <= 2) {
     return 1;
   }
+  // ٠٫٨٠ Dice: نص الحروف الثلاثية مشتركة تقريبًا، يعني نفس الكلمة بغلطة.
+  if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
+    return 1;
+  }
   return 0;
 }
 ```
@@ -1010,6 +1055,10 @@ function sim_p(a: map, b: map): number {
   if (len(aa) >= 6 and len(bb) >= 6 and lev(aa, bb) <= 2) {
     return 1;
   }
+  // ٠٫٨٠ Dice: نص الحروف الثلاثية مشتركة تقريبًا، يعني نفس الكلمة بغلطة.
+  if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
+    return 1;
+  }
   return 0;
 }
 ```
@@ -1091,6 +1140,25 @@ function rows_cached(): list {
 ```
 
 ```fn
+// صفات الطبخ مش أسماء أكل: «حاجة ساقعة» مش «مسقعة»، و«بطاطس مقلية» الطبق
+// فيها بطاطس مش «مقلية». الكلمة دي لوحدها بتتساب للتقدير أو للسؤال.
+function desc_words(): list {
+  return ["ساقعه", "سخنه", "مشويه", "مقليه", "مسلوقه", "محمره", "شويه", "مسبكه", "محشيه", "طازج", "طازجه", "وسط", "كبير", "صغير", "حلو", "حلوه", "مالح", "مالحه"];
+}
+```
+
+```fn
+function is_desc(w: string): boolean {
+  for x in desc_words() {
+    if x == w {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
 function find(toks: list): list {
   let out = [];
   let rows = rows_cached();
@@ -1103,11 +1171,15 @@ function find(toks: list): list {
   let i = 0;
   while (i < len(toks)) {
     let tok_nrm = str(get(at(pt, i), "nrm"));
+    let rows_here = rows;
+    if (is_desc(tok_nrm)) {
+      rows_here = [];
+    }
     let best = {};
     let bestlen = 0;
     let bestscore = 0;
     let bestconf = 100;
-    for r in rows {
+    for r in rows_here {
       let f = get(r, "f");
       for pm in get(r, "phrases") {
         let ws = get(pm, "words");
