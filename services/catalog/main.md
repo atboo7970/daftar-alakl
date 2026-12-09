@@ -126,6 +126,8 @@ for m in found {
   r = put(r, "conf", int_or(str(get(m, "conf")), 100));
   r = put(r, "src", str(unwrap_or(get(m, "src"), "")));
   r = put(r, "sid", str(unwrap_or(get(m, "sid"), "")));
+  // علامة «قريب مش متأكد» لازم تعدّي للمحلّل، وإلا بتتحوّل لسطر مسجّل.
+  r = put(r, "near", int_or(str(unwrap_or(get(m, "near"), 0)), 0));
   push(out, r);
 }
 return respond(200, {"text": text, "tokens": toks, "matches": out});
