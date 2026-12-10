@@ -519,7 +519,7 @@ if (type_of(unknown) == "list" and nothing_logged and (unknown_dish or not did_e
               o = put(o, "unit", str(get(it, "u")));
               o = put(o, "kcal", int_or(str(get(it, "k")), 0));
               o = put(o, "grams", int_or(str(get(it, "g")), 150));
-              if (not has_opt(opts, str(get(it, "n")))) {
+              if (not has_opt(opts, str(get(it, "n"))) and len(opts) < 3) {
                 push(opts, o);
               }
             }
@@ -547,7 +547,8 @@ if (type_of(unknown) == "list" and nothing_logged and (unknown_dish or not did_e
 for nm in nears {
   let nw = str(at(toks, int_or(str(get(nm, "start")), 0)));
   // الكلمة دي المستخدم صحّحها قبل كده؟ خلاص مفيش سؤال تاني عنها.
-  if (asked < 1 and not is_corrected(nw, corrections)) {
+  // سؤال عن كلمة زيادة في جملة اتفهمت؟ دوشة. بنسأل بس لما مفيش سطر اتسجل.
+  if (asked < 1 and nothing_logged and not is_corrected(nw, corrections)) {
     let one = [];
     let o = {};
     o = put(o, "name", str(get(nm, "name")));
