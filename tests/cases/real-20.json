@@ -74,10 +74,11 @@
   },
   {
     "text": "اكلت حته جاتوه",
-    "expect_name": "جاتوه",
+    "expect_name": "كيك",
     "from": "voice 05:25",
     "src": "voice note 2026-12-09 05:32",
-    "scored": true
+    "scored": true,
+    "note": "جاتوه بقى اسم تاني للكيك في الجدول"
   },
   {
     "text": "اكلت بطاطس مسلوقه",
