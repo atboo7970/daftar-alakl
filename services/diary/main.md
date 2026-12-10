@@ -240,7 +240,7 @@ if (len(name) == 0) {
   db.close(c);
   return respond(400, {"error": "مفيش اسم أكل."});
 }
-let id = store.add_entry(c, uid, day, meal, name, bget(req, "unit"), num_of(bget(req, "portions"), 1.0), int_of(bget(req, "kcal"), 0));
+let id = store.add_entry(c, uid, day, meal, name, bget(req, "unit"), num_of(bget(req, "portions"), 1.0), int_of(bget(req, "kcal"), 0), int_of(bget(req, "est"), 0));
 db.close(c);
 return respond(200, {"ok": true, "id": id});
 ```
@@ -274,7 +274,7 @@ for it in items {
   let name = str(unwrap_or(get(it, "name"), ""));
   if (len(name) > 0) {
     let kcal = int_of(str(unwrap_or(get(it, "kcal"), 0)), 0);
-    let id = store.add_entry(c, uid, day, meal, name, str(unwrap_or(get(it, "unit"), "")), num_of(str(unwrap_or(get(it, "portions"), 1)), 1.0), kcal);
+    let id = store.add_entry(c, uid, day, meal, name, str(unwrap_or(get(it, "unit"), "")), num_of(str(unwrap_or(get(it, "portions"), 1)), 1.0), kcal, int_of(str(unwrap_or(get(it, "est"), 0)), 0));
     push(ids, id);
     total = total + kcal;
   }
@@ -300,9 +300,19 @@ if (len(keys(old)) == 0) {
 }
 let p = num_of(bget(req, "portions"), num_of(str(get(old, "portions")), 1.0));
 let k = int_of(bget(req, "kcal"), int_of(str(get(old, "kcal")), 0));
-store.update_entry(c, uid, id, p, k);
+// السطر نفسه بيتعدّل: الاسم والوجبة، وعلامة التقدير بتروح لما يتحدد اسم من الجدول.
+let name = bget(req, "name");
+if (len(name) == 0) {
+  name = str(get(old, "name"));
+}
+let meal = bget(req, "meal");
+if (len(meal) == 0) {
+  meal = str(get(old, "meal"));
+}
+let est = int_of(bget(req, "est"), int_of(str(get(old, "est")), 0));
+store.update_row(c, uid, id, name, meal, p, k, est);
 db.close(c);
-return respond(200, {"ok": true, "id": id, "portions": p, "kcal": k});
+return respond(200, {"ok": true, "id": id, "name": name, "meal": meal, "portions": p, "kcal": k, "est": est});
 ```
 
 ```route:POST /delete
