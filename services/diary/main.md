@@ -510,7 +510,7 @@ if (len(phrase) == 0 or len(name) == 0) {
   db.close(c);
   return respond(400, {"error": "محتاج الكلمة اللي كتبتها والأكلة الصح."});
 }
-store.save_correction(c, uid, phrase, name, bget(req, "unit"), int_of(bget(req, "kcal"), 0), int_of(bget(req, "grams"), 150));
+store.save_correction(c, uid, phrase, name, bget(req, "unit"), int_of(bget(req, "kcal"), 0), int_of(bget(req, "grams"), 150), int_of(bget(req, "own"), 0));
 db.close(c);
 return respond(200, {"ok": true, "phrase": phrase, "name": name});
 ```
