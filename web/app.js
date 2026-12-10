@@ -280,7 +280,8 @@ function renderRemove(d) {
 
 async function confirmDraft(d, card, btn) {
   setBusy(btn, true);
-  const j = await api('/api/confirm', {day: d.day, meal: d.meal, items: d.items});
+  const items = (d.items || []).map((x) => ({name: x.name, unit: x.unit, portions: x.portions, kcal: x.kcal, est: x.estimated ? 1 : 0}));
+  const j = await api('/api/confirm', {day: d.day, meal: d.meal, items: items});
   setBusy(btn, false);
   card.classList.add('leaving');
   setTimeout(() => card.remove(), 180);
