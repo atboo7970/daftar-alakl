@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>كارت اليوم — دفتر الأكل</title>
-<link rel="stylesheet" href="/app.css?v=17">
+<link rel="stylesheet" href="/app.css?v=18">
 </head>
 <body>
 <header class="bar">
@@ -24,6 +24,7 @@
     <div class="sc-meals" id="meals"></div>
     <div class="sc-foot">حساب تقديري من جدول ٢٦٣ أكلة مصرية — مش ميزان.</div>
   </div>
+  <div class="rows" id="rows"></div>
   <div class="actions" style="margin-block-start:14px">
     <button class="btn btn-primary" id="share">شارك</button>
     <button class="btn btn-secondary" id="copy">انسخ الكلام</button>
@@ -67,6 +68,149 @@ async function load() {
   shareText = 'دفتر الأكل — ' + j.day + '\n' + num(j.total) + ' سعرة من ' + num(j.goal) + '\n' + verdict;
   if (navigator.share) document.getElementById('share').style.display = '';
   else document.getElementById('share').style.display = 'none';
+  renderRows(j.entries || []);
+}
+
+// ---------- سطور اليوم: كل حاجة مسجلة، وتتعدّل من مكانها ----------
+function kcalOf(e) { return Number(e.kcal || 0); }
+
+async function post(url, body) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  return r.json();
+}
+
+function badgeEst() {
+  const b = document.createElement('span');
+  b.className = 'badge badge-src est';
+  b.textContent = 'تقدير';
+  return b;
+}
+
+function fixBox(e, host) {
+  host.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'fixbox';
+  const q = document.createElement('div');
+  q.className = 'fixlbl';
+  q.textContent = 'اسمها إيه في الجدول؟';
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.placeholder = 'اكتب الاسم، زي: كولا';
+  inp.value = e.name || '';
+  const res = document.createElement('div');
+  res.className = 'fixres';
+  const go = document.createElement('button');
+  go.className = 'chip';
+  go.textContent = 'دور';
+  const cancel = document.createElement('button');
+  cancel.className = 'chip guess';
+  cancel.textContent = 'رجوع';
+  cancel.addEventListener('click', () => renderRows(window.__lastEntries || []));
+  async function search() {
+    const v = inp.value.trim();
+    if (!v) return;
+    const r = await fetch('/api/search?q=' + encodeURIComponent(v));
+    const j = await r.json();
+    const items = j.items || [];
+    res.innerHTML = '';
+    if (!items.length) {
+      res.textContent = 'مش لاقي حاجة بالاسم ده.';
+      return;
+    }
+    items.forEach((it) => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = it.name + (it.kcal ? ' · ' + num(it.kcal) + ' سعرة' : '');
+      b.addEventListener('click', async () => {
+        await post('/api/update', {id: e.id, name: it.name, kcal: it.kcal, unit: it.unit, est: 0});
+        load();
+      });
+      res.appendChild(b);
+    });
+  }
+  go.addEventListener('click', search);
+  inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); search(); } });
+  box.appendChild(q);
+  box.appendChild(inp);
+  box.appendChild(go);
+  box.appendChild(cancel);
+  box.appendChild(res);
+  host.appendChild(box);
+  inp.focus();
+}
+
+function entryRow(e) {
+  const row = document.createElement('div');
+  row.className = 'erow';
+  const nm = document.createElement('div');
+  nm.className = 'ename';
+  nm.appendChild(document.createTextNode(e.name));
+  if (Number(e.est)) {
+    nm.appendChild(document.createTextNode(' '));
+    nm.appendChild(badgeEst());
+  }
+  const kc = document.createElement('div');
+  kc.className = 'ekc';
+  kc.textContent = num(kcalOf(e));
+  const sel = document.createElement('select');
+  sel.className = 'emeal';
+  sel.setAttribute('aria-label', 'الوجبة');
+  MEALS.forEach((m) => {
+    const o = document.createElement('option');
+    o.value = m;
+    o.textContent = m;
+    if (m === e.meal) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', async () => {
+    await post('/api/update', {id: e.id, meal: sel.value});
+    load();
+  });
+  const del = document.createElement('button');
+  del.className = 'chip guess';
+  del.textContent = 'امسح';
+  del.addEventListener('click', async () => {
+    await post('/api/delete', {id: e.id});
+    load();
+  });
+  row.appendChild(nm);
+  row.appendChild(kc);
+  row.appendChild(sel);
+  row.appendChild(del);
+  if (Number(e.est)) {
+    const fix = document.createElement('button');
+    fix.className = 'chip';
+    fix.textContent = 'مش ده؟';
+    fix.addEventListener('click', () => fixBox(e, row));
+    row.appendChild(fix);
+  }
+  return row;
+}
+
+function renderRows(entries) {
+  window.__lastEntries = entries;
+  const host = document.getElementById('rows');
+  if (!host) return;
+  host.innerHTML = '';
+  if (!entries.length) {
+    const p = document.createElement('div');
+    p.className = 'meta';
+    p.textContent = 'مفيش سطور النهاردة.';
+    host.appendChild(p);
+    return;
+  }
+  MEALS.forEach((m) => {
+    const mine = entries.filter((e) => e.meal === m);
+    if (!mine.length) return;
+    const g = document.createElement('div');
+    g.className = 'rgroup';
+    const h = document.createElement('div');
+    h.className = 'rhead';
+    h.textContent = m;
+    g.appendChild(h);
+    mine.forEach((e) => g.appendChild(entryRow(e)));
+    host.appendChild(g);
+  });
 }
 
 document.getElementById('share').addEventListener('click', async () => {
