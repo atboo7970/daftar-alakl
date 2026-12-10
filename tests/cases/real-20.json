@@ -1,149 +1,151 @@
 [
- {
-  "text": "اكلت جوافيا",
-  "expect_name": "جوافة",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "known_fail": "تحويل الصوت بيسمع «جوافة» جوافيا. المحلّل بيرجّع الكلمة زي ما هي.",
-  "scored": true
- },
- {
-  "text": "اكلت برتقانتين",
-  "expect_name": "برتقالة",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت سندوتش كبدة وعليها طحينة",
-  "expect_name": "ساندوتش كبدة",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "known_fail": "سطر ساندوتش كبدة مش موجود في الجدول؛ المحلّل بيركّب الاسم من «ساندوتش» + «كبدة». توقعي الأول كان «كبدة إسكندراني» وده كان غلط مني مش من البرنامج.",
-  "scored": true
- },
- {
-  "text": "اكلت ساندوتش شيش",
-  "expect_name": "شيش طاووق",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت فشار بالجبنة",
-  "expect_name": "فشار",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "شربت فيكولا دايت",
-  "expect_name": "كولا",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "known_fail": "تحويل الصوت بيسمع «في كولا دايت» كلمة واحدة.",
-  "scored": true
- },
- {
-  "text": "اكلت بسكوتة كده عادية",
-  "expect_name": "بسكويت",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت ايسكريم",
-  "expect_name": "آيس كريم",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "شربت حاجة ساقعة",
-  "expect_name": "مشروب",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اتغديت سمك مقلي",
-  "expect_name": "سمك مقلي",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت حته جاتوه",
-  "expect_name": "جاتوه",
-  "from": "voice 05:25",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت بطاطس مسلوقه",
-  "expect_name": "بطاطس مسلوقة",
-  "from": "voice 05:25",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت فشار",
-  "expect_name": "فشار",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت شوكولاتة قطعتين",
-  "expect_name": "شوكولاتة",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت كيك",
-  "expect_name": "كيك",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "شربت مشروب طاقة",
-  "expect_name": "ريد بول",
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": true
- },
- {
-  "text": "اكلت رز صيادية",
-  "expect_name": null,
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": false,
-  "known_fail": "الرز الصيادية مش في الجدول. لازم تقدير + سؤال، مش اسم غلط."
- },
- {
-  "text": "اكلت ساندوتش لحمة بالجبنة",
-  "expect_name": null,
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": false,
-  "known_fail": "ساندوتش لحمة بالجبنة مش في الجدول."
- },
- {
-  "text": "اكلت ساندوتش تندوري",
-  "expect_name": null,
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": false,
-  "known_fail": "تندوري مش في الجدول."
- },
- {
-  "text": "اكلت بصل مصري",
-  "expect_name": null,
-  "from": "voice 05:32",
-  "src": "voice note 2026-12-09 05:32",
-  "scored": false,
-  "known_fail": "بصل لوحده مش سطر في الجدول."
- }
+  {
+    "text": "اكلت جوافيا",
+    "expect_name": "جوافة",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "known_fail": "تحويل الصوت بيسمع «جوافة» جوافيا. المحلّل بيرجّع الكلمة زي ما هي.",
+    "scored": true
+  },
+  {
+    "text": "اكلت برتقانتين",
+    "expect_name": "برتقالة",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت سندوتش كبدة وعليها طحينة",
+    "expect_name": "ساندوتش كبدة",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "known_fail": "سطر ساندوتش كبدة مش موجود في الجدول؛ المحلّل بيركّب الاسم من «ساندوتش» + «كبدة». توقعي الأول كان «كبدة إسكندراني» وده كان غلط مني مش من البرنامج.",
+    "scored": true
+  },
+  {
+    "text": "اكلت ساندوتش شيش",
+    "expect_name": "شيش طاووق",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت فشار بالجبنة",
+    "expect_name": "فشار",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "شربت فيكولا دايت",
+    "expect_name": "كولا",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "known_fail": "تحويل الصوت بيسمع «في كولا دايت» كلمة واحدة.",
+    "scored": true
+  },
+  {
+    "text": "اكلت بسكوتة كده عادية",
+    "expect_name": "بسكويت",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت ايسكريم",
+    "expect_name": "آيس كريم",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "شربت حاجة ساقعة",
+    "expect_name": "مشروب",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اتغديت سمك مقلي",
+    "expect_name": "سمك مقلي",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت حته جاتوه",
+    "expect_name": "جاتوه",
+    "from": "voice 05:25",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت بطاطس مسلوقه",
+    "expect_name": "بطاطس مسلوقة",
+    "from": "voice 05:25",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت فشار",
+    "expect_name": "فشار",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت شوكولاتة قطعتين",
+    "expect_name": "شوكولاتة",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت كيك",
+    "expect_name": "كيك",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "شربت مشروب طاقة",
+    "expect_name": "ريد بول",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true
+  },
+  {
+    "text": "اكلت رز صيادية",
+    "expect_name": "رز صيادية",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true,
+    "known_fail": "الرز الصيادية مش في الجدول. لازم تقدير + سؤال، مش اسم غلط.",
+    "note": "اتضافت في الجدول من جملته هو"
+  },
+  {
+    "text": "اكلت ساندوتش لحمة بالجبنة",
+    "expect_name": "ساندوتش لحمة بالجبنة",
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": true,
+    "known_fail": "ساندوتش لحمة بالجبنة مش في الجدول.",
+    "note": "اتضافت في الجدول من جملته هو"
+  },
+  {
+    "text": "اكلت ساندوتش تندوري",
+    "expect_name": null,
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": false,
+    "known_fail": "تندوري مش في الجدول."
+  },
+  {
+    "text": "اكلت بصل مصري",
+    "expect_name": null,
+    "from": "voice 05:32",
+    "src": "voice note 2026-12-09 05:32",
+    "scored": false,
+    "known_fail": "بصل لوحده مش سطر في الجدول."
+  }
 ]
