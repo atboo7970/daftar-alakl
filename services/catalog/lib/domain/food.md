@@ -1185,6 +1185,10 @@ function find(toks: list): list {
     // أقرب اسم لما مفيش مطابقة: بنعرضه كسؤال بدل ما نسجّل تخمين.
     let nearbest = {};
     let nearbestd = 0;
+    // «فيكولا» فيها «كولا»: اسم الجدول جوّه الكلمة اللي قالها.
+    // ده مرشّح للسؤال بس، مش مطابقة تتسجل.
+    let containbest = {};
+    let containlen = 0;
     for r in rows_here {
       let f = get(r, "f");
       for pm in get(r, "phrases") {
@@ -1200,6 +1204,14 @@ function find(toks: list): list {
               s = sim_name(at(pt, i + j), at(ws, j));
             }
             if (s == 0 and ln == 1) {
+              let wa2 = norm(str(get(pm, "raw")));
+              let tn2 = tok_nrm;
+              if (len(wa2) >= 4 and len(tn2) <= len(wa2) + 3 and contains(tn2, wa2)) {
+                if (len(wa2) > containlen) {
+                  containlen = len(wa2);
+                  containbest = f;
+                }
+              }
               let sa = str(get(at(pt, i), "stem"));
               let sb = str(get(at(ws, 0), "stem"));
               let dd = len(sa) - len(sb);
@@ -1268,7 +1280,22 @@ function find(toks: list): list {
       push(out, m);
       i = i + bestlen;
     } else {
-      if (nearbestd >= 55 and len(keys(nearbest)) > 0) {
+      if (len(keys(containbest)) > 0) {
+        // اسم من الجدول جوّه كلمته: بنعرضه كسؤال.
+        let cm = {};
+        cm = put(cm, "name", str(get(containbest, "n")));
+        cm = put(cm, "unit", str(get(containbest, "u")));
+        cm = put(cm, "kcal", int_or(str(get(containbest, "k")), 0));
+        cm = put(cm, "grams", int_or(str(get(containbest, "g")), 150));
+        cm = put(cm, "start", i);
+        cm = put(cm, "len", 1);
+        cm = put(cm, "score", 30);
+        cm = put(cm, "conf", 35);
+        cm = put(cm, "src", str(get(containbest, "src")));
+        cm = put(cm, "sid", str(get(containbest, "sid")));
+        cm = put(cm, "near", 1);
+        push(out, cm);
+      } else if (nearbestd >= 55 and len(keys(nearbest)) > 0) {
         let nm = {};
         nm = put(nm, "name", str(get(nearbest, "n")));
         nm = put(nm, "unit", str(get(nearbest, "u")));
