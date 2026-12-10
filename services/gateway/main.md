@@ -343,6 +343,26 @@ if (is_none(raw)) {
 return respond(200, as_json(raw));
 ```
 
+```route:POST /api/update
+let sid = sid_of(req);
+if (len(sid) == 0) {
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let payload = {};
+payload = put(payload, "token", sid);
+payload = put(payload, "id", bget(req, "id"));
+payload = put(payload, "name", bget(req, "name"));
+payload = put(payload, "meal", bget(req, "meal"));
+payload = put(payload, "portions", bget(req, "portions"));
+payload = put(payload, "kcal", bget(req, "kcal"));
+payload = put(payload, "est", bget(req, "est"));
+let raw = http_post("http://127.0.0.1:8813/update", json.stringify(payload), "application/json");
+if (is_none(raw)) {
+  return respond(503, down("الدفتر"));
+}
+return respond(200, as_json(raw));
+```
+
 ```route:POST /api/undo
 let sid = sid_of(req);
 if (len(sid) == 0) {
