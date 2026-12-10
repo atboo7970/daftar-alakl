@@ -320,6 +320,18 @@ if (type_of(probe) == "option") {
 return respond(200, {"ok": true, "service": "parser", "catalog": ok});
 ```
 
+```fn
+function is_modifier(w: string): boolean {
+  let stop = ["دايت", "لايت", "ساقعة", "ساقعه", "ساقع", "كبير", "صغير", "حلو", "حلوة", "نص", "طبق", "كوب"];
+  for s2 in stop {
+    if s2 == w {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
 ```route:POST /parse
 let text = body_text(req, "text");
 let today = body_text(req, "today");
@@ -373,24 +385,15 @@ if (type_of(mm) == "list") {
 }
 let corrections = corrections_of(req);
 let result = engine.parse_with_corrections(text, toks, matches, corrections, today, hour);
-// الجدول ما لقاش حاجة؟ منسبش الجملة تترفض: بنقدّر من قاعدة مكتوبة،
-// والصنف متعلّم إنه تقدير عشان الواجهة تقوله ويعدّله.
+// الجدول ما لقاش الأكلة خالص؟ منخترعش رقم. الأكلة المجهولة بتبقى سؤال،
+// والتقدير بيفضل للأكل المعروف اللي الكمية بتاعته مش واضحة بس.
 let did_estimate = false;
+let unknown_dish = false;
 let got_items = get(result, "items");
 if (type_of(got_items) == "list" and len(got_items) == 0 and str(get(result, "intent")) == "unknown") {
-  let unk = get(result, "unknown");
-  if (type_of(unk) == "list" and len(unk) > 0 and engine.may_estimate(toks, unk)) {
-    let unk_list = [];
-    for w in unk {
-      push(unk_list, str(w));
-    }
-    let made = engine.estimate(toks, unk_list);
-    let one = [];
-    push(one, made);
-    result = put(result, "items", one);
-    result = put(result, "intent", "add");
-    result = put(result, "estimated", true);
-    did_estimate = true;
+  let unk0 = get(result, "unknown");
+  if (type_of(unk0) == "list" and len(unk0) > 0 and engine.may_estimate(toks, unk0)) {
+    unknown_dish = true;
   }
 }
 let unknown = get(result, "unknown");
@@ -405,9 +408,17 @@ if (type_of(needs) == "list") {
     }
   }
 }
-if (type_of(unknown) == "list" and not did_estimate) {
+// بنسأل عن الكلمة المجهولة بس لما الجملة ما طلعتش أي سطر.
+// لو الجملة اتفهمت والباقي كلام زيادة (نص كيلو، طبق)، مفيش سؤال.
+let logged_items = get(result, "items");
+let nothing_logged = false;
+if (type_of(logged_items) == "list" and len(logged_items) == 0) {
+  nothing_logged = true;
+}
+if (type_of(unknown) == "list" and nothing_logged and (unknown_dish or not did_estimate)) {
   for w in unknown {
-    if (asked < 2) {
+    // كلمة واحدة بس نسأل عنها، ومش صفة زي «دايت» أو «ساقعة».
+    if (asked < 1 and not is_modifier(str(w))) {
       let opts = [];
       let found = catalog_search(str(w));
       for alt in try_words(str(w)) {
@@ -450,14 +461,20 @@ if (type_of(unknown) == "list" and not did_estimate) {
           }
         }
       }
-      // سؤال من غير اختيارات مش سؤال: مفيش حاجة يعرضها للمستخدم.
-      if (len(opts) > 0) {
-        let ask = {};
-        ask = put(ask, "word", str(w));
-        ask = put(ask, "options", opts);
-        push(asks, ask);
-        asked = asked + 1;
+      // مفيش ولا مرشح في الجدول: برضه بنسأل، وبنسأله هو كام سعرة،
+      // بدل ما نسجّل رقم من عندنا وهو مش عارف إنه مخترع.
+      let ask = {};
+      ask = put(ask, "word", str(w));
+      ask = put(ask, "options", opts);
+      if (len(opts) == 0 and len(nears) > 0) {
+        continue;
       }
+      if (len(opts) == 0) {
+        ask = put(ask, "needs_kcal", true);
+        ask = put(ask, "q", "«" + str(w) + "» مش في الجدول. هي إيه بالظبط، أو كام سعرة تقريبًا؟");
+      }
+      push(asks, ask);
+      asked = asked + 1;
     }
   }
 }
