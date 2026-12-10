@@ -181,6 +181,19 @@ function entryRow(e) {
   row.appendChild(kc);
   row.appendChild(sel);
   row.appendChild(del);
+  // نفس الأكلة مسجلة مرتين؟ زرار واحد بيجمعهم في سطر واحد.
+  const sibs = (window.__lastEntries || []).filter((x) => x.name === e.name && x.id !== e.id);
+  if (sibs.length) {
+    const mg = document.createElement('button');
+    mg.className = 'chip';
+    mg.textContent = 'دمج';
+    mg.title = 'اجمع السطرين في واحد';
+    mg.addEventListener('click', async () => {
+      await post('/api/merge', {ids: [e.id, sibs[0].id]});
+      load();
+    });
+    row.appendChild(mg);
+  }
   if (Number(e.est)) {
     const fix = document.createElement('button');
     fix.className = 'chip';
