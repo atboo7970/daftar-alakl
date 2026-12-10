@@ -781,3 +781,6 @@ body.chatpage {
 .fixbox .fixlbl { font-size: var(--fs-12); color: var(--text-muted); width: 100%; }
 .fixbox input { flex: 1 1 140px; padding: 6px 8px; border-radius: var(--r-sm, 6px); border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
 .fixres { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; font-size: var(--fs-12); color: var(--text-muted); }
+
+/* ---------- سؤال السعرات: رقم من المستخدم ---------- */
+.kcalin { flex: 0 0 150px; padding: 8px 10px; border-radius: var(--r-sm, 6px); border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
