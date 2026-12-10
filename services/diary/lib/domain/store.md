@@ -36,6 +36,17 @@ function setup(c: number): boolean {
   if (not has_est) {
     db.exec(c, "alter table entries add column est integer not null default 0", []);
   }
+  // عمود «من عندك»: التصحيح اللي المستخدم علّمه بنفسه (سعرات كتبها هو) بيتعلّم بحاجة.
+  let ccols = db.query(c, "pragma table_info(corrections)", []);
+  let has_own = false;
+  for r2 in ccols {
+    if str(get(r2, "name")) == "own" {
+      has_own = true;
+    }
+  }
+  if (not has_own) {
+    db.exec(c, "alter table corrections add column own integer not null default 0", []);
+  }
   return true;
 }
 ```
@@ -180,15 +191,15 @@ function month_rows(c: number, uid: number, from_day: string, to_day: string): l
 ```
 
 ```fn
-function save_correction(c: number, uid: number, phrase: string, name: string, unit: string, kcal: number, grams: number): boolean {
-  db.exec(c, "insert or replace into corrections (user_id, phrase, name, unit, kcal, grams, made_ms) values (?, ?, ?, ?, ?, ?, ?)", [uid, phrase, name, unit, kcal, grams, time.now()]);
+function save_correction(c: number, uid: number, phrase: string, name: string, unit: string, kcal: number, grams: number, own: number): boolean {
+  db.exec(c, "insert or replace into corrections (user_id, phrase, name, unit, kcal, grams, own, made_ms) values (?, ?, ?, ?, ?, ?, ?, ?)", [uid, phrase, name, unit, kcal, grams, own, time.now()]);
   return true;
 }
 ```
 
 ```fn
 function corrections(c: number, uid: number): map {
-  let rows = db.query(c, "select phrase, name, unit, kcal, grams from corrections where user_id = ?", [uid]);
+  let rows = db.query(c, "select phrase, name, unit, kcal, grams, own from corrections where user_id = ?", [uid]);
   let out = {};
   for r in rows {
     let c2 = {};
@@ -196,6 +207,7 @@ function corrections(c: number, uid: number): map {
     c2 = put(c2, "unit", str(get(r, "unit")));
     c2 = put(c2, "kcal", int_or(str(get(r, "kcal")), 0));
     c2 = put(c2, "grams", int_or(str(get(r, "grams")), 150));
+    c2 = put(c2, "own", int_or(str(get(r, "own")), 0));
     out = put(out, str(get(r, "phrase")), c2);
   }
   return out;
