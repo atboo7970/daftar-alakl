@@ -290,6 +290,24 @@ if (not is_none(item)) {
     grams = int_or(str(unwrap_or(g1, 150)), 150);
   }
 }
+// المستخدم رد بنفسه بكام سعرة؟ الرقم بتاعه هو، وبيتعلّم كده.
+let own = 0;
+let explicit = bget(req, "kcal");
+if (len(explicit) > 0) {
+  kcal = int_or(explicit, 0);
+  own = 1;
+  let un2 = bget(req, "unit");
+  if (len(un2) > 0) {
+    unit = un2;
+  }
+  if (len(unit) == 0) {
+    unit = "حصة";
+  }
+  let gm2 = bget(req, "grams");
+  if (len(gm2) > 0) {
+    grams = int_or(gm2, 150);
+  }
+}
 let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "phrase", phrase);
@@ -297,6 +315,7 @@ payload = put(payload, "name", name);
 payload = put(payload, "unit", unit);
 payload = put(payload, "kcal", kcal);
 payload = put(payload, "grams", grams);
+payload = put(payload, "own", own);
 let raw = http_post("http://127.0.0.1:8813/correction", json.stringify(payload), "application/json");
 if (is_none(raw)) {
   return respond(503, down("الدفتر"));
