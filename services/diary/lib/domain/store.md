@@ -25,6 +25,17 @@ function setup(c: number): boolean {
   db.exec(c, "create table if not exists corrections (user_id integer not null, phrase text not null, name text not null, unit text not null default '', kcal integer not null default 0, grams integer not null default 150, made_ms integer not null default 0, primary key (user_id, phrase))", []);
   db.exec(c, "create index if not exists entries_user_day on entries (user_id, day)", []);
   db.exec(c, "create index if not exists sessions_user on sessions (user_id)", []);
+  // عمود «تقدير»: قواعد البيانات القديمة مش فيها العمود، بنضيفه مرة واحدة لو ناقص.
+  let cols = db.query(c, "pragma table_info(entries)", []);
+  let has_est = false;
+  for r in cols {
+    if str(get(r, "name")) == "est" {
+      has_est = true;
+    }
+  }
+  if (not has_est) {
+    db.exec(c, "alter table entries add column est integer not null default 0", []);
+  }
   return true;
 }
 ```
@@ -98,8 +109,8 @@ function end_session(c: number, sid: string): boolean {
 ```
 
 ```fn
-function add_entry(c: number, uid: number, day: string, meal: string, name: string, unit: string, portions: float, kcal: number): number {
-  db.exec(c, "insert into entries (user_id, day, meal, name, unit, portions, kcal, made_ms, deleted_ms) values (?, ?, ?, ?, ?, ?, ?, ?, 0)", [uid, day, meal, name, unit, portions, kcal, time.now()]);
+function add_entry(c: number, uid: number, day: string, meal: string, name: string, unit: string, portions: float, kcal: number, est: number): number {
+  db.exec(c, "insert into entries (user_id, day, meal, name, unit, portions, kcal, est, made_ms, deleted_ms) values (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)", [uid, day, meal, name, unit, portions, kcal, est, time.now()]);
   let rows = db.query(c, "select id from entries where user_id = ? order by id desc limit 1", [uid]);
   if (len(rows) == 0) {
     return 0;
@@ -110,13 +121,13 @@ function add_entry(c: number, uid: number, day: string, meal: string, name: stri
 
 ```fn
 function day_entries(c: number, uid: number, day: string): list {
-  return db.query(c, "select id, meal, name, unit, portions, kcal, made_ms from entries where user_id = ? and day = ? and deleted_ms = 0 order by id", [uid, day]);
+  return db.query(c, "select id, meal, name, unit, portions, kcal, est, made_ms from entries where user_id = ? and day = ? and deleted_ms = 0 order by id", [uid, day]);
 }
 ```
 
 ```fn
 function entry(c: number, uid: number, id: number): map {
-  let rows = db.query(c, "select id, day, meal, name, unit, portions, kcal, deleted_ms from entries where user_id = ? and id = ?", [uid, id]);
+  let rows = db.query(c, "select id, day, meal, name, unit, portions, kcal, est, deleted_ms from entries where user_id = ? and id = ?", [uid, id]);
   if (len(rows) == 0) {
     return {};
   }
@@ -127,6 +138,13 @@ function entry(c: number, uid: number, id: number): map {
 ```fn
 function update_entry(c: number, uid: number, id: number, portions: float, kcal: number): boolean {
   db.exec(c, "update entries set portions = ?, kcal = ? where user_id = ? and id = ?", [portions, kcal, uid, id]);
+  return true;
+}
+```
+
+```fn
+function update_row(c: number, uid: number, id: number, name: string, meal: string, portions: float, kcal: number, est: number): boolean {
+  db.exec(c, "update entries set name = ?, meal = ?, portions = ?, kcal = ?, est = ? where user_id = ? and id = ?", [name, meal, portions, kcal, est, uid, id]);
   return true;
 }
 ```
