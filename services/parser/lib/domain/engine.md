@@ -898,6 +898,10 @@ function apply_corrections(toks: list, matches: list, corrections: map): list {
         m = put(m, "start", i);
         m = put(m, "len", len(kw));
         m = put(m, "score", 999);
+        // الرقم ده المستخدم كتبه بنفسه، فلازم يبان إنه من عنده مش من الجدول.
+        if int_or(str(get(c, "own")), 0) == 1 {
+          m = put(m, "src", "من عندك");
+        }
         push(out, m);
         let k = i;
         while (k < i + len(kw)) {
