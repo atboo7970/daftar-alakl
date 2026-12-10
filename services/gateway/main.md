@@ -363,6 +363,22 @@ if (is_none(raw)) {
 return respond(200, as_json(raw));
 ```
 
+```route:POST /api/merge
+let sid = sid_of(req);
+if (len(sid) == 0) {
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let body = get(req, "body");
+let payload = {};
+payload = put(payload, "token", sid);
+payload = put(payload, "ids", get(body, "ids"));
+let raw = http_post("http://127.0.0.1:8813/merge", json.stringify(payload), "application/json");
+if (is_none(raw)) {
+  return respond(503, down("الدفتر"));
+}
+return respond(200, as_json(raw));
+```
+
 ```route:POST /api/undo
 let sid = sid_of(req);
 if (len(sid) == 0) {
