@@ -118,11 +118,15 @@ function fixBox(e, host) {
       return;
     }
     items.forEach((it) => {
+      const nm2 = it.n || it.name || '';
+      const kc2 = Number(it.k || it.kcal || 0);
+      const un2 = it.u || it.unit || '';
+      if (!nm2) return;
       const b = document.createElement('button');
       b.className = 'chip';
-      b.textContent = it.name + (it.kcal ? ' · ' + num(it.kcal) + ' سعرة' : '');
+      b.textContent = nm2 + (kc2 ? ' · ' + num(kc2) + ' سعرة' : '');
       b.addEventListener('click', async () => {
-        await post('/api/update', {id: e.id, name: it.name, kcal: it.kcal, unit: it.unit, est: 0});
+        await post('/api/update', {id: e.id, name: nm2, kcal: kc2, unit: un2, est: 0});
         load();
       });
       res.appendChild(b);
