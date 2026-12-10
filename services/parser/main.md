@@ -332,6 +332,58 @@ function is_modifier(w: string): boolean {
 }
 ```
 
+```fn
+function form_word_in(toks: list): boolean {
+  let forms = ["ساندوتش", "سندوتش", "عيش", "خبز", "رغيف", "توست"];
+  for t in toks {
+    for f in forms {
+      if str(t) == f {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function has_opt(opts: list, name: string): boolean {
+  for o in opts {
+    if str(get(o, "name")) == name {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function shares_token(name: string, toks: list): boolean {
+  for t in toks {
+    let w = str(t);
+    if len(w) >= 3 and contains(name, w) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function bread_like(unit: string, name: string): boolean {
+  let words = ["ساندوتش", "سندوتش", "رغيف", "عيش", "خبز", "توست", "بيتزا", "برجر", "فطير"];
+  for w in words {
+    if unit == w {
+      return true;
+    }
+    if contains(name, w) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
 ```route:POST /parse
 let text = body_text(req, "text");
 let today = body_text(req, "today");
@@ -375,7 +427,18 @@ if (type_of(mm) == "list") {
     one = put(one, "conf", int_or(str(get(m, "conf")), 100));
     one = put(one, "src", str(unwrap_or(get(m, "src"), "")));
     one = put(one, "sid", str(unwrap_or(get(m, "sid"), "")));
-    if (int_or(str(unwrap_or(get(m, "near"), 0)), 0) == 1) {
+    // المطابقة لازم تستاهل: «ساندوتش تندوري» مش «اندومي».
+    // لو الجملة فيها كلمة شكل (ساندوتش/عيش/خبز) والمرشح مالوش أي كلمة مشتركة
+    // مع كلامه ومش من عيلة العيش، يبقى سؤال بالمرشح مش سطر غلط.
+    let earned = true;
+    if (form_word_in(toks)) {
+      let nm4 = str(get(m, "name"));
+      let un4 = str(get(m, "unit"));
+      if (not bread_like(un4, nm4) and not shares_token(nm4, toks)) {
+        earned = false;
+      }
+    }
+    if (int_or(str(unwrap_or(get(m, "near"), 0)), 0) == 1 or not earned) {
       // القريب بيتعرض كسؤال بس، مش سطر مسجّل: التسجيل الغلط أغلى من سؤال.
       push(nears, one);
     } else {
@@ -456,7 +519,9 @@ if (type_of(unknown) == "list" and nothing_logged and (unknown_dish or not did_e
               o = put(o, "unit", str(get(it, "u")));
               o = put(o, "kcal", int_or(str(get(it, "k")), 0));
               o = put(o, "grams", int_or(str(get(it, "g")), 150));
-              push(opts, o);
+              if (not has_opt(opts, str(get(it, "n")))) {
+                push(opts, o);
+              }
             }
           }
         }
@@ -482,7 +547,7 @@ if (type_of(unknown) == "list" and nothing_logged and (unknown_dish or not did_e
 for nm in nears {
   let nw = str(at(toks, int_or(str(get(nm, "start")), 0)));
   // الكلمة دي المستخدم صحّحها قبل كده؟ خلاص مفيش سؤال تاني عنها.
-  if (asked < 2 and not is_corrected(nw, corrections)) {
+  if (asked < 1 and not is_corrected(nw, corrections)) {
     let one = [];
     let o = {};
     o = put(o, "name", str(get(nm, "name")));
