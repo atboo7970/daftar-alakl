@@ -339,6 +339,70 @@ out = put(out, "name", str(get(old, "name")));
 return respond(200, out);
 ```
 
+```route:POST /merge
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let body = get(req, "body");
+let ids = get(body, "ids");
+if (type_of(ids) != "list" or len(ids) < 2) {
+  db.close(c);
+  return respond(400, {"error": "محتاج سطرين على الأقل."});
+}
+let rows = [];
+for raw_id in ids {
+  let one = store.entry(c, uid, int_of(str(raw_id), 0));
+  if (len(keys(one)) > 0) {
+    push(rows, one);
+  }
+}
+if (len(rows) < 2) {
+  db.close(c);
+  return respond(404, {"error": "السطور مش موجودة."});
+}
+// أقدم سطر هو اللي بيفضل: وجبته زي ما هي، والمجموع بيتحط عليه.
+let keep = at(rows, 0);
+let keep_id = int_of(str(get(keep, "id")), 0);
+for r in rows {
+  let rid = int_of(str(get(r, "id")), 0);
+  if (rid < keep_id) {
+    keep = r;
+    keep_id = rid;
+  }
+}
+let name = str(get(keep, "name"));
+let meal = str(get(keep, "meal"));
+let portions = 0.0;
+let kcal = 0;
+let all_est = true;
+for r in rows {
+  portions = portions + num_of(str(get(r, "portions")), 1.0);
+  kcal = kcal + int_of(str(get(r, "kcal")), 0);
+  if int_of(str(get(r, "est")), 0) == 0 {
+    all_est = false;
+  }
+}
+// تقدير + حقيقة = حقيقة: العلامة بتروح لو أي سطر منهم كان من الجدول.
+let est = 0;
+if (all_est) {
+  est = 1;
+}
+store.update_row(c, uid, keep_id, name, meal, portions, kcal, est);
+for r in rows {
+  let rid = int_of(str(get(r, "id")), 0);
+  if (rid != keep_id) {
+    store.soft_delete(c, uid, rid);
+  }
+}
+db.close(c);
+return respond(200, {"ok": true, "id": keep_id, "name": name, "meal": meal, "portions": portions, "kcal": kcal, "est": est});
+```
+
 ```route:POST /undo
 let c = store.open();
 store.setup(c);
