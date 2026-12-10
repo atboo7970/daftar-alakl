@@ -168,6 +168,24 @@ function renderAdd(d) {
   const card = botCard();
   const items = d.items || [];
   if (!items.length) {
+    // الأكلة مش في الجدول: سؤال، ومفيش رقم مخترع يتسجل.
+    const asks0 = d.asks || [];
+    if (asks0.length) {
+      const a0 = asks0[0];
+      card.appendChild(el('div', 'lead', 'الأكلة دي مش في الجدول، ومش هسجل رقم من عندي.'));
+      card.appendChild(el('div', 'ask', a0.q ? a0.q : ('مش متأكد من «' + a0.word + '». تقصد إيه؟')));
+      const chips0 = el('div', 'chips');
+      (a0.options || []).forEach((o) => {
+        const nm0 = o.name || o.n || '';
+        const lbl0 = nm0 + (o.kcal ? ' · ' + num(o.kcal) + ' سعرة' : '');
+        const b0 = el('button', 'chip', lbl0);
+        b0.addEventListener('click', () => correctWith(a0.word, nm0, card));
+        chips0.appendChild(b0);
+      });
+      card.appendChild(chips0);
+      card.appendChild(el('div', 'meta', 'مش لاقيها؟ اكتب اسمها في الشات وأنا هحفظها ليك.'));
+      return;
+    }
     card.appendChild(el('div', 'lead', 'مش لاقي أكل في الكلام ده.'));
     const q = el('div', 'ask', 'اكتب اسم الأكلة زي ما بتقولها في البيت، زي: اكلت طبق كشري.');
     card.appendChild(q);
