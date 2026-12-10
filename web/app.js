@@ -183,6 +183,29 @@ function renderAdd(d) {
         chips0.appendChild(b0);
       });
       card.appendChild(chips0);
+      if (a0.needs_kcal) {
+        // مفيش مرشح في الجدول: بناخد الرقم منه هو، وبنحفظه عشان المرة الجاية تبقى معروفة.
+        const box = el('div', 'chips');
+        const inp = el('input');
+        inp.type = 'text';
+        inp.inputMode = 'numeric';
+        inp.placeholder = 'كام سعرة تقريبًا؟';
+        inp.className = 'kcalin';
+        const save = el('button', 'chip', 'احفظها');
+        save.addEventListener('click', async () => {
+          const n = parseInt(String(inp.value).replace(/[^0-9]/g, ''), 10);
+          if (!n) { inp.focus(); return; }
+          setBusy(save, true);
+          const j = await api('/api/correct', {phrase: a0.word, name: a0.word, kcal: n, unit: 'حصة'});
+          setBusy(save, false);
+          if (!j.ok) { errCard(j.error || 'مش قادر أحفظها.'); return; }
+          card.remove();
+          bubble('bot', 'تمام، «' + a0.word + '» = ' + num(n) + ' سعرة. هعرفها من المرة الجاية.');
+        });
+        box.appendChild(inp);
+        box.appendChild(save);
+        card.appendChild(box);
+      }
       card.appendChild(el('div', 'meta', 'مش لاقيها؟ اكتب اسمها في الشات وأنا هحفظها ليك.'));
       return;
     }
@@ -198,7 +221,11 @@ function renderAdd(d) {
     const row = el('div', 'item');
     const nm = el('div', 'nm', it.name);
     const house = (it.src === 'بيت' || !it.src);
-    const tag = el('span', 'badge', it.estimated ? 'تقدير' : (house ? 'تقديري' : ('المصدر: USDA ' + it.sid)));
+    let tagText = 'تقديري';
+    if (it.estimated) tagText = 'تقدير';
+    else if (it.src === 'من عندك') tagText = 'من عندك';
+    else if (!house) tagText = 'المصدر: USDA ' + it.sid;
+    const tag = el('span', 'badge', tagText);
     if (!house || it.estimated) tag.classList.add('badge-src');
     nm.appendChild(document.createTextNode(' '));
     nm.appendChild(tag);
