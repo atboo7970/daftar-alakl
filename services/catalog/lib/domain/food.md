@@ -19,6 +19,8 @@ module: food
 ```state
 prepared_ready: number = 0
 prepared_rows: list = []
+known_ready: number = 0
+known_words: map = {}
 ```
 
 ```fn
@@ -352,8 +354,53 @@ function digits(s: string): string {
 ```
 
 ```fn
+// النقطة والفاصلة بين رقمين فاصلة عشرية مش علامة ترقيم: «٢٠٠٫٦ جرام» كانت
+// بتتحول «٢٠٠ ٦» فالجرام يتقرا ٢٠٠، و«٠٫٢ كيلو» كانت تطلع صفر جرام.
+function is_digit_char(c: string): boolean {
+  if (len(c) != 1) {
+    return false;
+  }
+  for d in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] {
+    if c == d {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function keep_decimals(s: string): string {
+  let cs = chars(s);
+  let out = [];
+  let i = 0;
+  while (i < len(cs)) {
+    let c = str(at(cs, i));
+    if (c == "." or c == ",") {
+      // فاصلة عشرية بس لما يكون فيه رقم على الناحيتين، وإلا مسافة زي الأول.
+      let keep = 0;
+      if (i > 0 and i + 1 < len(cs)) {
+        if (is_digit_char(str(at(cs, i - 1))) and is_digit_char(str(at(cs, i + 1)))) {
+          keep = 1;
+        }
+      }
+      if (keep == 1) {
+        push(out, ".");
+      } else {
+        push(out, " ");
+      }
+    } else {
+      push(out, c);
+    }
+    i = i + 1;
+  }
+  return join(out, "");
+}
+```
+
+```fn
 function norm(s: string): string {
-  let t = lower(digits(s));
+  let t = keep_decimals(lower(digits(s)));
   t = replace(t, "أ", "ا");
   t = replace(t, "إ", "ا");
   t = replace(t, "آ", "ا");
@@ -375,8 +422,6 @@ function norm(s: string): string {
   t = replace(t, "؟", " ");
   t = replace(t, "!", " ");
   t = replace(t, "?", " ");
-  t = replace(t, ".", " ");
-  t = replace(t, ",", " ");
   t = replace(t, ":", " ");
   t = replace(t, "+", " ");
   t = replace(t, "-", " ");
@@ -1088,13 +1133,26 @@ function sim_name(a: map, b: map): number {
     d = 0 - d;
   }
   if (d > 1 or lev(aa, bb) > 2) {
+    // مسافة الحروف بترفض غلطتين في اسم قصير، والحروف الثلاثية المشتركة
+    // بتقيس نفس الحاجة أحسن. نفس عتبة sim وsim_p: ٠٫٨٠ من ٤ حروف.
+    if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
+      return 1;
+    }
     return 0;
   }
   let short = len(aa);
   if (len(bb) < short) {
     short = len(bb);
   }
-  if (short < 4 or same_pos(aa, bb) < short - 2) {
+  if (short < 4) {
+    return 0;
+  }
+  if (same_pos(aa, bb) < short - 2) {
+    // نفس السبب: الحروف اللي في مكانها مش المقياس الوحيد. لو نص الحروف
+    // الثلاثية مشترك، دي نفس الكلمة بغلطة مش كلمة تانية.
+    if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
+      return 1;
+    }
     return 0;
   }
   return 1;
@@ -1167,6 +1225,37 @@ function is_desc(w: string): boolean {
 ```
 
 ```fn
+// كل كلمة من الجدول لوحدها: بنستخدمها عشان نعرف الكلمة اللي وقعت في وسط
+// اسم مركّب هي أكلة (متتخطّاش) ولا كلمة زيادة زي «طبق» و«كده».
+function build_known1(): map {
+  let out = {};
+  for line in table() {
+    let f = row(line);
+    for p in phrases(f) {
+      let ws = [];
+      for w in tokens(p) {
+        push(ws, prep(str(w)));
+      }
+      if (len(ws) == 1) {
+        out = put(out, str(get(at(ws, 0), "stem")), "1");
+      }
+    }
+  }
+  return out;
+}
+```
+
+```fn
+function known1(): map {
+  if (known_ready == 0) {
+    known_words = build_known1();
+    known_ready = 1;
+  }
+  return known_words;
+}
+```
+
+```fn
 function find(toks: list): list {
   let out = [];
   let rows = rows_cached();
@@ -1185,6 +1274,7 @@ function find(toks: list): list {
     }
     let best = {};
     let bestlen = 0;
+    let bestspan = 0;
     let bestscore = 0;
     let bestconf = 100;
     // أقرب اسم لما مفيش مطابقة: بنعرضه كسؤال بدل ما نسجّل تخمين.
@@ -1258,13 +1348,58 @@ function find(toks: list): list {
             if (ln > bestlen) {
               best = f;
               bestlen = ln;
+              bestspan = ln;
               bestscore = total;
               bestconf = cnow;
             } else if (ln == bestlen and total > bestscore) {
               best = f;
               bestlen = ln;
+              bestspan = ln;
               bestscore = total;
               bestconf = cnow;
+            }
+          }
+          // نافذة كلمتين: اسم من كلمتين بيتقري لو كلمة زيادة (مش أكلة) وقعت
+          // بينهم: «ساندوتش طبق كبدة» = «ساندوتش كبدة». الكلمة اللي بتتخطّى
+          // لازم تكون مش أكلة ومش رقم، عشان «رز وسمك» متبقاش «رز بلبن».
+          if (ok == false and ln == 2 and i + 3 <= len(toks)) {
+            let s1 = sim_p(at(pt, i), at(ws, 0));
+            let s2 = 0;
+            if (s1 > 0) {
+              let skip = at(pt, i + 1);
+              let st_skip = str(get(skip, "stem"));
+              let is_food = 0;
+              if (str(unwrap_or(get(known1(), st_skip), "")) == "1") {
+                is_food = 1;
+              }
+              let is_num = 0;
+              if (float_or(str(get(skip, "raw")), -1.0) >= 0.0) {
+                is_num = 1;
+              }
+              if (is_food == 0 and is_num == 0) {
+                s2 = sim_p(at(pt, i + 2), at(ws, 1));
+                if (s2 == 0 and str(get(pm, "raw")) == str(get(f, "n"))) {
+                  s2 = sim_name(at(pt, i + 2), at(ws, 1));
+                }
+              }
+            }
+            if (s1 > 0 and s2 > 0) {
+              // عقوبة صغيرة: المطابقة الملزوقة بتكسب لو الاتنين موجودين.
+              let gtotal = (s1 + s2) * 10 + ln * 12 - 6;
+              if (str(get(pm, "raw")) == str(get(f, "n"))) {
+                gtotal = gtotal + 8;
+              }
+              if (int_or(str(get(r, "hi")), 0) == 1) {
+                gtotal = gtotal + 1;
+              }
+              let gconf = idiv(100 * (s1 + s2), 3 * ln) - 5;
+              if (ln > bestlen or (ln == bestlen and gtotal > bestscore)) {
+                best = f;
+                bestlen = ln;
+                bestspan = 3;
+                bestscore = gtotal;
+                bestconf = gconf;
+              }
             }
           }
         }
@@ -1277,13 +1412,13 @@ function find(toks: list): list {
       m = put(m, "kcal", int_or(str(get(best, "k")), 0));
       m = put(m, "grams", int_or(str(get(best, "g")), 150));
       m = put(m, "start", i);
-      m = put(m, "len", bestlen);
+      m = put(m, "len", bestspan);
       m = put(m, "score", bestscore);
       m = put(m, "conf", bestconf);
       m = put(m, "src", str(get(best, "src")));
       m = put(m, "sid", str(get(best, "sid")));
       push(out, m);
-      i = i + bestlen;
+      i = i + bestspan;
     } else {
       if (len(keys(containbest)) > 0) {
         // اسم من الجدول جوّه كلمته: بنعرضه كسؤال.

@@ -287,7 +287,7 @@ function need_asks(result: map, toks: list): list {
 ```fn
 function is_corrected(w: string, corrections: map): boolean {
   for k in keys(corrections) {
-    if k == w {
+    if engine.ckey(k) == engine.ckey(w) {
       return true;
     }
   }

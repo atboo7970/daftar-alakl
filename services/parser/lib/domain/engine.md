@@ -288,6 +288,29 @@ function bare(t: string): string {
 ```
 
 ```fn
+// مفتاح التصحيح: «فيكولا» و«الفيكولا» كلمة واحدة، وكذلك ة/ه وى/ي وأ/ا.
+// من غير ده، تصحيح المستخدم بيضيع أول ما يعيد الكلمة بـ«ال».
+function ckey(w: string): string {
+  let t = lower(w);
+  t = replace(t, "أ", "ا");
+  t = replace(t, "إ", "ا");
+  t = replace(t, "آ", "ا");
+  t = replace(t, "ة", "ه");
+  t = replace(t, "ى", "ي");
+  t = replace(t, "ئ", "ي");
+  t = replace(t, "ؤ", "و");
+  t = replace(t, "ـ", "");
+  if (starts_with(t, "ال") and len(t) > 4) {
+    t = substr(t, 2, len(t) - 2);
+  }
+  if (starts_with(t, "و") and len(t) > 3) {
+    t = substr(t, 1, len(t) - 1);
+  }
+  return t;
+}
+```
+
+```fn
 function tok_has(toks: list, word: string): boolean {
   for t in toks {
     if (bare(str(t)) == bare(word)) {
@@ -452,6 +475,9 @@ function portions(item_unit: string, item_grams: number, q: map): map {
       how = "تحويل";
     }
   }
+  // النسبة المضبوطة قبل التقريب: الجرامات والسعرات بتتحسب منها، والتقريب
+  // بيتأجل لآخر خطوة. لو قربنا هنا، «٢٠٠ جرام» على حصة ١٩٩ جم تطلع ٢٠١.
+  out = put(out, "pexact", p);
   out = put(out, "portions", round2(p));
   out = put(out, "assumed", assumed);
   out = put(out, "how", how);
@@ -819,7 +845,7 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
       }
     }
     let pr = portions(str(get(m, "unit")), int_or(str(get(m, "grams")), 150), q);
-    let kcal = int(float(int_or(str(get(m, "kcal")), 0)) * float_or(str(get(pr, "portions")), 1) + 0.5) + modadd;
+    let kcal = int(float(int_or(str(get(m, "kcal")), 0)) * float_or(str(get(pr, "pexact")), 1) + 0.5) + modadd;
     if (kcal < 0) {
       kcal = 0;
     }
@@ -829,7 +855,7 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     it = put(it, "unit_kcal", int_or(str(get(m, "kcal")), 0));
     let gbase = int_or(str(get(m, "grams")), 150);
     it = put(it, "portion_grams", gbase);
-    it = put(it, "grams", int(float_or(str(get(pr, "portions")), 1) * float(gbase) + 0.5));
+    it = put(it, "grams", int(float_or(str(get(pr, "pexact")), 1) * float(gbase) + 0.5));
     it = put(it, "portions", float_or(str(get(pr, "portions")), 1));
     it = put(it, "assumed", get(pr, "assumed"));
     it = put(it, "how", str(get(pr, "how")));
@@ -883,7 +909,7 @@ function apply_corrections(toks: list, matches: list, corrections: map): list {
       let ok = true;
       let j = 0;
       while (j < len(kw)) {
-        if (str(at(toks, i + j)) != str(at(kw, j))) {
+        if (ckey(str(at(toks, i + j))) != ckey(str(at(kw, j)))) {
           ok = false;
         }
         j = j + 1;
