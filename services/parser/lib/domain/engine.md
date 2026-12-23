@@ -288,6 +288,29 @@ function bare(t: string): string {
 ```
 
 ```fn
+// مفتاح التصحيح: «فيكولا» و«الفيكولا» كلمة واحدة، وكذلك ة/ه وى/ي وأ/ا.
+// من غير ده، تصحيح المستخدم بيضيع أول ما يعيد الكلمة بـ«ال».
+function ckey(w: string): string {
+  let t = lower(w);
+  t = replace(t, "أ", "ا");
+  t = replace(t, "إ", "ا");
+  t = replace(t, "آ", "ا");
+  t = replace(t, "ة", "ه");
+  t = replace(t, "ى", "ي");
+  t = replace(t, "ئ", "ي");
+  t = replace(t, "ؤ", "و");
+  t = replace(t, "ـ", "");
+  if (starts_with(t, "ال") and len(t) > 4) {
+    t = substr(t, 2, len(t) - 2);
+  }
+  if (starts_with(t, "و") and len(t) > 3) {
+    t = substr(t, 1, len(t) - 1);
+  }
+  return t;
+}
+```
+
+```fn
 function tok_has(toks: list, word: string): boolean {
   for t in toks {
     if (bare(str(t)) == bare(word)) {
@@ -883,7 +906,7 @@ function apply_corrections(toks: list, matches: list, corrections: map): list {
       let ok = true;
       let j = 0;
       while (j < len(kw)) {
-        if (str(at(toks, i + j)) != str(at(kw, j))) {
+        if (ckey(str(at(toks, i + j))) != ckey(str(at(kw, j)))) {
           ok = false;
         }
         j = j + 1;
