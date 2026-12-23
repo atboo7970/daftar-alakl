@@ -475,6 +475,9 @@ function portions(item_unit: string, item_grams: number, q: map): map {
       how = "تحويل";
     }
   }
+  // النسبة المضبوطة قبل التقريب: الجرامات والسعرات بتتحسب منها، والتقريب
+  // بيتأجل لآخر خطوة. لو قربنا هنا، «٢٠٠ جرام» على حصة ١٩٩ جم تطلع ٢٠١.
+  out = put(out, "pexact", p);
   out = put(out, "portions", round2(p));
   out = put(out, "assumed", assumed);
   out = put(out, "how", how);
@@ -842,7 +845,7 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
       }
     }
     let pr = portions(str(get(m, "unit")), int_or(str(get(m, "grams")), 150), q);
-    let kcal = int(float(int_or(str(get(m, "kcal")), 0)) * float_or(str(get(pr, "portions")), 1) + 0.5) + modadd;
+    let kcal = int(float(int_or(str(get(m, "kcal")), 0)) * float_or(str(get(pr, "pexact")), 1) + 0.5) + modadd;
     if (kcal < 0) {
       kcal = 0;
     }
@@ -852,7 +855,7 @@ function parse(text: string, toks: list, matches: list, corrections: map, today:
     it = put(it, "unit_kcal", int_or(str(get(m, "kcal")), 0));
     let gbase = int_or(str(get(m, "grams")), 150);
     it = put(it, "portion_grams", gbase);
-    it = put(it, "grams", int(float_or(str(get(pr, "portions")), 1) * float(gbase) + 0.5));
+    it = put(it, "grams", int(float_or(str(get(pr, "pexact")), 1) * float(gbase) + 0.5));
     it = put(it, "portions", float_or(str(get(pr, "portions")), 1));
     it = put(it, "assumed", get(pr, "assumed"));
     it = put(it, "how", str(get(pr, "how")));
