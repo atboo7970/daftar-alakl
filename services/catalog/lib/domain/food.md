@@ -354,8 +354,53 @@ function digits(s: string): string {
 ```
 
 ```fn
+// النقطة والفاصلة بين رقمين فاصلة عشرية مش علامة ترقيم: «٢٠٠٫٦ جرام» كانت
+// بتتحول «٢٠٠ ٦» فالجرام يتقرا ٢٠٠، و«٠٫٢ كيلو» كانت تطلع صفر جرام.
+function is_digit_char(c: string): boolean {
+  if (len(c) != 1) {
+    return false;
+  }
+  for d in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] {
+    if c == d {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+```fn
+function keep_decimals(s: string): string {
+  let cs = chars(s);
+  let out = [];
+  let i = 0;
+  while (i < len(cs)) {
+    let c = str(at(cs, i));
+    if (c == "." or c == ",") {
+      // فاصلة عشرية بس لما يكون فيه رقم على الناحيتين، وإلا مسافة زي الأول.
+      let keep = 0;
+      if (i > 0 and i + 1 < len(cs)) {
+        if (is_digit_char(str(at(cs, i - 1))) and is_digit_char(str(at(cs, i + 1)))) {
+          keep = 1;
+        }
+      }
+      if (keep == 1) {
+        push(out, ".");
+      } else {
+        push(out, " ");
+      }
+    } else {
+      push(out, c);
+    }
+    i = i + 1;
+  }
+  return join(out, "");
+}
+```
+
+```fn
 function norm(s: string): string {
-  let t = lower(digits(s));
+  let t = keep_decimals(lower(digits(s)));
   t = replace(t, "أ", "ا");
   t = replace(t, "إ", "ا");
   t = replace(t, "آ", "ا");
@@ -377,8 +422,6 @@ function norm(s: string): string {
   t = replace(t, "؟", " ");
   t = replace(t, "!", " ");
   t = replace(t, "?", " ");
-  t = replace(t, ".", " ");
-  t = replace(t, ",", " ");
   t = replace(t, ":", " ");
   t = replace(t, "+", " ");
   t = replace(t, "-", " ");
