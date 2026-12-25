@@ -39,7 +39,7 @@
     <div id="import-msg" class="hint" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="card">
+  <div class="card danger-zone">
     <h2>امسح حسابي</h2>
     <p>الحذف بيشيل سطورك وتصحيحاتك وجلساتك والحساب نفسه من الداتابيز، مش بيعلّمها ممسوحة. مفيش رجوع، ومفيش نسخة إلا اللي نزّلتها بنفسك.</p>
     <label class="field">
@@ -50,11 +50,15 @@
       <span class="label">اكتب «امسح» تأكيد</span>
       <input class="input" id="confirm" autocomplete="off">
     </label>
-    <button class="btn btn-primary" id="wipe">امسح حسابي</button>
+    <button class="btn btn-danger btn-block" id="wipe">امسح حسابي</button>
     <div id="wipe-msg" class="hint" role="status" aria-live="polite"></div>
   </div>
 </div>
 <style>
+.danger-zone { margin-block-start: 28px; border: 1px solid var(--danger-200, #f3b6b6); border-radius: var(--r-md, 14px); }
+.danger-zone h2 { color: var(--danger-500, #b42318); }
+.btn-danger { background: var(--danger-500, #b42318); color: #fff; }
+.btn-danger:hover { background: #8f1c13; }
 .pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pick input[type=file] { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; overflow: hidden; }
 .pick .hint { margin: 0; }
