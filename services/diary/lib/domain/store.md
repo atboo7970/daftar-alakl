@@ -213,3 +213,97 @@ function corrections(c: number, uid: number): map {
   return out;
 }
 ```
+
+```fn
+function user_hash(c: number, uid: number): string {
+  let rows = db.query(c, "select hash from users where id = ?", [uid]);
+  if (len(rows) == 0) {
+    return "";
+  }
+  return str(get(at(rows, 0), "hash"));
+}
+```
+
+```fn
+function rows_with(c: number, sql: string, uid: number): number {
+  let rows = db.query(c, sql, [uid]);
+  if (len(rows) == 0) {
+    return 0;
+  }
+  return int_or(str(unwrap_or(get(at(rows, 0), "n"), 0)), 0);
+}
+```
+
+## الحذف الحقيقي والتصدير
+
+الحذف اللي فوق ناعم، وده صح للتراجع. لكن الحساب نفسه لما صاحبه يطلبه بيتشال:
+سطوره، تصحيحاته، جلساته، والصف بتاعه. مفيش حذف مباشر على الفوليوم من بره —
+الباب هو اللي بيمسح، وبيرجّع عدد اللي اتمسح من كل جدول عشان يبان إنه مسح فعلًا.
+
+التصدير بيقرا السطور والتصحيحات في نفس اللحظة (transaction واحد)، فالملف
+اللي بينزل هو صورة واحدة، مش نص كتابة.
+
+```fn
+function purge_user(c: number, uid: number): map {
+  let n_entries = rows_with(c, "select count(*) as n from entries where user_id = ?", uid);
+  let n_corr = rows_with(c, "select count(*) as n from corrections where user_id = ?", uid);
+  let n_sessions = rows_with(c, "select count(*) as n from sessions where user_id = ?", uid);
+  db.exec(c, "delete from entries where user_id = ?", [uid]);
+  db.exec(c, "delete from corrections where user_id = ?", [uid]);
+  db.exec(c, "delete from sessions where user_id = ?", [uid]);
+  db.exec(c, "delete from users where id = ?", [uid]);
+  let out = {};
+  out = put(out, "entries", n_entries);
+  out = put(out, "corrections", n_corr);
+  out = put(out, "sessions", n_sessions);
+  return out;
+}
+```
+
+```fn
+function snapshot_begin(c: number): boolean {
+  db.exec(c, "begin immediate", []);
+  return true;
+}
+```
+
+```fn
+function snapshot_end(c: number): boolean {
+  db.exec(c, "commit", []);
+  return true;
+}
+```
+
+```fn
+function export_entries(c: number, uid: number): list {
+  return db.query(c, "select day, meal, name, unit, portions, kcal, est, made_ms from entries where user_id = ? order by id", [uid]);
+}
+```
+
+```fn
+function export_corrections(c: number, uid: number): list {
+  return db.query(c, "select phrase, name, unit, kcal, grams, own, made_ms from corrections where user_id = ? order by phrase", [uid]);
+}
+```
+
+```fn
+function import_entry(c: number, uid: number, day: string, meal: string, name: string, unit: string, portions: float, kcal: number, est: number, made_ms: number): number {
+  let rows = db.query(c, "select id from entries where user_id = ? and day = ? and meal = ? and name = ? and portions = ? and kcal = ? and made_ms = ?", [uid, day, meal, name, portions, kcal, made_ms]);
+  if (len(rows) > 0) {
+    return 0;
+  }
+  db.exec(c, "insert into entries (user_id, day, meal, name, unit, portions, kcal, est, made_ms, deleted_ms) values (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)", [uid, day, meal, name, unit, portions, kcal, est, made_ms]);
+  return 1;
+}
+```
+
+```fn
+function import_correction(c: number, uid: number, phrase: string, name: string, unit: string, kcal: number, grams: number, own: number, made_ms: number): number {
+  let rows = db.query(c, "select phrase from corrections where user_id = ? and phrase = ?", [uid, phrase]);
+  if (len(rows) > 0) {
+    return 0;
+  }
+  db.exec(c, "insert into corrections (user_id, phrase, name, unit, kcal, grams, own, made_ms) values (?, ?, ?, ?, ?, ?, ?, ?)", [uid, phrase, name, unit, kcal, grams, own, made_ms]);
+  return 1;
+}
+```
