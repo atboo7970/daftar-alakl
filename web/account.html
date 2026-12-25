@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>حسابي — دفتر الأكل</title>
+<link rel="stylesheet" href="/app.css?v=17">
+  <link rel="manifest" href="/manifest.webmanifest?v=10">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#1f6f4a">
+</head>
+<body>
+<header class="bar">
+  <a class="navlink" href="/">الشات</a>
+  <div class="brand">حسابي</div>
+  <div class="navbtns"><a class="navlink" href="/month.html">الشهر</a></div>
+  <a class="midad" href="https://github.com/midadlang/midad" target="_blank" rel="noopener" title="مكتوبة بلغة مداد" aria-label="مداد على GitHub"><svg viewBox="0 0 208 128" aria-hidden="true"><path d="M27.5 7.5 H180.5 L200.5 27.5 V100.5 L180.5 120.5 H27.5 L7.5 100.5 V27.5 Z" fill="none" stroke="currentColor" stroke-width="15" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M30 98 V30 H50 L70 55 L90 30 H110 V98 H90 V59 L78 71 H62 L50 59 V98 Z" fill="currentColor"/><path class="accent" d="M145.0 28 H165.0 V44 L145.0 68 Z" fill="currentColor"/><circle class="accent" cx="156" cy="92" r="12" fill="currentColor"/></svg><span>مداد</span></a>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h2>نسخة من بياناتي</h2>
+    <p class="hint">ملف JSON فيه كل سطورك وتصحيحاتك، صورة واحدة من الداتابيز. خزّنه عندك، وتقدر ترجّعه على أي حساب.</p>
+    <button class="btn btn-secondary" id="export">نزّل نسختي</button>
+    <div id="export-msg" class="hint" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>استعادة نسخة</h2>
+    <p class="hint">اختار ملف النسخة اللي نزّلته. السطور اللي موجودة عندك بالفعل مش هتتكرر.</p>
+    <div class="field">
+      <span class="label">ملف النسخة</span>
+      <div class="pick">
+        <input type="file" id="file" accept="application/json,.json">
+        <label class="btn btn-secondary btn-sm" for="file">اختار ملف</label>
+        <span class="hint" id="fname">مفيش ملف مختار</span>
+      </div>
+    </div>
+    <button class="btn btn-secondary" id="import" disabled>استعيد النسخة</button>
+    <div id="import-msg" class="hint" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>امسح حسابي</h2>
+    <p>الحذف بيشيل سطورك وتصحيحاتك وجلساتك والحساب نفسه من الداتابيز، مش بيعلّمها ممسوحة. مفيش رجوع، ومفيش نسخة إلا اللي نزّلتها بنفسك.</p>
+    <label class="field">
+      <span class="label">كلمة السر</span>
+      <input class="input" id="pw" type="password" autocomplete="current-password">
+    </label>
+    <label class="field">
+      <span class="label">اكتب «امسح» تأكيد</span>
+      <input class="input" id="confirm" autocomplete="off">
+    </label>
+    <button class="btn btn-primary" id="wipe">امسح حسابي</button>
+    <div id="wipe-msg" class="hint" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<style>
+.pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pick input[type=file] { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; overflow: hidden; }
+.pick .hint { margin: 0; }
+</style>
+<script>
+const msg = (id, text) => { document.getElementById(id).textContent = text; };
+
+async function call(path, body) {
+  const r = await fetch(path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})});
+  return await r.json();
+}
+
+document.getElementById('export').addEventListener('click', async () => {
+  msg('export-msg', '…');
+  try {
+    const j = await call('/api/export', {});
+    if (!j.ok) { msg('export-msg', j.error || 'مش قادر أنزّل النسخة.'); return; }
+    const name = 'daftar-' + (j.user && j.user.username ? j.user.username : 'backup') + '-' + (j.exported_ms || Date.now()) + '.json';
+    const blob = new Blob([JSON.stringify(j, null, 1)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    msg('export-msg', 'نزلت: ' + (j.entries || []).length + ' سطر و' + (j.corrections || []).length + ' تصحيح.');
+  } catch (e) {
+    msg('export-msg', 'مش قادر أوصل للسيرفر.');
+  }
+});
+
+document.getElementById('file').addEventListener('change', () => {
+  const f = document.getElementById('file').files[0];
+  document.getElementById('fname').textContent = f ? f.name : 'مفيش ملف مختار';
+  document.getElementById('import').disabled = !f;
+});
+
+document.getElementById('import').addEventListener('click', async () => {
+  const f = document.getElementById('file').files[0];
+  if (!f) { msg('import-msg', 'اختار ملف الأول.'); return; }
+  msg('import-msg', '…');
+  try {
+    const text = await f.text();
+    const data = JSON.parse(text);
+    const j = await call('/api/import', {data});
+    if (!j.ok) { msg('import-msg', j.error || 'الملف مش مقروء.'); return; }
+    msg('import-msg', 'رجع ' + j.entries + ' سطر و' + j.corrections + ' تصحيح، و' + j.skipped + ' كان موجود أصلًا.');
+  } catch (e) {
+    msg('import-msg', 'الملف مش JSON سليم.');
+  }
+});
+
+document.getElementById('wipe').addEventListener('click', async () => {
+  const pw = document.getElementById('pw').value;
+  const word = document.getElementById('confirm').value.trim();
+  if (word !== 'امسح') { msg('wipe-msg', 'اكتب «امسح» في خانة التأكيد.'); return; }
+  if (!pw) { msg('wipe-msg', 'محتاج كلمة السر.'); return; }
+  msg('wipe-msg', '…');
+  try {
+    const j = await call('/api/wipe', {password: pw});
+    if (!j.ok) { msg('wipe-msg', j.error || 'الحذف مش حاصل.'); return; }
+    msg('wipe-msg', 'اتمسح: ' + j.entries + ' سطر، ' + j.corrections + ' تصحيح، والحساب. بنودّيك على صفحة حساب جديد.');
+    setTimeout(() => { location.href = '/register.html'; }, 2200);
+  } catch (e) {
+    msg('wipe-msg', 'مش قادر أوصل للسيرفر.');
+  }
+});
+
+fetch('/api/me').then(r => r.json()).then(j => { if (!j.ok) { location.href = '/login.html'; } });
+</script>
+</body>
+</html>
