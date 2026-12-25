@@ -22,6 +22,11 @@ permissions:
 - `/update` و`/delete` و`/undo` — تعديل، مسح ناعم، وتراجع.
 - `/day` و`/month` — اليوم والشهر.
 - `/correction` و`/corrections` — اللي المستخدم صحّحه، بيتخزن عشان المرة الجاية.
+- `/export` و`/import` — نسخة من بيانات الحساب في ملف، واستعادتها على أي حساب.
+- `/wipe` — حذف الحساب نفسه: سطوره وتصحيحاته وجلساته وصفه، بعد كلمة السر.
+
+الحذف اللي في `/delete` ناعم عشان التراجع، لكن `/wipe` حذف حقيقي: صفوف بتتشال
+من الجداول، والرد بيقول عدد اللي اتمسح من كل جدول عشان يبان إنه مسح فعلًا.
 
 كل مسار محتاج `token` (في البادي أو الكويري)، ومفيش صف بيتقري أو بيتكتب من غير
 `user_id` بتاع صاحب التوكن.
@@ -598,4 +603,133 @@ out3 = put(out3, "remaining", goal - total);
 out3 = put(out3, "by_meal", by);
 out3 = put(out3, "entries", rows);
 return respond(200, out3);
+```
+
+```route:POST /wipe
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let pw = bget(req, "password");
+if (len(pw) == 0) {
+  db.close(c);
+  return respond(400, {"ok": false, "error": "الحذف محتاج كلمة السر بتاعتك تأكيد."});
+}
+if (not auth.verify_password(pw, store.user_hash(c, uid))) {
+  db.close(c);
+  return respond(403, {"ok": false, "error": "كلمة السر مش صح. الحساب زي ما هو."});
+}
+let counts = store.purge_user(c, uid);
+db.close(c);
+let out = counts;
+out = put(out, "ok", true);
+out = put(out, "username", str(get(u, "username")));
+return respond(200, out);
+```
+
+```route:POST /export
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+// صورة واحدة: القراءتين في نفس اللحظة، مش نص كتابة.
+store.snapshot_begin(c);
+let rows = store.export_entries(c, uid);
+let corr = store.export_corrections(c, uid);
+store.snapshot_end(c);
+let who = {};
+who = put(who, "username", str(get(u, "username")));
+who = put(who, "goal", int_of(str(get(u, "goal")), 2200));
+who = put(who, "mode", str(get(u, "mode")));
+let out = {};
+out = put(out, "ok", true);
+out = put(out, "app", "daftar-alakl");
+out = put(out, "version", 1);
+out = put(out, "exported_ms", time.now());
+out = put(out, "user", who);
+out = put(out, "entries", rows);
+out = put(out, "corrections", corr);
+db.close(c);
+return respond(200, out);
+```
+
+```route:POST /import
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let body = get(req, "body");
+let data = get(body, "data");
+if (type_of(data) != "map") {
+  db.close(c);
+  return respond(400, {"ok": false, "error": "مفيش ملف نسخة في الطلب."});
+}
+let version = int_or(str(unwrap_or(get(data, "version"), 0)), 0);
+if (version != 1) {
+  db.close(c);
+  return respond(400, {"ok": false, "error": "الملف ده مش نسخة من دفتر الأكل (version 1)."});
+}
+let items = get(data, "entries");
+if (type_of(items) != "list") {
+  db.close(c);
+  return respond(400, {"ok": false, "error": "الملف مفيهوش سطور."});
+}
+let added = 0;
+let skipped = 0;
+for it in items {
+  let name = str(unwrap_or(get(it, "name"), ""));
+  let day = str(unwrap_or(get(it, "day"), ""));
+  if (len(name) == 0 or len(day) != 10) {
+    skipped = skipped + 1;
+  } else {
+    let meal = str(unwrap_or(get(it, "meal"), "غدا"));
+    if (len(meal) == 0) {
+      meal = "غدا";
+    }
+    let n = store.import_entry(c, uid, day, meal, name, str(unwrap_or(get(it, "unit"), "")), float_or(str(unwrap_or(get(it, "portions"), 1)), 1.0), int_or(str(unwrap_or(get(it, "kcal"), 0)), 0), int_or(str(unwrap_or(get(it, "est"), 0)), 0), int_or(str(unwrap_or(get(it, "made_ms"), 0)), 0));
+    if (n == 1) {
+      added = added + 1;
+    } else {
+      skipped = skipped + 1;
+    }
+  }
+}
+let cadd = 0;
+let cskip = 0;
+let corr = get(data, "corrections");
+if (type_of(corr) == "list") {
+  for cr in corr {
+    let phrase = str(unwrap_or(get(cr, "phrase"), ""));
+    let cname = str(unwrap_or(get(cr, "name"), ""));
+    if (len(phrase) == 0 or len(cname) == 0) {
+      cskip = cskip + 1;
+    } else {
+      let m = store.import_correction(c, uid, phrase, cname, str(unwrap_or(get(cr, "unit"), "")), int_or(str(unwrap_or(get(cr, "kcal"), 0)), 0), int_or(str(unwrap_or(get(cr, "grams"), 150)), 150), int_or(str(unwrap_or(get(cr, "own"), 0)), 0), int_or(str(unwrap_or(get(cr, "made_ms"), 0)), 0));
+      if (m == 1) {
+        cadd = cadd + 1;
+      } else {
+        cskip = cskip + 1;
+      }
+    }
+  }
+}
+db.close(c);
+let out = {};
+out = put(out, "ok", true);
+out = put(out, "entries", added);
+out = put(out, "corrections", cadd);
+out = put(out, "skipped", skipped + cskip);
+return respond(200, out);
 ```
