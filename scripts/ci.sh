@@ -44,6 +44,21 @@ if ! curl -fsS -o /dev/null "http://127.0.0.1:8810/health" 2>/dev/null; then
   exit 1
 fi
 
+# الخدمة بتقوم على /health قبل ما الجدول يبقى جاهز، وأول طلب على الآلة البطيئة
+# بيرجع ٥٠٠. بنسخّن بطلب حقيقي بدل ما البوابة تفشل على السباق ده.
+echo "== تسخين"
+i=0
+while [ "$i" -lt 40 ]; do
+  pcode=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:8812/parse" -H 'content-type: application/json' -d '{"text":"اكلت بيضة","today":"2026-12-09","hour":13}' || true)
+  ccode=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:8811/item" -H 'content-type: application/json' -d '{"name":"بيض مقلي"}' || true)
+  if [ "$pcode" = "200" ] && [ "$ccode" = "200" ]; then
+    echo "دافي (محاولة $i)"
+    break
+  fi
+  i=$((i + 1))
+  sleep 1
+done
+
 echo "== بوابة الحالات"
 if ! python3 tests/gate.py; then
   echo "البوابة حمرا — التفاصيل فوق." >&2
