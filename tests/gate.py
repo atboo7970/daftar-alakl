@@ -41,7 +41,8 @@ def parse(text, today=TODAY, tries=4):
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read().decode())
         except urllib.error.HTTPError as e:
-            if e.code != 503:
+            # ٥٠٣ = خدمة مشغولة، و٥٠٠ في أول طلب بعد ما الخدمة تقوم = لسه بتسخّن.
+            if e.code not in (500, 502, 503):
                 raise
             last = e
         except urllib.error.URLError as e:
