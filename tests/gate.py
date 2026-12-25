@@ -106,7 +106,10 @@ SCORERS = {"items": score_items, "name": score_name, "grams": score_grams}
 
 
 def one(case, today, fn):
-    got = parse(case["text"], today)
+    try:
+        got = parse(case["text"], today)
+    except Exception as e:
+        raise RuntimeError("الجملة اللي كسرت الطلب: %r — %s" % (case["text"], e))
     asks = got.get("asks") or []
     verdict, detail = fn(case, got, asks)
     return case["text"], verdict, detail, [a.get("word") for a in asks]
@@ -118,7 +121,7 @@ def run_set(name, kind):
     cases = [c for c in cases if c.get("scored") is not False]
     counts = {"n": 0, "ok": 0, "wrong": 0, "ask": 0, "miss": 0}
     bad = []
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("GATE_WORKERS", "1"))) as pool:
         results = list(pool.map(lambda c: one(c, today, fn), cases))
     for text, verdict, detail, asks in results:
         counts["n"] += 1
