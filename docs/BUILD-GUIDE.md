@@ -360,6 +360,12 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', fitV
 | بتقيس إيه | الشكل الأساسي للفهم | التعميم على صيغ جديدة | الرقم الأمين | العامية واللاتيني والأرقام | الرياضة والتقريب والحالات الطارفة |
 | اللي طلع | الأساس اللي بنى عليه المحرّك | مقياس التعميم الأول بعد التصليحات | ١٨ من ٢٠ كمية، والغلطتين كانوا في حسابي أنا | 86.7% أكل صح، 36% كمية بس | ٢٠ من ٢٠، و٣١٢ حالة على الـAPI |
 
+**البوابة:** `.github/workflows/ci.yml` بيشغّل `scripts/ci.sh` على أي PR: `midad check`،
+والخدمات الأربع، وبعدهم `tests/gate.py` — اللي بيقيس المجموعات كلها (الخمسة القديمة
+ومجموعات الصوت والأغلاط والـ١٩٠ جملة) وبيقارنها بأرضيات في `tests/cases/floors.json` —
+وبعده `tests/doors.py` للحذف والتصدير والاستعادة. الأرضية بتتحرك لفوق بس، والحالات
+الحمرا المعروفة مكتوبة بسببها في نفس الملف، فالبوابة بتفشل على الانحدار مش على التاريخ.
+
 أهم فكرة في الاختبارات دي: الأرقام المتوقعة بتتحسب من القاعدة المكتوبة، مش من الكود. ملف اختبار الكميات بيقرا الجملة، وبيطبّق قاعدة الحصص زي ما هي مكتوبة في التوثيق، ويقارن باللي السيرفر طلعه. لو الكود انحرف عن القاعدة، الفرق بيبان، حتى لو الكود «شغال».
 
 ```
@@ -487,6 +493,9 @@ services:
 midad check .                     # types, linter, permissions
 midad run .                       # serve on the port the grant names
 scripts/test.sh                   # نسخ shared + midad check + الخمس مجموعات
+scripts/ci.sh                     # بوابة الـCI: check + الخدمات + الحالات + بوابين الحساب
+python3 tests/gate.py             # بوابة الحالات (أرضيات في tests/cases/floors.json)
+python3 tests/doors.py            # الحذف الحقيقي والتصدير والاستعادة
 
 python3 tests/run.py              # 46 sentences, written before tuning
 python3 tests/run.py tests/cases/holdout.json

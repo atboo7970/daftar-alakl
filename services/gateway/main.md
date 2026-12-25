@@ -443,3 +443,48 @@ if (is_none(raw)) {
 }
 return respond(200, as_json(raw));
 ```
+
+```route:POST /api/wipe
+let sid = sid_of(req);
+if (len(sid) == 0) {
+  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+}
+let payload = {};
+payload = put(payload, "token", sid);
+payload = put(payload, "password", bget(req, "password"));
+let raw = http_post("http://127.0.0.1:8813/wipe", json.stringify(payload), "application/json");
+if (is_none(raw)) {
+  return respond(503, down("الدفتر"));
+}
+return respond(200, as_json(raw));
+```
+
+```route:POST /api/export
+let sid = sid_of(req);
+if (len(sid) == 0) {
+  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+}
+let payload = {};
+payload = put(payload, "token", sid);
+let raw = http_post("http://127.0.0.1:8813/export", json.stringify(payload), "application/json");
+if (is_none(raw)) {
+  return respond(503, down("الدفتر"));
+}
+return respond(200, as_json(raw));
+```
+
+```route:POST /api/import
+let sid = sid_of(req);
+if (len(sid) == 0) {
+  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+}
+let body = get(req, "body");
+let payload = {};
+payload = put(payload, "token", sid);
+payload = put(payload, "data", get(body, "data"));
+let raw = http_post("http://127.0.0.1:8813/import", json.stringify(payload), "application/json");
+if (is_none(raw)) {
+  return respond(503, down("الدفتر"));
+}
+return respond(200, as_json(raw));
+```
