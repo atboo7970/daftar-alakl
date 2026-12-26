@@ -89,8 +89,25 @@ while [ "$i" -lt 20 ]; do
   i=$((i + 1))
   sleep 0.2
 done
+guard=0
 if ! python3 tests/fivehundred.py; then
-  echo "حارس اللوج أحمر: ٥٠٠ بيعدّي من غير سطر في اللوج بيقول سببه." >&2
+  echo "حارس اللوج أحمر: ٥xx بيعدّي من غير سطر في اللوج بيقول سببه." >&2
+  guard=1
+fi
+
+# نرجّع الجدول مكانه مهما كانت نتيجة الحارس، عشان أي حاجة بعدنا تلاقي منظومة كاملة.
+( cd "services/catalog" && exec "$MIDAD" run . >>"/tmp/daftar-catalog.log" 2>&1 ) &
+pids="$pids $!"
+i=0
+while [ "$i" -lt 40 ]; do
+  if curl -fsS -o /dev/null "http://127.0.0.1:8811/health" 2>/dev/null; then
+    break
+  fi
+  i=$((i + 1))
+  sleep 0.5
+done
+
+if [ "$guard" = "1" ]; then
   exit 1
 fi
 
