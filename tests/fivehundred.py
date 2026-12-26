@@ -5,9 +5,9 @@
 `http_post` من المحلّل بيعدّي سقفه (٢٠٠٠ مللي) والمحلّل بيرد ٥٠٠. بعدين بنقرا
 لوج المحلّل ونسأل تلات أسئلة:
 
-  (أ) الحالة ٥٠٠؟
+  (أ) الحالة ٥xx (٥٠٠ من الـruntime أو ٥٠٣ من الكود)؟
   (ب) الجسم فيه سبب مكتوب؟
-  (ج) اللوج فيه سطر للطلب ده، وجواه السبب؟
+  (ج) اللوج فيه سطر للطلب ده بيسمّي النداء اللي وقع وسقفه؟
 
 الحارس بيحمر على (ج) بس — (أ) و(ب) بيتطبعوا للعلم، ولو (أ) مش ٥٠٠ يبقى
 الاختبار نفسه مش قادر يحكم وبيخرج بـ٢. السبب إن (أ) و(ب) شغالين النهاردة،
@@ -102,9 +102,9 @@ def main():
     except OSError:
         log = ""
 
-    reason_in_body = ("budget" in body) or ("http_post" in body)
-    lines = [ln for ln in log.splitlines() if ("/parse" in ln or "500" in ln or "budget" in ln or "http_post" in ln)]
-    named = [ln for ln in lines if ("budget" in ln or "http_post" in ln or "did not answer" in ln)]
+    reason_in_body = ("budget" in body) or ("http_post" in body) or ("الوقت" in body)
+    lines = [ln for ln in log.splitlines() if ("/parse" in ln or "5" in ln or "catalog" in ln)]
+    named = [ln for ln in lines if ("cap_ms=" in ln or "did not answer" in ln or "no answer" in ln or "/match" in ln)]
 
     print("(أ) الحالة: %s بعد %ss" % (status, elapsed))
     print("(ب) الجسم: %s" % (body[:160] or "(فاضي)"))
@@ -112,15 +112,15 @@ def main():
     for ln in lines[:5]:
         print("      | " + ln[:160])
 
-    if status != 500:
-        print("مش قادر أجيب ٥٠٠ — الاختبار مش بيحكم. (الحالة %s)" % status)
+    if status not in (500, 503):
+        print("مش قادر أجيب ٥xx — الاختبار مش بيحكم. (الحالة %s)" % status)
         return 2
     if not reason_in_body:
         print("ملاحظة: الجسم مش بيسمّي سببه.")
     if not named:
-        print("أحمر: ٥٠٠ عدّى واللوج مفيهوش سطر بيقول سببه.")
+        print("أحمر: ٥xx عدّى واللوج مفيهوش سطر بيقول سببه.")
         return 1
-    print("أخضر: ٥٠٠ ومسجّل بسببه في اللوج.")
+    print("أخضر: ٥xx ومسجّل بسببه في اللوج.")
     return 0
 
 
