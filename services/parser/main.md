@@ -37,10 +37,19 @@ function q(req: map, k: string): string {
 ```
 
 ```fn
+// سطر قبل النداء على الجدول. اللغة مابتديش تحكم في سقف `http_post` (٣ وسايط بس)،
+// والـruntime بيقطع النداء على ٢٠٠٠ مللي وبيرد ٥٠٠ من غير ما الكود يرجع له.
+// فالسطر ده هو اللي بيفضل في اللوج بيقول: أي نداء كان شغال، وإيه سقفه، وإمتى بدأ.
 function catalog_match(text: string): option {
   let payload = {};
   payload = put(payload, "text", text);
-  return http_post("http://127.0.0.1:8811/match", json.stringify(payload), "application/json");
+  let started = time.now();
+  print("catalog /match: url=http://127.0.0.1:8811/match cap_ms=2000 started_ms=" + str(started) + " text_len=" + str(len(text)));
+  let raw = http_post("http://127.0.0.1:8811/match", json.stringify(payload), "application/json");
+  if (is_none(raw)) {
+    print("catalog /match: no answer after " + str(time.now() - started) + "ms");
+  }
+  return raw;
 }
 ```
 
@@ -397,7 +406,7 @@ if (len(trim(text)) == 0) {
 let raw = catalog_match(text);
 let body = unwrap_or(raw, "");
 if (len(body) == 0) {
-  return respond(503, {"error": "خدمة الجدول مش شغالة.", "service": "catalog"});
+  return respond(503, {"error": "خدمة الجدول مش ردّت في الوقت (مشغولة أو واقعة). جرّب بعد لحظة.", "service": "catalog"});
 }
 let parsed = json.parse(body);
 if (type_of(parsed) != "map") {
@@ -578,7 +587,7 @@ if (len(today) != 10) {
 let raw = catalog_match(text);
 let body = unwrap_or(raw, "");
 if (len(body) == 0) {
-  return respond(503, {"error": "خدمة الجدول مش شغالة.", "service": "catalog"});
+  return respond(503, {"error": "خدمة الجدول مش ردّت في الوقت (مشغولة أو واقعة). جرّب بعد لحظة.", "service": "catalog"});
 }
 let parsed = json.parse(body);
 let toks = [];
