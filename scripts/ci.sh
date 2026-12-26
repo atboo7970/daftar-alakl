@@ -1,3 +1,4 @@
+# فخ: `midad check` بيطلع ok على دالة محدش بينادي عليها — اللي بيتفحص هو اللي متوصل بـroute بس (http_request عدّى في دالة مش مستخدمة، وطلع unknown function لما دخل route).
 #!/bin/sh
 # بوابة الـCI: اللي بيتشغّل على أي PR.
 # ١) نسخ shared/ و midad check لكل خدمة.
