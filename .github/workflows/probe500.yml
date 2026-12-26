@@ -32,4 +32,12 @@ jobs:
             echo '```'
             grep -E '^n=|cold start|warmup|Mem:|midad |^[0-9]+$' /tmp/probe.out || true
             echo '```'
+            echo '### لوج المحلّل (من غير سطور التشغيل)'
+            echo '```'
+            grep -vE 'listening on|stay interpreted' /tmp/probe-parser.log | head -40 || true
+            echo '```'
+            echo '### لوج الجدول'
+            echo '```'
+            grep -vE 'listening on|stay interpreted' /tmp/probe-catalog.log | head -40 || true
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
