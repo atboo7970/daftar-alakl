@@ -8,6 +8,9 @@ set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 MIDAD="${MIDAD:-midad}"
+# عين على كل طلب: الـruntime بيكتب سطر لكل طلب (الحالة والمدّة) لما المتغيّر ده يكون شغال.
+MIDAD_REQUEST_LOG=1
+export MIDAD_REQUEST_LOG
 cd "$ROOT"
 
 echo "== نسخ shared/"
@@ -21,6 +24,7 @@ done
 
 echo "== الخدمات"
 pids=""
+catalog_pid=""
 cleanup() {
   kill $pids 2>/dev/null || true
 }
@@ -28,6 +32,9 @@ trap cleanup EXIT INT TERM
 for s in catalog parser diary gateway; do
   ( cd "services/$s" && exec "$MIDAD" run . >"/tmp/daftar-$s.log" 2>&1 ) &
   pids="$pids $!"
+  if [ "$s" = "catalog" ]; then
+    catalog_pid=$!
+  fi
 done
 
 i=0
@@ -67,5 +74,41 @@ fi
 
 echo "== بوابين الحساب"
 python3 tests/doors.py
+
+# الحارس: ٥٠٠ بالعافية (سيرفر بطيء مكان الجدول) ولازم يبان في اللوج بسببه.
+# بنقفل الجدول هنا، فده آخر حاجة بتتجرّب.
+echo "== حارس اللوج (٥٠٠ لازم يبان بسببه)"
+if [ -n "$catalog_pid" ]; then
+  kill "$catalog_pid" 2>/dev/null || true
+fi
+i=0
+while [ "$i" -lt 20 ]; do
+  if ! curl -s -o /dev/null --max-time 1 "http://127.0.0.1:8811/health" 2>/dev/null; then
+    break
+  fi
+  i=$((i + 1))
+  sleep 0.2
+done
+guard=0
+if ! python3 tests/fivehundred.py; then
+  echo "حارس اللوج أحمر: ٥xx بيعدّي من غير سطر في اللوج بيقول سببه." >&2
+  guard=1
+fi
+
+# نرجّع الجدول مكانه مهما كانت نتيجة الحارس، عشان أي حاجة بعدنا تلاقي منظومة كاملة.
+( cd "services/catalog" && exec "$MIDAD" run . >>"/tmp/daftar-catalog.log" 2>&1 ) &
+pids="$pids $!"
+i=0
+while [ "$i" -lt 40 ]; do
+  if curl -fsS -o /dev/null "http://127.0.0.1:8811/health" 2>/dev/null; then
+    break
+  fi
+  i=$((i + 1))
+  sleep 0.5
+done
+
+if [ "$guard" = "1" ]; then
+  exit 1
+fi
 
 echo "== تمام: البوابة خضرا والبوابين شغالين."
