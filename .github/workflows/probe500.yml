@@ -24,4 +24,12 @@ jobs:
           echo "MIDAD=$RUNNER_TEMP/midad" >> "$GITHUB_ENV"
 
       - name: probe
-        run: sh scripts/probe500.sh
+        run: |
+          set -o pipefail
+          sh scripts/probe500.sh | tee /tmp/probe.out
+          {
+            echo '### probe500'
+            echo '```'
+            grep -E '^n=|cold start|warmup|Mem:|midad |^[0-9]+$' /tmp/probe.out || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
