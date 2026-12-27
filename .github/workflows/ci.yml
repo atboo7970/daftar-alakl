@@ -18,9 +18,13 @@ jobs:
 
       # نفس تعريف الإصدار اللي الـDockerfile بيستخدمه: midad-version.env.
       # سكربت واحد بينزّل ويتحقق (رقم منشور + حجم + sha الباينري) — مفيش رقم تاني هنا.
-      - name: midad (من midad-version.env)
+      # لو الخطوة دي فشلت، المشكلة تنزيل مش كود — الرسالة دي بتفرّق بينهم.
+      - name: midad (تنزيل من midad-version.env)
         run: |
-          sh scripts/get-midad.sh "$RUNNER_TEMP/midad"
+          if ! sh scripts/get-midad.sh "$RUNNER_TEMP/midad"; then
+            echo "::error::فشل تنزيل/تحقق باينري مداد — ده فشل شبكة أو إصدار، مش فشل كود."
+            exit 1
+          fi
           echo "MIDAD=$RUNNER_TEMP/midad" >> "$GITHUB_ENV"
 
       - name: shared + midad check + suites + doors
