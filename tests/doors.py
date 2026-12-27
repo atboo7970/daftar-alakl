@@ -49,8 +49,13 @@ def uid_of(username):
 
 
 class Client:
-    def __init__(self):
-        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def __init__(self, cookies=None):
+        self.jar = http.cookiejar.CookieJar()
+        for name, value in (cookies or {}).items():
+            self.jar.set_cookie(http.cookiejar.Cookie(
+                0, name, value, None, False, "127.0.0.1", False, False,
+                "/", True, False, None, False, None, None, {}))
+        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
 
     def _call(self, req):
         try:
@@ -175,5 +180,84 @@ def main():
     return 0
 
 
+
+
+# ---------------------------------------------------------------------------
+# حالات الرد: كوكي بايظ لازم يبقى ٤٠١، والدفتر الواقع لازم يبقى ٥٠٣.
+#
+# البوابة بتنادي الدفتر بـ`http_request` وبتقرا `status` منه. قبل كده كان
+# `http_post` بيرجع لا-شيء على أي رد مش 2xx، فكل ٤٠١ من الدفتر كان بيطلع
+# «خدمة الدفتر مش شغالة» — رسالة بتكذب على اللي بيشوفها وتودّي اللي بيصلّح
+# يدوّر في المكان الغلط. الاختبار ده بيقيس الحالتين على **كل** روت بيعدل الدفتر:
+#   PHASE=cookie  الدفتر شغال + كوكي بايظ  ⇒ ٤٠١ (مش ٥٠٣)
+#   PHASE=down    الدفتر واقع  + جلسة صحيحة ⇒ ٥٠٣ (مش ٤٠١)
+# اللي بيوقف الدفتر في المرحلة التانية هو scripts/ci.sh.
+JAR = "/tmp/daftar-status-cookie.json"
+BOGUS = "abcdefghijklmnopqrstuvwx"
+
+
+def status_routes(day):
+    return [
+        ("GET /api/me", "get", "/api/me", None),
+        ("GET /api/day", "get", "/api/day?date=" + day, None),
+        ("GET /api/month", "get", "/api/month?month=" + day[:7], None),
+        ("POST /api/confirm", "post", "/api/confirm",
+         {"day": day, "meal": "فطار", "items": [{"name": "بيض مقلي", "unit": "بيضة", "portions": 1, "kcal": 155, "est": 0}]}),
+        ("POST /api/correct", "post", "/api/correct", {"phrase": "سوانع", "name": "كوارع"}),
+        ("POST /api/delete", "post", "/api/delete", {"id": 1}),
+        ("POST /api/update", "post", "/api/update", {"id": 1, "portions": 2}),
+        ("POST /api/merge", "post", "/api/merge", {"ids": [1, 2]}),
+        ("POST /api/undo", "post", "/api/undo", {"id": 1}),
+        ("POST /api/wipe", "post", "/api/wipe", {"password": "x"}),
+        ("POST /api/reset", "post", "/api/reset", {"password": "x"}),
+        ("POST /api/export", "post", "/api/export", {}),
+        ("POST /api/import", "post", "/api/import", {"data": {"version": 1, "entries": [], "corrections": []}}),
+    ]
+
+
+def status_main():
+    day = "2026-12-27"
+    phase = os.environ.get("PHASE", "cookie")
+    if phase == "cookie":
+        print("حالات الرد ١) كوكي بايظ على كل روت بيعمل مع الدفتر ⇒ ٤٠١")
+        anon = Client({"sid": BOGUS})
+        for label, method, path, body in status_routes(day):
+            st, j = anon.post(path, body) if method == "post" else anon.get(path)
+            check(st == 401, "%s ⇒ %s (المتوقع ٤٠١)%s" % (
+                label, st, "" if st == 401 else "  [%s]" % (j.get("error") or j)))
+        tag = str(random.randint(100000, 999999))
+        owner = Client()
+        st, j = owner.post("/api/register", {"username": "status" + tag, "password": PW, "goal": 2200, "mode": "keep"})
+        check(j.get("ok") is True, "حساب للاختبار التاني: status%s" % tag)
+        with open(JAR, "w", encoding="utf-8") as f:
+            json.dump({c.name: c.value for c in owner.jar}, f)
+        st, j = owner.get("/api/day?date=" + day)
+        check(st == 200 and j.get("ok") is True, "وجلسة صحيحة على دفتر شغال ⇒ ٢٠٠ (مش ٥٠٣)")
+        print("")
+        if fails:
+            print("فشل %d حاجة" % len(fails))
+            return 1
+        print("الكوكي البايظ بيرد ٤٠١ على كل الروتات.")
+        return 0
+
+    print("حالات الرد ٢) الدفتر واقع + جلسة صحيحة ⇒ ٥٠٣")
+    if not os.path.exists(JAR):
+        print("  ✗ مفيش جلسة محفوظة من المرحلة الأولى (%s)" % JAR)
+        return 1
+    owner = Client(json.load(open(JAR, encoding="utf-8")))
+    for label, method, path, body in status_routes(day):
+        st, j = owner.post(path, body) if method == "post" else owner.get(path)
+        check(st == 503, "%s ⇒ %s (المتوقع ٥٠٣)%s" % (
+            label, st, "" if st == 503 else "  [%s]" % (j.get("error") or j)))
+    print("")
+    if fails:
+        print("فشل %d حاجة" % len(fails))
+        return 1
+    print("والدفتر الواقع بيرد ٥٠٣ على كل الروتات — مش ٤٠١ كدابة.")
+    return 0
+
+
 if __name__ == "__main__":
+    if os.environ.get("PHASE"):
+        sys.exit(status_main())
     sys.exit(main())

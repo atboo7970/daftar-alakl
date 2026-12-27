@@ -17,8 +17,12 @@ if [ -d "$APP/diary/data" ]; then
   echo "diary data: $APP/services/diary/data -> $(readlink "$APP/services/diary/data")"
 fi
 
+# سطر الإقلاع: الفلاج اللي بيمنع ٥٠٠ على كل نداء محلي لازم يبان في اللوج،
+# مش في الملف بس. لو الرقم ده مش في لوج النشر، الفلاج ما اتطبّقش.
+echo "boot: midad $(midad --version) | run flags: --no-native-handlers | cc: $(command -v cc || echo none) | MIDAD_REQUEST_LOG: ${MIDAD_REQUEST_LOG:-off} | port: ${PORT} | app: ${APP}"
+
 for s in catalog parser diary gateway; do
-  ( cd "$APP/services/$s" && midad run . >> "/tmp/$s.log" 2>&1 ) &
+  ( cd "$APP/services/$s" && midad run --no-native-handlers . >> "/tmp/$s.log" 2>&1 ) &
 done
 
 i=0

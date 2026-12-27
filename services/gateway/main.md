@@ -71,6 +71,44 @@ function down(service: string): map {
 }
 ```
 
+```fn
+// حالة الرد الحقيقية من الدفتر. `http_request` هي اللي بتخلي البوابة تشوفها:
+// على 0.6/0.7 كان `http_post` بيرجع لا-شيء على أي رد مش 2xx، فكل ٤٠١ من الدفتر
+// كان بيطلع «الخدمة واقفة» — رسالة بتكذب على اللي بيشوفها.
+// العنوان بيتكتب حرفيًا عند كل نداء (مش متجمّع) عشان إذن الشبكة يفضل محدد
+// على 8813 مش `net: ["*"]`.
+function relay(r: result, service: string): map {
+  if is_err(r) {
+    return respond(503, down(service));
+  }
+  let ok = unwrap_or(r, {});
+  let status = int_or(str(get(ok, "status")), 502);
+  let body = json.parse(str(get(ok, "body")));
+  if (type_of(body) != "map") {
+    return respond(502, {"ok": false, "error": "الدفتر رد بحاجة مش مفهومة."});
+  }
+  return respond(status, body);
+}
+```
+
+```fn
+function relay_body(r: result, service: string): map {
+  if is_err(r) {
+    return {"status": 503, "body": {}};
+  }
+  let ok = unwrap_or(r, {});
+  let status = int_or(str(get(ok, "status")), 502);
+  let body = json.parse(str(get(ok, "body")));
+  if (type_of(body) != "map") {
+    return {"status": 502, "body": {}};
+  }
+  let out = {};
+  out = put(out, "status", status);
+  out = put(out, "body", body);
+  return out;
+}
+```
+
 ```route:GET /manifest.webmanifest
 let man = {};
 man = put(man, "name", "دفتر الأكل");
@@ -118,11 +156,12 @@ payload = put(payload, "username", bget(req, "username"));
 payload = put(payload, "password", bget(req, "password"));
 payload = put(payload, "goal", bget(req, "goal"));
 payload = put(payload, "mode", bget(req, "mode"));
-let raw = http_post("http://127.0.0.1:8813/register", json.stringify(payload), "application/json");
-if (is_none(raw)) {
+let adr = http_request("POST", "http://127.0.0.1:8813/register", {"content-type": "application/json"}, json.stringify(payload), 5000);
+let d = relay_body(adr, "الحساب");
+if (int_or(str(get(d, "status")), 502) == 503) {
   return respond(503, down("الحساب"));
 }
-let j = as_json(raw);
+let j = get(d, "body");
 let token = str(unwrap_or(get(j, "token"), ""));
 if (len(token) == 0) {
   return respond(200, {"ok": false, "error": str(unwrap_or(get(j, "error"), "مش قادر أعمل الحساب."))});
@@ -140,11 +179,12 @@ let password = bget(req, "password");
 let payload = {};
 payload = put(payload, "username", username);
 payload = put(payload, "password", password);
-let raw = http_post("http://127.0.0.1:8813/login", json.stringify(payload), "application/json");
-if (is_none(raw)) {
+let adr = http_request("POST", "http://127.0.0.1:8813/login", {"content-type": "application/json"}, json.stringify(payload), 5000);
+let d = relay_body(adr, "الحساب");
+if (int_or(str(get(d, "status")), 502) == 503) {
   return respond(503, down("الحساب"));
 }
-let j = as_json(raw);
+let j = get(d, "body");
 let token = str(unwrap_or(get(j, "token"), ""));
 if (len(token) == 0) {
   return respond(401, {"error": str(unwrap_or(get(j, "error"), "الاسم أو كلمة السر غلط."))});
@@ -162,11 +202,12 @@ payload = put(payload, "username", bget(req, "username"));
 payload = put(payload, "password", bget(req, "password"));
 payload = put(payload, "goal", bget(req, "goal"));
 payload = put(payload, "mode", bget(req, "mode"));
-let raw = http_post("http://127.0.0.1:8813/setup", json.stringify(payload), "application/json");
-if (is_none(raw)) {
+let adr = http_request("POST", "http://127.0.0.1:8813/setup", {"content-type": "application/json"}, json.stringify(payload), 5000);
+let d = relay_body(adr, "الحساب");
+if (int_or(str(get(d, "status")), 502) == 503) {
   return respond(503, down("الحساب"));
 }
-let j = as_json(raw);
+let j = get(d, "body");
 let token = str(unwrap_or(get(j, "token"), ""));
 if (len(token) == 0) {
   return respond(400, {"error": str(unwrap_or(get(j, "error"), "مش قادر أعمل الحساب."))});
@@ -183,7 +224,9 @@ let sid = sid_of(req);
 if (len(sid) > 0) {
   let payload = {};
   payload = put(payload, "token", sid);
-  http_post("http://127.0.0.1:8813/logout", json.stringify(payload), "application/json");
+  let ldr = http_request("POST", "http://127.0.0.1:8813/logout", {"content-type": "application/json"}, json.stringify(payload), 5000);
+  let bye = relay_body(ldr, "الحساب");
+  bye = put(bye, "done", true);
 }
 return respond(200, {"ok": true}, {"set-cookie": auth.clear_cookie("sid")});
 ```
@@ -196,12 +239,11 @@ if (len(sid) == 0) {
 let q1 = {};
 q1 = put(q1, "token", sid);
 q1 = put(q1, "what", "me");
-let raw = http_post("http://127.0.0.1:8813/q", json.stringify(q1), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الحساب"));
-}
-let j = as_json(raw);
-return respond(200, j);
+// العنوان مكتوب حرفيًا في كل نداء للدفتر (مش متجمّع في متغير). مداد بترفض
+// `http_request` بعنوان متجمّع إلا بإذن `net: ["*"]`، والتكرار البسيط ده أرخص
+// من صلاحية شبكة مفتوحة. **مات«نضّف»ش التكرار ده بإذن شامل.**
+let dr = http_request("POST", "http://127.0.0.1:8813/q", {"content-type": "application/json"}, json.stringify(q1), 5000);
+return relay(dr, "الحساب");
 ```
 
 ```route:POST /api/chat
@@ -216,14 +258,13 @@ if (len(text) == 0) {
 let q2 = {};
 q2 = put(q2, "token", sid);
 q2 = put(q2, "what", "corrections");
-let corr = http_post("http://127.0.0.1:8813/q", json.stringify(q2), "application/json");
+let qdr = http_request("POST", "http://127.0.0.1:8813/q", {"content-type": "application/json"}, json.stringify(q2), 5000);
+let cd = relay_body(qdr, "الحساب");
+let cj = get(cd, "body");
 let corrections = {};
-if (not is_none(corr)) {
-  let cj = as_json(corr);
-  let cm = get(cj, "corrections");
-  if (type_of(cm) == "map") {
-    corrections = cm;
-  }
+let cm = get(cj, "corrections");
+if (type_of(cm) == "map") {
+  corrections = cm;
 }
 let payload = {};
 payload = put(payload, "text", text);
@@ -252,11 +293,8 @@ payload = put(payload, "token", sid);
 payload = put(payload, "day", str(unwrap_or(get(body, "day"), "")));
 payload = put(payload, "meal", str(unwrap_or(get(body, "meal"), "")));
 payload = put(payload, "items", get(body, "items"));
-let raw = http_post("http://127.0.0.1:8813/addmany", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/addmany", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:POST /api/correct
@@ -316,11 +354,16 @@ payload = put(payload, "unit", unit);
 payload = put(payload, "kcal", kcal);
 payload = put(payload, "grams", grams);
 payload = put(payload, "own", own);
-let raw = http_post("http://127.0.0.1:8813/correction", json.stringify(payload), "application/json");
-if (is_none(raw)) {
+let cdr = http_request("POST", "http://127.0.0.1:8813/correction", {"content-type": "application/json"}, json.stringify(payload), 5000);
+let d = relay_body(cdr, "الدفتر");
+let cstatus = int_or(str(get(d, "status")), 502);
+if (cstatus == 503) {
   return respond(503, down("الدفتر"));
 }
-let out = as_json(raw);
+if (cstatus >= 400) {
+  return respond(cstatus, get(d, "body"));
+}
+let out = get(d, "body");
 out = put(out, "unit", unit);
 out = put(out, "kcal", kcal);
 out = put(out, "grams", grams);
@@ -340,11 +383,8 @@ let q3 = {};
 q3 = put(q3, "token", sid);
 q3 = put(q3, "what", "day");
 q3 = put(q3, "date", d);
-let raw = http_post("http://127.0.0.1:8813/q", json.stringify(q3), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/q", {"content-type": "application/json"}, json.stringify(q3), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:POST /api/delete
@@ -355,11 +395,8 @@ if (len(sid) == 0) {
 let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "id", bget(req, "id"));
-let raw = http_post("http://127.0.0.1:8813/delete", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/delete", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:POST /api/update
@@ -375,11 +412,8 @@ payload = put(payload, "meal", bget(req, "meal"));
 payload = put(payload, "portions", bget(req, "portions"));
 payload = put(payload, "kcal", bget(req, "kcal"));
 payload = put(payload, "est", bget(req, "est"));
-let raw = http_post("http://127.0.0.1:8813/update", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/update", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:POST /api/merge
@@ -391,11 +425,8 @@ let body = get(req, "body");
 let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "ids", get(body, "ids"));
-let raw = http_post("http://127.0.0.1:8813/merge", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/merge", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:POST /api/undo
@@ -406,11 +437,8 @@ if (len(sid) == 0) {
 let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "id", bget(req, "id"));
-let raw = http_post("http://127.0.0.1:8813/undo", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/undo", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:GET /api/month
@@ -422,11 +450,8 @@ let mq = {};
 mq = put(mq, "token", sid);
 mq = put(mq, "what", "month");
 mq = put(mq, "month", qget(req, "month"));
-let raw = http_post("http://127.0.0.1:8813/q", json.stringify(mq), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/q", {"content-type": "application/json"}, json.stringify(mq), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:GET /api/search
@@ -452,11 +477,8 @@ if (len(sid) == 0) {
 let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "password", bget(req, "password"));
-let raw = http_post("http://127.0.0.1:8813/wipe", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/wipe", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:POST /api/reset
@@ -467,11 +489,8 @@ if (len(sid) == 0) {
 let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "password", bget(req, "password"));
-let raw = http_post("http://127.0.0.1:8813/reset", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/reset", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:POST /api/export
@@ -481,11 +500,8 @@ if (len(sid) == 0) {
 }
 let payload = {};
 payload = put(payload, "token", sid);
-let raw = http_post("http://127.0.0.1:8813/export", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/export", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```
 
 ```route:POST /api/import
@@ -497,9 +513,6 @@ let body = get(req, "body");
 let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "data", get(body, "data"));
-let raw = http_post("http://127.0.0.1:8813/import", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+let dr = http_request("POST", "http://127.0.0.1:8813/import", {"content-type": "application/json"}, json.stringify(payload), 5000);
+return relay(dr, "الدفتر");
 ```

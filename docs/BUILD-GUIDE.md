@@ -133,15 +133,17 @@ python3 scripts/shared.py sync    # بعد أي تعديل في shared/
 مداد لسه قبل 1.0، والتغييرات بين الإصدارات حقيقية: 0.5.0 غيّر قارئ الـfrontmatter كله، و0.5.1 غيّر مكتبة JSON لأسباب أمنية. يعني «آخر نسخة» مش قرار سليم: اللي بيبني لازم يبني على نفس اللي اتجرّب.
 
 ```
-ARG MIDAD_VERSION=0.7.0
-ARG MIDAD_SHA256=85fef74f068c258c387d7b381f0a395a915051462d09b8f4c993d1dc2f5ccfcc
-
-COPY vendor/midad.b64.* /tmp/b64/
+COPY midad-version.env /tmp/midad-version.env
 RUN set -eux; \
-    cat /tmp/b64/midad.b64.* | base64 -d | xz -dc > /usr/local/bin/midad; \
-    echo "${MIDAD_SHA256}  /usr/local/bin/midad" | sha256sum -c -; \
-    chmod 0755 /usr/local/bin/midad; \
-    rm -rf /tmp/b64; \
+    . /tmp/midad-version.env; \
+    curl -fsSL -o /tmp/midad.tar.gz "$MIDAD_URL"; \
+    curl -fsSL -o /tmp/midad.tar.gz.sha256 "$MIDAD_URL.sha256"; \
+    grep -q "$MIDAD_SHA256" /tmp/midad.tar.gz.sha256; \
+    sed "s#$(basename "$MIDAD_URL")#midad.tar.gz#" /tmp/midad.tar.gz.sha256 | sha256sum -c -; \
+    test "$(wc -c < /tmp/midad.tar.gz)" = "$MIDAD_BYTES"; \
+    tar xzf /tmp/midad.tar.gz -C /tmp; \
+    echo "$MIDAD_BIN_SHA256  /tmp/midad" | sha256sum -c -; \
+    install -m 0755 /tmp/midad /usr/local/bin/midad; \
     test "$(midad --version)" = "midad ${MIDAD_VERSION}"
 ```
 
@@ -150,16 +152,19 @@ RUN set -eux; \
 قيمة الـsha مش بتتكتب من الذاكرة. بتتنزّل من جنب الملف نفسه، وبتتقارن:
 
 ```
-a542b9dcce55b2604713cffbc2dd4f12640174aacabefa9e0a42e41771736ca8  midad-x86_64-unknown-linux-gnu.tar.gz
-85fef74f068c258c387d7b381f0a395a915051462d09b8f4c993d1dc2f5ccfcc  midad   (الباينري جوه الأرشيف)
+7a409409247cd6e5244ff739079a9a5ba56c8737b96e940c9ef1c06a6a33c2c6  midad-x86_64-unknown-linux-gnu.tar.gz
+dae6586306db60d3994a841502a9fb4dc439712cfb0a6f86346a58bd5c616312  midad   (الباينري جوه الأرشيف)
 ```
 
-القيمتين اتسجلوا وقت التنزيل، ولما ريبو مداد وملفات إصداراته بقوا 404، اتحفظ
-الباينري نفسه في `vendor/` بنفس البايتات (الـsha مطابق) — فالسطر ده بقى بيتقارن
-بملف محلي مش بتنزيل. الـDockerfile بيفحص sha الباينري بعد فك الضغط، مش sha
-الأرشيف، لأن اللي محفوظ في الريبو هو الباينري. الباينري محفوظ كـ11 جزء base64
-(`vendor/midad.b64.*`) لأن رفع ملف واحد كبير اترفض، والبناء بيعيد تركيبهم بـ
-`cat … | base64 -d | xz -dc`. تفاصيله في `vendor/README-midad.md`.
+التلات أرقام (الـsha المنشور، الحجم، sha الباينري) في `midad-version.env`، والبناء
+بيتحقق منهم كلهم: الأول إن الرقم اللي عندنا هو نفسه اللي الفريق نشره، وبعدين
+`sha256sum -c` على الملف المنشور، وبعدين الحجم، وبعدين sha الباينري بعد فك الضغط.
+
+**ليه الباينري مش محفوظ في الريبو:** كان محفوظ (0.7.0) لأن ملفات الإصدار على
+جيتهاب بقت 404 وقتها، واتحفظ كـ11 جزء base64 لأن رفع ملف واحد كبير اترفض. النتيجة
+إن **كل ترقية مداد بقت مشروع نقل ملفات**، والتطبيق اتأخر ست إصدارات صغرى. دلوقتي
+الإصدارات منشورة على GitLab، فالتنزيل وقت البناء + تحقق بالـsha بيخلّي الترقية
+سطرين في `midad-version.env`. التمن: **البناء محتاج شبكة** — ومكتوب في `README`.
 
 `test "$(midad --version)" = "midad ${MIDAD_VERSION}"` سطر زيادة: الـsha بيضمن
 البايتات، والسطر ده بيضمن إن اللي اتفك هو الإصدار اللي الـARG بيقوله. الـtar فيه ملفين: `midad` و`libmidad_rt.a`. الـDockerfile بيفكّ الأول بس، وده كفاية لأن التطبيق بيشتغل على المفسّر؛ لو هتعمل بناء أصلي (--native-all) لازم الاتنين يفضلوا جنب بعض.
