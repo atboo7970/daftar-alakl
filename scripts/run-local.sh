@@ -6,7 +6,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 MIDAD="${MIDAD:-midad}"
 
 if ! command -v "$MIDAD" >/dev/null 2>&1; then
-  echo "مش لاقي midad. فكّه من vendor/midad.b64.* أو حدّد المسار: MIDAD=/path/to/midad $0" >&2
+  echo "مش لاقي midad. نزّله بـscripts/get-midad.sh أو حدّد المسار: MIDAD=/path/to/midad $0" >&2
   exit 1
 fi
 
