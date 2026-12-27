@@ -18,7 +18,7 @@ if [ -d "$APP/diary/data" ]; then
 fi
 
 for s in catalog parser diary gateway; do
-  ( cd "$APP/services/$s" && midad run . >> "/tmp/$s.log" 2>&1 ) &
+  ( cd "$APP/services/$s" && midad run --no-native-handlers . >> "/tmp/$s.log" 2>&1 ) &
 done
 
 i=0
