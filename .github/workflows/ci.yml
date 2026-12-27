@@ -33,3 +33,24 @@ jobs:
       - name: لوج الخدمات لو فشلت
         if: failure()
         run: tail -n 60 /tmp/daftar-*.log || true
+
+  # الصورة اللي بتتنشر بتتبني هنا، مش على Railway بس.
+  # الدرس (٢٧ ديسمبر): خطأ `cd` في بلوك تثبيت مداد عدّى محليًا وفشل في الصورة،
+  # وما اكتشفهوش غير النشر. البناء هنا بيشتغل بنفس WORKDIR بتاع الصورة.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker build (نفس Dockerfile اللي Railway بيبنيه)
+        run: docker build -t daftar-alakl:ci .
+
+      - name: مداد جوه الصورة + الإصدار
+        run: docker run --rm --entrypoint midad daftar-alakl:ci --version
+
+      - name: مفيش مترجم في الصورة (وإلا الهاندلرز هتتبني native وترفض 127.0.0.1)
+        run: |
+          if docker run --rm --entrypoint sh daftar-alakl:ci -c 'command -v cc || command -v gcc || command -v clang'; then
+            echo "::error::الصورة فيها مترجم — البناء المترجَم بيرفض كل نداء على 127.0.0.1 (٥٠٠)."
+            exit 1
+          fi
