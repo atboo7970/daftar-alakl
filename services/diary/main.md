@@ -79,6 +79,18 @@ function me_of(c: number, req: map): map {
 ```
 
 ```fn
+// workaround: البوابة مابتشوفش حالة رد HTTP (مفيش دالة للحالة في مداد)، فبند الرد
+// 200 وجوّاه code، والبوابة بتحوّله لحالة. **ده التفاف على نقص في اللغة، مش تصميم.**
+function fail(code: number, msg: string): map {
+  let m = {};
+  m = put(m, "ok", false);
+  m = put(m, "code", code);
+  m = put(m, "error", msg);
+  return m;
+}
+```
+
+```fn
 function num_of(v: string, d: float): float {
   return float_or(v, d);
 }
@@ -110,12 +122,12 @@ let password = bget(req, "password");
 let bad = auth.good_username(username);
 if (len(bad) > 0) {
   db.close(c);
-  return respond(400, {"error": bad});
+  return respond(200, fail(400, bad));
 }
 let badp = auth.good_password(password);
 if (len(badp) > 0) {
   db.close(c);
-  return respond(400, {"error": badp});
+  return respond(200, fail(400, badp));
 }
 let goal = int_of(bget(req, "goal"), 2200);
 if (goal < 1200) {
@@ -230,7 +242,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let day = bget(req, "day");
@@ -244,7 +256,7 @@ if (len(meal) == 0) {
 let name = bget(req, "name");
 if (len(name) == 0) {
   db.close(c);
-  return respond(400, {"error": "مفيش اسم أكل."});
+  return respond(200, fail(400, "مفيش اسم أكل."));
 }
 let id = store.add_entry(c, uid, day, meal, name, bget(req, "unit"), num_of(bget(req, "portions"), 1.0), int_of(bget(req, "kcal"), 0), int_of(bget(req, "est"), 0));
 db.close(c);
@@ -257,7 +269,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let body = get(req, "body");
@@ -272,7 +284,7 @@ if (len(meal) == 0) {
 let items = get(body, "items");
 if (type_of(items) != "list") {
   db.close(c);
-  return respond(400, {"error": "مفيش أكلات في الطلب."});
+  return respond(200, fail(400, "مفيش أكلات في الطلب."));
 }
 let ids = [];
 let total = 0;
@@ -295,7 +307,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let id = int_of(bget(req, "id"), 0);
@@ -327,7 +339,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let id = int_of(bget(req, "id"), 0);
@@ -351,14 +363,14 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let body = get(req, "body");
 let ids = get(body, "ids");
 if (type_of(ids) != "list" or len(ids) < 2) {
   db.close(c);
-  return respond(400, {"error": "محتاج سطرين على الأقل."});
+  return respond(200, fail(400, "محتاج سطرين على الأقل."));
 }
 let rows = [];
 for raw_id in ids {
@@ -415,7 +427,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let id = int_of(bget(req, "id"), 0);
@@ -439,7 +451,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let day = qget(req, "date");
@@ -474,7 +486,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let mk = qget(req, "month");
@@ -507,14 +519,14 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let phrase = bget(req, "phrase");
 let name = bget(req, "name");
 if (len(phrase) == 0 or len(name) == 0) {
   db.close(c);
-  return respond(400, {"error": "محتاج الكلمة اللي كتبتها والأكلة الصح."});
+  return respond(200, fail(400, "محتاج الكلمة اللي كتبتها والأكلة الصح."));
 }
 store.save_correction(c, uid, phrase, name, bget(req, "unit"), int_of(bget(req, "kcal"), 0), int_of(bget(req, "grams"), 150), int_of(bget(req, "own"), 0));
 db.close(c);
@@ -527,7 +539,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let m = store.corrections(c, int_of(str(get(u, "id")), 0));
 db.close(c);
@@ -540,7 +552,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let goal = int_of(str(get(u, "goal")), 2200);
@@ -612,17 +624,17 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let pw = bget(req, "password");
 if (len(pw) == 0) {
   db.close(c);
-  return respond(400, {"ok": false, "error": "الحذف محتاج كلمة السر بتاعتك تأكيد."});
+  return respond(200, fail(400, "الحذف محتاج كلمة السر بتاعتك تأكيد."));
 }
 if (not auth.verify_password(pw, store.user_hash(c, uid))) {
   db.close(c);
-  return respond(403, {"ok": false, "error": "كلمة السر مش صح. الحساب زي ما هو."});
+  return respond(200, fail(403, "كلمة السر مش صح. الحساب زي ما هو."));
 }
 let counts = store.purge_user(c, uid);
 db.close(c);
@@ -638,17 +650,17 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let pw = bget(req, "password");
 if (len(pw) == 0) {
   db.close(c);
-  return respond(400, {"ok": false, "error": "التصفير محتاج كلمة السر بتاعتك تأكيد."});
+  return respond(200, fail(400, "التصفير محتاج كلمة السر بتاعتك تأكيد."));
 }
 if (not auth.verify_password(pw, store.user_hash(c, uid))) {
   db.close(c);
-  return respond(403, {"ok": false, "error": "كلمة السر مش صح. بياناتك زي ما هي."});
+  return respond(200, fail(403, "كلمة السر مش صح. بياناتك زي ما هي."));
 }
 let counts = store.reset_user(c, uid);
 db.close(c);
@@ -664,7 +676,7 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 // صورة واحدة: القراءتين في نفس اللحظة، مش نص كتابة.
@@ -694,24 +706,24 @@ store.setup(c);
 let u = me_of(c, req);
 if (len(keys(u)) == 0) {
   db.close(c);
-  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+  return respond(200, fail(401, "لازم تدخل الأول."));
 }
 let uid = int_of(str(get(u, "id")), 0);
 let body = get(req, "body");
 let data = get(body, "data");
 if (type_of(data) != "map") {
   db.close(c);
-  return respond(400, {"ok": false, "error": "مفيش ملف نسخة في الطلب."});
+  return respond(200, fail(400, "مفيش ملف نسخة في الطلب."));
 }
 let version = int_or(str(unwrap_or(get(data, "version"), 0)), 0);
 if (version != 1) {
   db.close(c);
-  return respond(400, {"ok": false, "error": "الملف ده مش نسخة من دفتر الأكل (version 1)."});
+  return respond(200, fail(400, "الملف ده مش نسخة من دفتر الأكل (version 1)."));
 }
 let items = get(data, "entries");
 if (type_of(items) != "list") {
   db.close(c);
-  return respond(400, {"ok": false, "error": "الملف مفيهوش سطور."});
+  return respond(200, fail(400, "الملف مفيهوش سطور."));
 }
 let added = 0;
 let skipped = 0;
