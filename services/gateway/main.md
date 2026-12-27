@@ -71,6 +71,29 @@ function down(service: string): map {
 }
 ```
 
+```fn
+// workaround: مداد مابتديش البوابة تشوف حالة رد HTTP — http_get و http_post بس،
+// وhttp_post بيرجع لا-شيء على أي رد مش 2xx. فاي رد من الدفتر مش 2xx كان بيطلع
+// «الخدمة واقفة» وهو شغال. الحل المؤقت: الدفتر بيرد ٢٠٠ وجوّاه code، وهنا بنحوّله
+// لحالة HTTP حقيقية. **ده التفاف على نقص في اللغة، مش تصميم.** لو مداد ضافت
+// قراءة الحالة، امسح اللفة دي وارجّع الحالة زي ما هي.
+function diary(raw: option, service: string): map {
+  if (is_none(raw)) {
+    let h = http_get("http://127.0.0.1:8813/health");
+    if (is_none(h)) {
+      return respond(503, down(service));
+    }
+    return respond(502, {"ok": false, "error": "الدفتر وقع في الطلب. جرّب تاني."});
+  }
+  let j = as_json(raw);
+  let code = int_or(str(unwrap_or(get(j, "code"), 0)), 0);
+  if (code > 0) {
+    return respond(code, j);
+  }
+  return respond(200, j);
+}
+```
+
 ```route:GET /manifest.webmanifest
 let man = {};
 man = put(man, "name", "دفتر الأكل");
@@ -197,11 +220,7 @@ let q1 = {};
 q1 = put(q1, "token", sid);
 q1 = put(q1, "what", "me");
 let raw = http_post("http://127.0.0.1:8813/q", json.stringify(q1), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الحساب"));
-}
-let j = as_json(raw);
-return respond(200, j);
+return diary(raw, "الحساب");
 ```
 
 ```route:POST /api/chat
@@ -253,10 +272,7 @@ payload = put(payload, "day", str(unwrap_or(get(body, "day"), "")));
 payload = put(payload, "meal", str(unwrap_or(get(body, "meal"), "")));
 payload = put(payload, "items", get(body, "items"));
 let raw = http_post("http://127.0.0.1:8813/addmany", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:POST /api/correct
@@ -318,9 +334,13 @@ payload = put(payload, "grams", grams);
 payload = put(payload, "own", own);
 let raw = http_post("http://127.0.0.1:8813/correction", json.stringify(payload), "application/json");
 if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
+  return diary(raw, "الدفتر");
 }
 let out = as_json(raw);
+let ccode = int_or(str(unwrap_or(get(out, "code"), 0)), 0);
+if (ccode > 0) {
+  return respond(ccode, out);
+}
 out = put(out, "unit", unit);
 out = put(out, "kcal", kcal);
 out = put(out, "grams", grams);
@@ -341,10 +361,7 @@ q3 = put(q3, "token", sid);
 q3 = put(q3, "what", "day");
 q3 = put(q3, "date", d);
 let raw = http_post("http://127.0.0.1:8813/q", json.stringify(q3), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:POST /api/delete
@@ -356,10 +373,7 @@ let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "id", bget(req, "id"));
 let raw = http_post("http://127.0.0.1:8813/delete", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:POST /api/update
@@ -376,10 +390,7 @@ payload = put(payload, "portions", bget(req, "portions"));
 payload = put(payload, "kcal", bget(req, "kcal"));
 payload = put(payload, "est", bget(req, "est"));
 let raw = http_post("http://127.0.0.1:8813/update", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:POST /api/merge
@@ -392,10 +403,7 @@ let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "ids", get(body, "ids"));
 let raw = http_post("http://127.0.0.1:8813/merge", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:POST /api/undo
@@ -407,10 +415,7 @@ let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "id", bget(req, "id"));
 let raw = http_post("http://127.0.0.1:8813/undo", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:GET /api/month
@@ -423,10 +428,7 @@ mq = put(mq, "token", sid);
 mq = put(mq, "what", "month");
 mq = put(mq, "month", qget(req, "month"));
 let raw = http_post("http://127.0.0.1:8813/q", json.stringify(mq), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:GET /api/search
@@ -453,10 +455,7 @@ let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "password", bget(req, "password"));
 let raw = http_post("http://127.0.0.1:8813/wipe", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:POST /api/reset
@@ -468,10 +467,7 @@ let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "password", bget(req, "password"));
 let raw = http_post("http://127.0.0.1:8813/reset", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:POST /api/export
@@ -482,10 +478,7 @@ if (len(sid) == 0) {
 let payload = {};
 payload = put(payload, "token", sid);
 let raw = http_post("http://127.0.0.1:8813/export", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
 
 ```route:POST /api/import
@@ -498,8 +491,5 @@ let payload = {};
 payload = put(payload, "token", sid);
 payload = put(payload, "data", get(body, "data"));
 let raw = http_post("http://127.0.0.1:8813/import", json.stringify(payload), "application/json");
-if (is_none(raw)) {
-  return respond(503, down("الدفتر"));
-}
-return respond(200, as_json(raw));
+return diary(raw, "الدفتر");
 ```
