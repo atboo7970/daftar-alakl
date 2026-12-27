@@ -33,7 +33,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 for s in catalog parser diary gateway; do
-  ( cd "services/$s" && exec "$MIDAD" run . >"/tmp/daftar-$s.log" 2>&1 ) &
+  ( cd "services/$s" && exec "$MIDAD" run --no-native-handlers . >"/tmp/daftar-$s.log" 2>&1 ) &
   pids="$pids $!"
   if [ "$s" = "catalog" ]; then
     catalog_pid=$!
@@ -106,7 +106,7 @@ if ! PHASE=down python3 tests/doors.py; then
   echo "الدفتر الواقع مش بيرد ٥٠٣ على كل الروتات." >&2
   status_red=1
 fi
-( cd "services/diary" && exec "$MIDAD" run . >>"/tmp/daftar-diary.log" 2>&1 ) &
+( cd "services/diary" && exec "$MIDAD" run --no-native-handlers . >>"/tmp/daftar-diary.log" 2>&1 ) &
 pids="$pids $!"
 i=0
 while [ "$i" -lt 40 ]; do
@@ -138,7 +138,7 @@ if ! python3 tests/fivehundred.py; then
 fi
 
 # نرجّع الجدول مكانه مهما كانت نتيجة الحارس، عشان أي حاجة بعدنا تلاقي منظومة كاملة.
-( cd "services/catalog" && exec "$MIDAD" run . >>"/tmp/daftar-catalog.log" 2>&1 ) &
+( cd "services/catalog" && exec "$MIDAD" run --no-native-handlers . >>"/tmp/daftar-catalog.log" 2>&1 ) &
 pids="$pids $!"
 i=0
 while [ "$i" -lt 40 ]; do
