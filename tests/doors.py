@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""بوابين الحساب: الحذف الحقيقي، والتصدير، والاستعادة.
+"""بوابين الحساب: الحذف الحقيقي، والتصفير، والتصدير، والاستعادة.
 
 الاختبار بيسأل قاعدة البيانات نفسها بعد كل خطوة، مش بس بيشوف رد ٢٠٠:
 - الحذف بكلمة سر غلط مايمسحش حاجة.
 - الحذف الصح بيشيل سطور الحساب وتصحيحاته وجلساته وصفه — والصفوف مش موجودة في SQLite.
+- التصفير بيشيل السطور والتصحيحات بس، والحساب لسه بيدخل واليوم فاضي.
 - التصدير بينزل صورة، والاستعادة بترجّع السطر بعد ما الحساب اتمسح.
 """
 import http.cookiejar
@@ -110,6 +111,7 @@ def main():
     check(j.get("ok") is True, "الحذف اتنفذ")
     check(j.get("entries") == 3, "اتمسح ٣ سطور (زي اللي اتقال)")
     check(j.get("corrections") == 1, "واتمسح تصحيح واحد")
+    check(j.get("users") == 1, "والرد قال إنه مسح صف الحساب نفسه (users=1)")
     check(count("select count(*) from entries where user_id = ?", (uid,)) == 0, "SQLite: مفيش سطر واحد باقي")
     check(count("select count(*) from corrections where user_id = ?", (uid,)) == 0, "SQLite: مفيش تصحيح باقي")
     check(count("select count(*) from sessions where user_id = ?", (uid,)) == 0, "SQLite: مفيش جلسة باقية")
@@ -140,11 +142,36 @@ def main():
     st, day = b.get("/api/day?date=" + DAY)
     check(len(day.get("entries") or []) == 3, "ولسه ٣ سطور، مش ٦")
 
+    print("٦) التصفير: البيانات بتتمسح والحساب بيفضل")
+    anon = Client()
+    st, j = anon.post("/api/reset", {"password": PW})
+    check(st == 401 and j.get("ok") is not True, "من غير جلسة: 401")
+    st, j = b.post("/api/reset", {"password": "not-the-password"})
+    check(j.get("ok") is not True, "بكلمة سر غلط: اترفض")
+    check(count("select count(*) from entries where user_id = ?", (uid_b,)) == 3, "والسطور زي ما هي (٣)")
+    st, j = b.post("/api/reset", {"password": PW})
+    check(j.get("ok") is True, "التصفير اتنفذ")
+    check(j.get("entries") == 3, "اتمسح ٣ سطور (زي اللي اتقال)")
+    check(j.get("corrections") == 1, "واتمسح تصحيح واحد")
+    check(count("select count(*) from entries where user_id = ?", (uid_b,)) == 0, "SQLite: مفيش سطر باقي")
+    check(count("select count(*) from corrections where user_id = ?", (uid_b,)) == 0, "SQLite: مفيش تصحيح باقي")
+    check(count("select count(*) from users where id = ?", (uid_b,)) == 1, "SQLite: صف الحساب لسه موجود")
+    check(count("select count(*) from sessions where user_id = ?", (uid_b,)) > 0, "SQLite: والجلسة لسه موجودة")
+    st, day = b.get("/api/day?date=" + DAY)
+    check(day.get("ok") is True and len(day.get("entries") or []) == 0, "والجلسة لسه بتفتح اليوم، وفاضي")
+    st, me = b.get("/api/me")
+    check(me.get("ok") is True, "و/api/me لسه شغال")
+    fresh = Client()
+    st, j = fresh.post("/api/login", {"username": user_b, "password": PW})
+    check(st == 200 and j.get("ok") is True, "والدخول بالحساب ده لسه شغال")
+    st, day = fresh.get("/api/day?date=" + DAY)
+    check(len(day.get("entries") or []) == 0, "ومن جلسة جديدة: اليوم فاضي")
+
     print("")
     if fails:
         print("فشل %d حاجة" % len(fails))
         return 1
-    print("كل البوابين شغالين: الحذف بيمسح فعلًا، والتصدير بيرجّع السطر.")
+    print("كل البوابين شغالين: الحذف بيمسح الحساب فعلًا، والتصفير بيسيب الحساب، والتصدير بيرجّع السطر.")
     return 0
 
 

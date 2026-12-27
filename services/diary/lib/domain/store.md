@@ -240,6 +240,9 @@ function rows_with(c: number, sql: string, uid: number): number {
 سطوره، تصحيحاته، جلساته، والصف بتاعه. مفيش حذف مباشر على الفوليوم من بره —
 الباب هو اللي بيمسح، وبيرجّع عدد اللي اتمسح من كل جدول عشان يبان إنه مسح فعلًا.
 
+وفي باب تاني جنبه: **التصفير** — بيمسح السطور والتصحيحات بس، ويسيب الحساب
+وجلساته. ده للي عايز يبدأ من أول وجديد من غير ما يعمل حساب جديد.
+
 التصدير بيقرا السطور والتصحيحات في نفس اللحظة (transaction واحد)، فالملف
 اللي بينزل هو صورة واحدة، مش نص كتابة.
 
@@ -248,6 +251,7 @@ function purge_user(c: number, uid: number): map {
   let n_entries = rows_with(c, "select count(*) as n from entries where user_id = ?", uid);
   let n_corr = rows_with(c, "select count(*) as n from corrections where user_id = ?", uid);
   let n_sessions = rows_with(c, "select count(*) as n from sessions where user_id = ?", uid);
+  let n_users = rows_with(c, "select count(*) as n from users where id = ?", uid);
   db.exec(c, "delete from entries where user_id = ?", [uid]);
   db.exec(c, "delete from corrections where user_id = ?", [uid]);
   db.exec(c, "delete from sessions where user_id = ?", [uid]);
@@ -256,6 +260,20 @@ function purge_user(c: number, uid: number): map {
   out = put(out, "entries", n_entries);
   out = put(out, "corrections", n_corr);
   out = put(out, "sessions", n_sessions);
+  out = put(out, "users", n_users);
+  return out;
+}
+```
+
+```fn
+function reset_user(c: number, uid: number): map {
+  let n_entries = rows_with(c, "select count(*) as n from entries where user_id = ?", uid);
+  let n_corr = rows_with(c, "select count(*) as n from corrections where user_id = ?", uid);
+  db.exec(c, "delete from entries where user_id = ?", [uid]);
+  db.exec(c, "delete from corrections where user_id = ?", [uid]);
+  let out = {};
+  out = put(out, "entries", n_entries);
+  out = put(out, "corrections", n_corr);
   return out;
 }
 ```
