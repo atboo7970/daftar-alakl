@@ -18,7 +18,8 @@ RUN set -eux; \
     curl -fsSL -o /tmp/midad.tar.gz "$MIDAD_URL"; \
     curl -fsSL -o /tmp/midad.tar.gz.sha256 "$MIDAD_URL.sha256"; \
     grep -q "$MIDAD_SHA256" /tmp/midad.tar.gz.sha256; \
-    sed "s#$(basename "$MIDAD_URL")#midad.tar.gz#" /tmp/midad.tar.gz.sha256 | sha256sum -c -; \
+    cd /tmp; \
+    sed "s#$(basename "$MIDAD_URL")#midad.tar.gz#" midad.tar.gz.sha256 | sha256sum -c -; \
     test "$(wc -c < /tmp/midad.tar.gz)" = "$MIDAD_BYTES"; \
     tar xzf /tmp/midad.tar.gz -C /tmp; \
     echo "$MIDAD_BIN_SHA256  /tmp/midad" | sha256sum -c -; \
