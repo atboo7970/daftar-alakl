@@ -24,6 +24,7 @@ permissions:
 - `/correction` و`/corrections` — اللي المستخدم صحّحه، بيتخزن عشان المرة الجاية.
 - `/export` و`/import` — نسخة من بيانات الحساب في ملف، واستعادتها على أي حساب.
 - `/wipe` — حذف الحساب نفسه: سطوره وتصحيحاته وجلساته وصفه، بعد كلمة السر.
+- `/reset` — تصفير البيانات: سطوره وتصحيحاته بس، والحساب وجلسته بيفضلوا.
 
 الحذف اللي في `/delete` ناعم عشان التراجع، لكن `/wipe` حذف حقيقي: صفوف بتتشال
 من الجداول، والرد بيقول عدد اللي اتمسح من كل جدول عشان يبان إنه مسح فعلًا.
@@ -624,6 +625,32 @@ if (not auth.verify_password(pw, store.user_hash(c, uid))) {
   return respond(403, {"ok": false, "error": "كلمة السر مش صح. الحساب زي ما هو."});
 }
 let counts = store.purge_user(c, uid);
+db.close(c);
+let out = counts;
+out = put(out, "ok", true);
+out = put(out, "username", str(get(u, "username")));
+return respond(200, out);
+```
+
+```route:POST /reset
+let c = store.open();
+store.setup(c);
+let u = me_of(c, req);
+if (len(keys(u)) == 0) {
+  db.close(c);
+  return respond(401, {"ok": false, "error": "لازم تدخل الأول."});
+}
+let uid = int_of(str(get(u, "id")), 0);
+let pw = bget(req, "password");
+if (len(pw) == 0) {
+  db.close(c);
+  return respond(400, {"ok": false, "error": "التصفير محتاج كلمة السر بتاعتك تأكيد."});
+}
+if (not auth.verify_password(pw, store.user_hash(c, uid))) {
+  db.close(c);
+  return respond(403, {"ok": false, "error": "كلمة السر مش صح. بياناتك زي ما هي."});
+}
+let counts = store.reset_user(c, uid);
 db.close(c);
 let out = counts;
 out = put(out, "ok", true);
