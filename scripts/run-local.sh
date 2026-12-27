@@ -12,7 +12,7 @@ fi
 
 pids=""
 for s in catalog parser diary gateway; do
-  ( cd "$ROOT/services/$s" && exec "$MIDAD" run . ) &
+  ( cd "$ROOT/services/$s" && exec "$MIDAD" run --no-native-handlers . ) &
   pids="$pids $!"
 done
 trap 'kill $pids 2>/dev/null' EXIT INT TERM
