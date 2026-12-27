@@ -39,6 +39,21 @@
     <div id="import-msg" class="hint" role="status" aria-live="polite"></div>
   </div>
 
+  <div class="card">
+    <h2>صفّر بياناتي</h2>
+    <p class="hint">بيمسح سطور الأكل والتصحيحات بس. الحساب وكلمة السر بيفضلوا زي ما هم، وتبدأ من أول وجديد. مفيش رجوع، ومفيش نسخة إلا اللي نزّلتها بنفسك.</p>
+    <label class="field">
+      <span class="label">كلمة السر</span>
+      <input class="input" id="reset-pw" type="password" autocomplete="current-password">
+    </label>
+    <label class="field">
+      <span class="label">اكتب «صفّر» تأكيد</span>
+      <input class="input" id="reset-confirm" autocomplete="off">
+    </label>
+    <button class="btn btn-secondary btn-block" id="reset">صفّر بياناتي</button>
+    <div id="reset-msg" class="hint" role="status" aria-live="polite"></div>
+  </div>
+
   <div class="card danger-zone">
     <h2>امسح حسابي</h2>
     <p>الحذف بيشيل سطورك وتصحيحاتك وجلساتك والحساب نفسه من الداتابيز، مش بيعلّمها ممسوحة. مفيش رجوع، ومفيش نسخة إلا اللي نزّلتها بنفسك.</p>
@@ -111,6 +126,21 @@ document.getElementById('import').addEventListener('click', async () => {
   }
 });
 
+document.getElementById('reset').addEventListener('click', async () => {
+  const pw = document.getElementById('reset-pw').value;
+  const word = document.getElementById('reset-confirm').value.trim();
+  if (word !== 'صفّر') { msg('reset-msg', 'اكتب «صفّر» في خانة التأكيد.'); return; }
+  if (!pw) { msg('reset-msg', 'محتاج كلمة السر.'); return; }
+  msg('reset-msg', '…');
+  try {
+    const j = await call('/api/reset', {password: pw});
+    if (!j.ok) { msg('reset-msg', j.error || 'التصفير مش حاصل.'); return; }
+    msg('reset-msg', 'اتمسح: ' + j.entries + ' سطر و' + j.corrections + ' تصحيح. الحساب زي ما هو.');
+  } catch (e) {
+    msg('reset-msg', 'مش قادر أوصل للسيرفر.');
+  }
+});
+
 document.getElementById('wipe').addEventListener('click', async () => {
   const pw = document.getElementById('pw').value;
   const word = document.getElementById('confirm').value.trim();
@@ -120,7 +150,7 @@ document.getElementById('wipe').addEventListener('click', async () => {
   try {
     const j = await call('/api/wipe', {password: pw});
     if (!j.ok) { msg('wipe-msg', j.error || 'الحذف مش حاصل.'); return; }
-    msg('wipe-msg', 'اتمسح: ' + j.entries + ' سطر، ' + j.corrections + ' تصحيح، والحساب. بنودّيك على صفحة حساب جديد.');
+    msg('wipe-msg', 'اتمسح: ' + j.entries + ' سطر، ' + j.corrections + ' تصحيح، والحساب نفسه. بنودّيك على صفحة حساب جديد.');
     setTimeout(() => { location.href = '/register.html'; }, 2200);
   } catch (e) {
     msg('wipe-msg', 'مش قادر أوصل للسيرفر.');
