@@ -5,6 +5,7 @@
 # ٢) تشغيل الخدمات الأربع محليًا على 8810-8813.
 # ٣) بوابة الحالات: بتفشل لو مجموعة نزلت أو ظهر جواب غلط جديد.
 # ٤) بوابين الحساب: الحذف الحقيقي، والتصفير، والتصدير، والاستعادة.
+# ٥) حالات الرد: كوكي بايظ ⇒ ٤٠١ على كل روت، والدفتر الواقع ⇒ ٥٠٣.
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -26,6 +27,7 @@ done
 echo "== الخدمات"
 pids=""
 catalog_pid=""
+diary_pid=""
 cleanup() {
   kill $pids 2>/dev/null || true
 }
@@ -35,6 +37,9 @@ for s in catalog parser diary gateway; do
   pids="$pids $!"
   if [ "$s" = "catalog" ]; then
     catalog_pid=$!
+  fi
+  if [ "$s" = "diary" ]; then
+    diary_pid=$!
   fi
 done
 
@@ -76,6 +81,42 @@ fi
 echo "== بوابين الحساب"
 python3 tests/doors.py
 
+# حالات الرد: كل روت بيعمل مع الدفتر بيتقاس مرتين — كوكي بايظ وهو شغال (٤٠١)،
+# وجلسة صحيحة وهو واقع (٥٠٣). العيب كان في http_post اللي بيبلع الحالة.
+status_red=0
+echo "== حالات الرد (كوكي بايظ ⇒ ٤٠١)"
+if ! PHASE=cookie python3 tests/doors.py; then
+  echo "الكوكي البايظ مش بيرد ٤٠١ على كل الروتات." >&2
+  status_red=1
+fi
+
+echo "== حالات الرد (الدفتر واقع ⇒ ٥٠٣)"
+if [ -n "$diary_pid" ]; then
+  kill "$diary_pid" 2>/dev/null || true
+fi
+i=0
+while [ "$i" -lt 20 ]; do
+  if ! curl -s -o /dev/null --max-time 1 "http://127.0.0.1:8813/health" 2>/dev/null; then
+    break
+  fi
+  i=$((i + 1))
+  sleep 0.2
+done
+if ! PHASE=down python3 tests/doors.py; then
+  echo "الدفتر الواقع مش بيرد ٥٠٣ على كل الروتات." >&2
+  status_red=1
+fi
+( cd "services/diary" && exec "$MIDAD" run . >>"/tmp/daftar-diary.log" 2>&1 ) &
+pids="$pids $!"
+i=0
+while [ "$i" -lt 40 ]; do
+  if curl -fsS -o /dev/null "http://127.0.0.1:8813/health" 2>/dev/null; then
+    break
+  fi
+  i=$((i + 1))
+  sleep 0.5
+done
+
 # الحارس: ٥٠٠ بالعافية (سيرفر بطيء مكان الجدول) ولازم يبان في اللوج بسببه.
 # بنقفل الجدول هنا، فده آخر حاجة بتتجرّب.
 echo "== حارس اللوج (٥٠٠ لازم يبان بسببه)"
@@ -112,4 +153,8 @@ if [ "$guard" = "1" ]; then
   exit 1
 fi
 
-echo "== تمام: البوابة خضرا والبوابين شغالين."
+if [ "$status_red" = "1" ]; then
+  exit 1
+fi
+
+echo "== تمام: البوابة خضرا والبوابين شغالين، وحالات الرد صح."
