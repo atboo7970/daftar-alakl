@@ -1277,6 +1277,14 @@ function find(toks: list): list {
     let bestspan = 0;
     let bestscore = 0;
     let bestconf = 100;
+    // تعادل: قوة المطابقة نفسها (مش الدرجة النهائية) لأكتر من اسم أكلة = قرار.
+    // الدرجة النهائية فيها بونصات (+٨ للمرادف اللي هو اسم الأكلة، +١ لـhi)،
+    // والبونص مش دليل؛ «سوانع» بتطابق «سبانخ» و«كوارع» بقوة واحدة، وسبانخ
+    // كانت بتكسب بفارق ١ من بونص hi — فالتعادل بيتقاس قبل البونص.
+    let bestname = "";
+    let bestraw = 0;
+    let bestlit = 0;
+    let tied = 0;
     // أقرب اسم لما مفيش مطابقة: بنعرضه كسؤال بدل ما نسجّل تخمين.
     let nearbest = {};
     let nearbestd = 0;
@@ -1345,18 +1353,33 @@ function find(toks: list): list {
               total = total + 1;
             }
             let cnow = idiv(100 * score, 3 * ln);
+            let lit = 0;
+            if (ln == 1 and str(get(pm, "nrm")) == tok_nrm) {
+              lit = 1;
+            }
             if (ln > bestlen) {
               best = f;
               bestlen = ln;
               bestspan = ln;
               bestscore = total;
               bestconf = cnow;
+              bestname = str(get(f, "n"));
+              bestraw = score;
+              bestlit = lit;
+              tied = 0;
+            } else if (ln == bestlen and score == bestraw and str(get(f, "n")) != bestname and bestlit == 0 and lit == 0) {
+              // نفس قوة المطابقة لاسم تاني، ومفيش واحد منهم مطابق حرفيًا: بنسأل.
+              tied = 1;
             } else if (ln == bestlen and total > bestscore) {
               best = f;
               bestlen = ln;
               bestspan = ln;
               bestscore = total;
               bestconf = cnow;
+              bestname = str(get(f, "n"));
+              bestraw = score;
+              bestlit = lit;
+              tied = 0;
             }
           }
           // نافذة كلمتين: اسم من كلمتين بيتقري لو كلمة زيادة (مش أكلة) وقعت
@@ -1399,13 +1422,19 @@ function find(toks: list): list {
                 bestspan = 3;
                 bestscore = gtotal;
                 bestconf = gconf;
+                bestname = str(get(f, "n"));
+                bestraw = s1 + s2;
+                bestlit = 0;
+                tied = 0;
+              } else if (ln == bestlen and gtotal == bestscore and str(get(f, "n")) != bestname) {
+                tied = 1;
               }
             }
           }
         }
       }
     }
-    if (bestlen > 0) {
+    if (bestlen > 0 and tied == 0) {
       let m = {};
       m = put(m, "name", str(get(best, "n")));
       m = put(m, "unit", str(get(best, "u")));
