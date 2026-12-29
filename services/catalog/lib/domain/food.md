@@ -799,50 +799,6 @@ function strip_al(w: string): string {
 }
 ```
 
-```fn
-function lev(a: string, b: string): number {
-  let n = len(a);
-  let m = len(b);
-  if (n == 0) {
-    return m;
-  }
-  if (m == 0) {
-    return n;
-  }
-  let prev = [];
-  let i = 0;
-  while (i <= m) {
-    push(prev, i);
-    i = i + 1;
-  }
-  i = 1;
-  while (i <= n) {
-    let cur = [i];
-    let j = 1;
-    while (j <= m) {
-      let cost = 1;
-      if (substr(a, i - 1, 1) == substr(b, j - 1, 1)) {
-        cost = 0;
-      }
-      let del = int(at(prev, j)) + 1;
-      let ins = int(at(cur, j - 1)) + 1;
-      let sub = int(at(prev, j - 1)) + cost;
-      let best = del;
-      if (ins < best) {
-        best = ins;
-      }
-      if (sub < best) {
-        best = sub;
-      }
-      push(cur, best);
-      j = j + 1;
-    }
-    prev = cur;
-    i = i + 1;
-  }
-  return int(at(prev, m));
-}
-```
 
 ```fn
 function drop_w(a: string): string {
@@ -906,113 +862,8 @@ function dice(a: string, b: string): number {
 }
 ```
 
-```fn
-// كام حرف في نفس المكان؟ الغلطة بتحافظ على معظم الحروف في مكانها،
-// والكلمة اللي اتغيّر نصها تقريبًا دي كلمة تانية مش غلطة.
-function same_pos(a: string, b: string): int {
-  if (len(a) != len(b)) {
-    return 0;
-  }
-  let n = 0;
-  let i = 0;
-  while (i < len(a)) {
-    if (substr(a, i, 1) == substr(b, i, 1)) {
-      n = n + 1;
-    }
-    i = i + 1;
-  }
-  return n;
-}
-```
 
-```fn
-// «مسعقة» و«مسقعة» حرفين متبدلين مكانهم، ودي غلطة شائعة مش كلمة تانية.
-function is_swap(a: string, b: string): boolean {
-  if (len(a) != len(b) or len(a) < 4) {
-    return false;
-  }
-  let bad = [];
-  let i = 0;
-  while (i < len(a)) {
-    if (substr(a, i, 1) != substr(b, i, 1)) {
-      push(bad, i);
-    }
-    i = i + 1;
-  }
-  if (len(bad) != 2) {
-    return false;
-  }
-  let p = int_or(str(at(bad, 0)), 0);
-  let q = int_or(str(at(bad, 1)), 0);
-  if (q != p + 1) {
-    return false;
-  }
-  return substr(a, p, 1) == substr(b, q, 1) and substr(a, q, 1) == substr(b, p, 1);
-}
-```
 
-```fn
-function sim(a: string, b: string): number {
-  if (a == b) {
-    return 3;
-  }
-  let aa = stem_ar(drop_w(a));
-  let bb = stem_ar(drop_w(b));
-  if (aa == bb or aa == b or a == bb) {
-    return 3;
-  }
-  if (len(aa) < 2 or len(bb) < 2) {
-    return 0;
-  }
-  if (strip_al(aa) == strip_al(bb)) {
-    return 2;
-  }
-  // عربيزي: كلمة لاتيني بتتقارن بالحروف الساكنة بتاعة الاسم العربي
-  if (is_latin_word(a)) {
-    let sa = skeleton(lat_arabizi(a));
-    let sb = skeleton(bb);
-    if (len(sa) >= 2 and len(sb) >= 2 and sa == sb) {
-      return 2;
-    }
-    if (len(sa) >= 4 and len(sb) >= 4 and lev(sa, sb) <= 1) {
-      return 2;
-    }
-  }
-  let diff = len(aa) - len(bb);
-  if (diff < 0) {
-    diff = 0 - diff;
-  }
-  if (len(aa) >= 3 and len(bb) >= 3 and diff <= 1) {
-    if (starts_with(bb, aa) or starts_with(aa, bb)) {
-      return 2;
-    }
-  }
-  if (len(aa) >= 3 and len(bb) >= 3 and lev(aa, bb) <= 1) {
-    // الكلمة الطويلة اللي ساقها بقى ٣ حروف («باللحمة» ← «لحم») لازم تتقبل
-    // لو الكلمتين الأصليين طوال. كلمة ٤ حروف ساقعة بتحتمل غلطة واحدة بس لو
-    // الحرف الأول زي ما هو: «علبة» و«حلبة» كلمتين مختلفتين مش غلطة في «علبة».
-    if (len(a) > 4 and len(b) > 4) {
-      return 1;
-    }
-    if (len(aa) >= 4 and substr(aa, 0, 1) == substr(bb, 0, 1)) {
-      return 1;
-    }
-  }
-  if (is_swap(aa, bb)) {
-    return 1;
-  }
-  // أسماء الأكل المصري قصيرة (٥–٧ حروف)، وغلطة حرفين فيها كانت بتفشل المطابقة
-  // كلها وترجع الاسم الناقص. المسافة ٢ مسموحة من ٦ حروف.
-  if (len(aa) >= 6 and len(bb) >= 6 and lev(aa, bb) <= 2) {
-    return 1;
-  }
-  // ٠٫٨٠ Dice: نص الحروف الثلاثية مشتركة تقريبًا، يعني نفس الكلمة بغلطة.
-  if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
-    return 1;
-  }
-  return 0;
-}
-```
 
 ```fn
 function phrases(f: map): list {
@@ -1076,40 +927,16 @@ function sim_p(a: map, b: map): number {
     if (len(sa) >= 2 and len(sb) >= 2 and sa == sb) {
       return 2;
     }
-    if (len(sa) >= 4 and len(sb) >= 4 and lev(sa, sb) <= 1) {
+    if (len(sa) >= 4 and len(sb) >= 4 and dice(sa, sb) >= 80) {
       return 2;
     }
   }
-  let diff = len(aa) - len(bb);
-  if (diff < 0) {
-    diff = 0 - diff;
-  }
-  if (len(aa) >= 3 and len(bb) >= 3 and diff <= 1) {
-    if (starts_with(bb, aa) or starts_with(aa, bb)) {
-      return 2;
-    }
-  }
-  if (len(aa) >= 3 and len(bb) >= 3 and lev(aa, bb) <= 1) {
-    if (len(ar) > 4 and len(br) > 4) {
-      return 1;
-    }
-    if (len(aa) >= 4 and substr(aa, 0, 1) == substr(bb, 0, 1)) {
-      return 1;
-    }
-  }
-  // حرفين متبدلين مكانهم في نفس الكلمة (نفس الحروف ونفس الطول): دي أقوى
-  // من غلطة عادية، فبتاخد ٢ مش ١. وبنقارن الكلمة الخام كمان لأن شيل «و»
-  // البداية بيقصّر «وارك/وراك» لتلات حروف ويسقّط شرط الطول في الفحص.
-  if (is_swap(ar, br) or is_swap(aa, bb)) {
-    return 2;
-  }
-  // أسماء الأكل المصري قصيرة (٥–٧ حروف)، وغلطة حرفين فيها كانت بتفشل المطابقة
-  // كلها وترجع الاسم الناقص. المسافة ٢ مسموحة من ٦ حروف.
-  if (len(aa) >= 6 and len(bb) >= 6 and lev(aa, bb) <= 2) {
+  // المقارنة كلها Dice على الحروف الثلاثية: الساق والكلمة الخام.
+  // مفيش مسافة حروف، ومفيش حروف في مكانها، ومفيش بدل حرفين — مقياس واحد.
+  if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
     return 1;
   }
-  // ٠٫٨٠ Dice: نص الحروف الثلاثية مشتركة تقريبًا، يعني نفس الكلمة بغلطة.
-  if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
+  if (len(ar) >= 4 and len(br) >= 4 and dice(ar, br) >= 80) {
     return 1;
   }
   return 0;
@@ -1117,9 +944,8 @@ function sim_p(a: map, b: map): number {
 ```
 
 ```fn
-// اسم الأكلة نفسه بيستحمل غلطتين في ٥ حروف لو ٣ حروف على الأقل في مكانهم:
-// «سوانع» ← «كوارع»، «ذصفوط» ← «عصفور». المرادفات لأ، عشان «معلقة» متبقاش
-// «مقليّة» وتزوّد طبق مش موجود.
+// اسم الأكلة نفسه: نفس مقياس الكلمة (Dice) على الساق والكلمة الخام.
+// المرادفات لأ، عشان «معلقة» متبقاش «مقليّة» وتزوّد طبق مش موجود.
 function sim_name(a: map, b: map): number {
   let aa = str(get(a, "stem"));
   let bb = str(get(b, "stem"));
@@ -1128,34 +954,13 @@ function sim_name(a: map, b: map): number {
   if (len(ar) < 5 or len(br) < 5) {
     return 0;
   }
-  let d = len(aa) - len(bb);
-  if (d < 0) {
-    d = 0 - d;
+  if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
+    return 1;
   }
-  if (d > 1 or lev(aa, bb) > 2) {
-    // مسافة الحروف بترفض غلطتين في اسم قصير، والحروف الثلاثية المشتركة
-    // بتقيس نفس الحاجة أحسن. نفس عتبة sim وsim_p: ٠٫٨٠ من ٤ حروف.
-    if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
-      return 1;
-    }
-    return 0;
+  if (dice(ar, br) >= 80) {
+    return 1;
   }
-  let short = len(aa);
-  if (len(bb) < short) {
-    short = len(bb);
-  }
-  if (short < 4) {
-    return 0;
-  }
-  if (same_pos(aa, bb) < short - 2) {
-    // نفس السبب: الحروف اللي في مكانها مش المقياس الوحيد. لو نص الحروف
-    // الثلاثية مشترك، دي نفس الكلمة بغلطة مش كلمة تانية.
-    if (len(aa) >= 4 and len(bb) >= 4 and dice(aa, bb) >= 80) {
-      return 1;
-    }
-    return 0;
-  }
-  return 1;
+  return 0;
 }
 ```
 
